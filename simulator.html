@@ -1076,13 +1076,14 @@ button, select { font-family: inherit; cursor: pointer; }
             <span class="chip" id="autonParseChip">就緒</span>
           </div>
 
+          <div class="robot-grid" id="autonRobotGrid" aria-label="選擇執行 Auton 的機械人">
+            <button type="button" class="robot-btn red active" data-auton-robot="R1">紅 1</button>
+            <button type="button" class="robot-btn red" data-auton-robot="R2">紅 2</button>
+            <button type="button" class="robot-btn blue" data-auton-robot="B1">藍 1</button>
+            <button type="button" class="robot-btn blue" data-auton-robot="B2">藍 2</button>
+          </div>
+
           <div class="auton-bar">
-            <select class="auton-preset" id="autonRobotSel" aria-label="選擇執行 Auton 的機械人">
-              <option value="R1">紅 1 (R1)</option>
-              <option value="R2">紅 2 (R2)</option>
-              <option value="B1">藍 1 (B1)</option>
-              <option value="B2">藍 2 (B2)</option>
-            </select>
             <select class="auton-preset" id="autonPresetSel" aria-label="載入示範程式">
               <option value="">載入 StuLib 範例…</option>
               <option value="hybrid">混合範例（stuPID + LemLib + 距離校正）</option>
@@ -3204,8 +3205,7 @@ button, select { font-family: inherit; cursor: pointer; }
     const ground = screenToField(sx, sy, 0);
 
     if (hit.kind === 'robot') {
-      stopAutonPlayback(false);
-      ui.selectedRobotId = hit.id;
+      selectActiveRobot(hit.id, false);
       const r = state.robots[hit.id];
       drag = { type: 'robot', id: hit.id, pointerId: e.pointerId, offX: r.x - ground.x, offY: r.y - ground.y };
       renderAll();
@@ -3413,8 +3413,7 @@ button, select { font-family: inherit; cursor: pointer; }
   document.getElementById('robotGrid').addEventListener('click', e => {
     const b = e.target.closest('[data-robot]');
     if (!b) return;
-    ui.selectedRobotId = b.dataset.robot;
-    renderAll();
+    selectActiveRobot(b.dataset.robot, true);
   });
   document.getElementById('btnRotLeft').addEventListener('click', () => rotateRobot(ui.selectedRobotId, -15));
   document.getElementById('btnRotRight').addEventListener('click', () => rotateRobot(ui.selectedRobotId, 15));
@@ -4308,8 +4307,9 @@ void myFirstAuton() {
     if (!r) return;
     const lbl = document.getElementById('autonRobotLbl');
     if (lbl) lbl.textContent = r.name;
-    const sel = document.getElementById('autonRobotSel');
-    if (sel && sel.value !== auton.robotId) sel.value = auton.robotId;
+    document.querySelectorAll('#autonRobotGrid .robot-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.autonRobot === auton.robotId);
+    });
 
     const statusEl = document.getElementById('autonStatusTxt');
     if (statusEl) statusEl.textContent = auton.statusText;
@@ -5141,12 +5141,31 @@ void myFirstAuton() {
     renderAll();
   });
 
-  document.getElementById('autonRobotSel').addEventListener('change', e => {
-    stopAutonPlayback(false);
-    auton.robotId = e.target.value;
-    ui.selectedRobotId = auton.robotId;
-    rebuildAutonPreview();
-    renderAll();
+  function selectActiveRobot(rid, shouldRender) {
+    if (!state || !state.robots || !state.robots[rid]) return;
+    const changed = (auton.robotId !== rid || ui.selectedRobotId !== rid);
+    if (auton.playing) stopAutonPlayback(false);
+    auton.robotId = rid;
+    ui.selectedRobotId = rid;
+    if (changed) {
+      const r = state.robots[rid];
+      auton.origin = { x: r.x, y: r.y, angle: r.angle };
+      auton.odom = { x: 0, y: 0, theta: 0 };
+      auton.truePose = { x: r.x, y: r.y, angle: r.angle };
+      auton.stepIdx = -1;
+      auton.beams = [];
+      auton.wallFlash = null;
+      auton.lastDistSummary = null;
+      auton.statusText = `已切換至 ${r.name} · 按「▶ 播放」開始模擬`;
+      rebuildAutonPreview();
+    }
+    if (shouldRender !== false) renderAll();
+  }
+
+  document.getElementById('autonRobotGrid').addEventListener('click', e => {
+    const b = e.target.closest('[data-auton-robot]');
+    if (!b) return;
+    selectActiveRobot(b.dataset.autonRobot, true);
   });
 
   document.getElementById('autonPresetSel').addEventListener('change', e => {
