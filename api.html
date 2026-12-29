@@ -146,7 +146,7 @@
                 <tr><td><code>stu_init::calibrate()</code></td><td>校準 IMU 與追蹤輪（車身須靜止）。</td></tr>
                 <tr><td><code>stu_init::finish()</code></td><td>開手掣 <code>uiTask_fn</code>，並切換 <code>boot_debug.log</code> 至背景非同步寫卡（~0.1 s）。</td></tr>
                 <tr><td><code>driver::begin()</code></td><td>啟動單一 LVGL Brain UI（<code>ui_pages::begin()</code>）；放喺 <code>opcontrol()</code> 開頭。</td></tr>
-                <tr><td><code>driver::tick()</code> / <code>driver::mechanisms_allowed()</code></td><td>每圈處理遙控／tuner／場控 teardown；機構按鍵只放喺 <code>mechanisms_allowed()</code> 內。</td></tr>
+                <tr><td><code>driver::tick()</code> / <code>driver::mechanisms_allowed()</code></td><td>每圈處理遙控／tuner／場控 teardown；結構按鍵只放喺 <code>mechanisms_allowed()</code> 內。</td></tr>
             </table>
         </div>
 

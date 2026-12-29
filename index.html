@@ -379,7 +379,7 @@ chassis.<span class="fn">setPose</span>(<span class="fn">getRealPose</span>(<spa
         </div>
 
         <h2 id="ch5-fsm">第五章：乾淨嘅 <code>opcontrol()</code> 與機構狀態機</h2>
-        <p>底盤搖桿、PID tuner 同練習快捷鍵已經收晒入 <code>src/stulib/driver.cpp</code>。<code>opcontrol()</code> 只需啟動單一 LVGL UI（<code>driver::begin()</code>）、每圈叫 <code>driver::tick()</code>，所有機構按鍵一律放喺 <code>driver::mechanisms_allowed()</code> 入面，避免開住 tuner 時撞掣。</p>
+        <p>底盤搖桿、PID tuner 同練習快捷鍵已經收晒入 <code>src/stulib/driver.cpp</code>。<code>opcontrol()</code> 只需啟動單一 LVGL UI（<code>driver::begin()</code>）、每圈叫 <code>driver::tick()</code>，所有結構按鍵一律放喺 <code>driver::mechanisms_allowed()</code> 入面，避免開住 tuner 時撞掣。</p>
         <div class="code-card">
             <div class="code-card-head"><span>src/main.cpp · opcontrol()</span></div>
             <pre><code><span class="kw">void</span> <span class="fn">opcontrol</span>() {
