@@ -862,15 +862,15 @@ button, select { font-family: inherit; cursor: pointer; }
           </div>
 
           <div class="drive-row">
-            <div class="dpad" aria-label="方向掣（相對場地）">
+            <div class="dpad" aria-label="方向掣（相對機械人）">
               <div></div>
-              <button type="button" class="dpad-btn" data-dir="up" aria-label="向上移動">▲<small>上</small></button>
+              <button type="button" class="dpad-btn" data-dir="up" aria-label="前進">▲<small>前</small></button>
               <div></div>
-              <button type="button" class="dpad-btn" data-dir="left" aria-label="向左移動">◀<small>左</small></button>
-              <div class="dpad-mid">相對<br>場地</div>
-              <button type="button" class="dpad-btn" data-dir="right" aria-label="向右移動">▶<small>右</small></button>
+              <button type="button" class="dpad-btn" data-dir="left" aria-label="左移">◀<small>左</small></button>
+              <div class="dpad-mid">相對<br>車頭</div>
+              <button type="button" class="dpad-btn" data-dir="right" aria-label="右移">▶<small>右</small></button>
               <div></div>
-              <button type="button" class="dpad-btn" data-dir="down" aria-label="向下移動">▼<small>下</small></button>
+              <button type="button" class="dpad-btn" data-dir="down" aria-label="後退">▼<small>後</small></button>
               <div></div>
             </div>
 
@@ -3276,8 +3276,22 @@ button, select { font-family: inherit; cursor: pointer; }
   canvas.addEventListener('pointerup', finishDrag);
   canvas.addEventListener('pointercancel', finishDrag);
 
-  // ===== Hold-to-Move D-Pad (Field-Relative) =====
-  const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+  // ===== Hold-to-Move D-Pad (Robot-Relative: Forward / Back / Left / Right) =====
+  function getRobotRelativeVec(rid, dir) {
+    const r = state && state.robots && state.robots[rid];
+    const rad = ((r ? r.angle : 0) * Math.PI) / 180;
+    const fx = Math.cos(rad), fy = Math.sin(rad);
+    if (dir === 'up') return [fx, fy];       // 前
+    if (dir === 'down') return [-fx, -fy];   // 後
+    if (dir === 'left') return [fy, -fx];    // 左（車頭逆時針 90°）
+    if (dir === 'right') return [-fy, fx];   // 右（車頭順時針 90°）
+    return [0, 0];
+  }
+  function moveRobotRelative(rid, dir, dist) {
+    stopAutonPlayback(false);
+    const [dx, dy] = getRobotRelativeVec(rid, dir);
+    moveRobot(rid, dx * dist, dy * dist);
+  }
   let dpadRaf = null, dpadDir = null, dpadTs = 0;
   function stopDpad() {
     dpadDir = null;
@@ -3288,8 +3302,7 @@ button, select { font-family: inherit; cursor: pointer; }
     if (!dpadDir) return;
     const dt = Math.min(0.06, (ts - dpadTs) / 1000);
     dpadTs = ts;
-    const [dx, dy] = DIRS[dpadDir];
-    moveRobot(ui.selectedRobotId, dx * 42 * dt, dy * 42 * dt);
+    moveRobotRelative(ui.selectedRobotId, dpadDir, 42 * dt);
     dpadRaf = requestAnimationFrame(stepDpad);
   }
   document.querySelectorAll('.dpad-btn').forEach(btn => {
@@ -3298,8 +3311,7 @@ button, select { font-family: inherit; cursor: pointer; }
       stopDpad();
       btn.classList.add('pressed');
       dpadDir = btn.dataset.dir;
-      const [dx, dy] = DIRS[dpadDir];
-      moveRobot(ui.selectedRobotId, dx * 3, dy * 3);
+      moveRobotRelative(ui.selectedRobotId, dpadDir, 3);
       dpadTs = performance.now();
       dpadRaf = requestAnimationFrame(stepDpad);
     });
@@ -5212,10 +5224,10 @@ void myFirstAuton() {
   window.addEventListener('keydown', e => {
     if (e.key === 'Escape') { infoModal.classList.remove('open'); saveModal.classList.remove('open'); return; }
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
-    if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { e.preventDefault(); moveRobot(ui.selectedRobotId, 0, -3); }
-    else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { e.preventDefault(); moveRobot(ui.selectedRobotId, 0, 3); }
-    else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); moveRobot(ui.selectedRobotId, -3, 0); }
-    else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); moveRobot(ui.selectedRobotId, 3, 0); }
+    if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { e.preventDefault(); moveRobotRelative(ui.selectedRobotId, 'up', 3); }
+    else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { e.preventDefault(); moveRobotRelative(ui.selectedRobotId, 'down', 3); }
+    else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); moveRobotRelative(ui.selectedRobotId, 'left', 3); }
+    else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); moveRobotRelative(ui.selectedRobotId, 'right', 3); }
     else if (e.key === 'q' || e.key === 'Q') rotateRobot(ui.selectedRobotId, -15);
     else if (e.key === 'e' || e.key === 'E') rotateRobot(ui.selectedRobotId, 15);
     else if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomCameraBy(1.18, true); }
