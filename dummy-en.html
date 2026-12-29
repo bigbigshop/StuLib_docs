@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dummy's Guide · StuLib 1.0.0 Zero-to-Hero Quickstart</title>
+    <link rel="icon" type="image/png" sizes="144x144" href="/assets/stulib-icon.png?v=1">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=1">
+    <link rel="icon" href="/favicon.ico?v=1" sizes="any">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+HK:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css?v=20261229s3">
+</head>
+<body>
+
+<header class="topbar">
+    <div class="topbar-left">
+        <button id="menu-btn" class="menu-btn" aria-label="Menu"><i class="fas fa-bars"></i></button>
+        <a href="/en.html" class="brand">
+            <img src="/assets/stulib-icon.png?v=1" alt="StuLib" class="brand-mark" width="32" height="32">
+            <span>StuLib</span>
+            <span class="brand-badge">v1.0.0</span>
+        </a>
+        <nav class="topbar-nav" aria-label="Primary">
+            <a href="/en.html" class="top-link">Guide</a>
+            <a href="/dummy-en.html" class="top-link dummy-pill active">Dummy's Guide</a>
+            <a href="/simulator.html" class="top-link">3D Simulator</a>
+            <a href="/api-en.html" class="top-link">API Ref</a>
+            <a href="/archived/en.html" class="top-link archive-pill"><i class="fas fa-box-archive"></i> Archived (EzLib)</a>
+        </nav>
+    </div>
+    <div class="topbar-right">
+        <div class="lang-switch" aria-label="Language">
+            <a href="/dummy.html">中文</a>
+            <a href="/dummy-en.html" class="active">EN</a>
+        </div>
+        <button id="theme-toggle" class="icon-btn" aria-label="Toggle theme"><i class="fas fa-moon"></i></button>
+    </div>
+</header>
+
+<div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+<div class="layout">
+    <aside id="sidebar" class="sidebar">
+        <div class="sidebar-search">
+            <i class="fas fa-magnifying-glass"></i>
+            <input id="sidebar-filter" type="search" placeholder="Filter steps…" aria-label="Filter steps">
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Zero-to-Hero Steps</div>
+            <a href="#dummy-intro" class="nav-link">👋 30-Sec Overview: 4 Files</a>
+            <a href="#step-1" class="nav-link">1️⃣ Motors &amp; IMU (No Odom)</a>
+            <a href="#step-2" class="nav-link">2️⃣ Pick Drive Mode</a>
+            <a href="#step-3" class="nav-link">3️⃣ Mechanism Controls &amp; Lift</a>
+            <a href="#step-4" class="nav-link">4️⃣ 5-Line Auton Cheat Sheet</a>
+            <a href="#step-5" class="nav-link">5️⃣ Simple PID Symptom Guide</a>
+            <a href="#step-6" class="nav-link">🚑 Beginner Troubleshooting</a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">More Docs</div>
+            <a href="/en.html" class="nav-link">📘 Full Guide (Odom &amp; Distance)</a>
+            <a href="/simulator.html" class="nav-link">🎮 Override 3D Simulator</a>
+            <a href="/api-en.html" class="nav-link">📚 API Reference</a>
+            <a href="/archived/en.html" class="nav-link">📦 Archived (EzLib)</a>
+        </div>
+    </aside>
+
+    <main class="content">
+        <section class="hero" id="dummy-intro">
+            <div class="hero-kicker">StuLib 1.0.0 · Zero-Background Cheat Sheet (No Odom · No Distance)</div>
+            <h1>Dummy's Guide: Drive &amp; Run Auton in 10 Minutes</h1>
+            <p class="hero-sub">Brand new to VEX V5 coding? <strong>All you need are your drivetrain motors + 1 IMU — no odometry tracking wheels and no distance sensors required.</strong> Follow these 5 copy-and-paste steps to get driver control and your first Auton running right away.</p>
+            <div class="hero-actions">
+                <a href="https://gofile.io/d/ltHiTh" target="_blank" class="btn btn-primary"><i class="fas fa-download"></i> Download Starter Zip</a>
+                <a href="#step-1" class="btn btn-secondary"><i class="fas fa-play"></i> Jump to Step 1</a>
+                <a href="/en.html" class="btn btn-secondary"><i class="fas fa-book-open"></i> Full Guide</a>
+            </div>
+            <div class="hero-chips">
+                <span class="chip">No Odometry Wheels Needed</span>
+                <span class="chip">No Distance Sensors Needed</span>
+                <span class="chip">Edit Only 4 Files</span>
+                <span class="chip">5 Commands for Full Auton</span>
+            </div>
+        </section>
+
+        <div class="callout info">
+            <div class="callout-icon">🧭</div>
+            <div class="callout-body">
+                <h4>Ignore everything else: you only edit these 4 files!</h4>
+                <p>Leave everything inside <code>include/stulib/</code> and <code>src/stulib/</code> untouched.</p>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <tr><th>File Path</th><th>Plain-English Role</th><th>What you change</th></tr>
+                <tr><td><code>src/main.cpp</code></td><td><strong>Main Config</strong></td><td>Drivetrain ports, IMU port, driver mode, Auton menu list</td></tr>
+                <tr><td><code>include/customs/objDeclare.hpp</code></td><td><strong>Hardware List</strong></td><td>Declare mechanism motors and pneumatics (intake, clamp, hook)</td></tr>
+                <tr><td><code>src/customs/controls.cpp</code></td><td><strong>Driver Buttons</strong></td><td>Map controller buttons to your mechanisms</td></tr>
+                <tr><td><code>src/customs/autons.cpp</code></td><td><strong>Auton Routines</strong></td><td>Write your 15-second autonomous moves</td></tr>
+            </table>
+        </div>
+
+        <!-- STEP 1 -->
+        <h2 id="step-1"><span class="step-badge">STEP 1</span> Set Drivetrain Ports &amp; IMU (No Odom / No Distance)</h2>
+        <p>Open <code>src/main.cpp</code> and edit your motor ports, robot width, wheel size, RPM, and IMU port. Pass <code>nullptr</code> for all 4 tracking wheels in <code>OdomSensors</code> — LemLib will automatically use your <strong>built-in drive motor encoders + IMU</strong>.</p>
+
+        <div class="code-card">
+            <div class="code-card-head"><span>src/main.cpp · Minimal Setup Without Odometry</span></div>
+            <pre><code>// 1. Left &amp; right drivetrain motors (negative port = reversed)
+//    Cartridge colors: red = 100rpm, green = 200rpm, blue = 600rpm
+pros::MotorGroup leftMotors({-16, -15}, pros::MotorGearset::blue);
+pros::MotorGroup rightMotors({19, 20},  pros::MotorGearset::blue);
+
+// 2. IMU smart port
+pros::Imu imu(2);
+
+// 3. Drivetrain dimensions (see table below)
+lemlib::Drivetrain drivetrain(
+    &amp;leftMotors,               // left motor group
+    &amp;rightMotors,              // right motor group
+    10.5,                      // track width in inches (left wheel center to right wheel center)
+    lemlib::Omniwheel::NEW_275,// wheel diameter
+    450,                       // wheel RPM after gearing
+    2                          // horizontal drift (2 for all-omni, 8 if using traction wheels)
+);
+
+// 4. No tracking wheels → set the first 4 slots to nullptr, keep &amp;imu last!
+lemlib::OdomSensors sensors(
+    nullptr, // vertical tracking wheel 1 (none)
+    nullptr, // vertical tracking wheel 2 (none)
+    nullptr, // horizontal tracking wheel 1 (none)
+    nullptr, // horizontal tracking wheel 2 (none)
+    &amp;imu     // IMU (required for accurate turning &amp; straight heading hold)
+);</code></pre>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <tr><th>Drivetrain Parameter</th><th>Example</th><th>How to fill it in</th></tr>
+                <tr><td>1–2. Motor groups</td><td><code>&amp;leftMotors, &amp;rightMotors</code></td><td>Keep as-is; edit port numbers above. If pushing forward makes the robot spin or reverse, flip the <code>-</code> sign on the backwards side.</td></tr>
+                <tr><td>3. Track width (in)</td><td><code>10.5</code></td><td>Measure center-to-center from left wheels to right wheels in inches (1 in = 2.54 cm).</td></tr>
+                <tr><td>4. Wheel diameter</td><td><code>lemlib::Omniwheel::NEW_275</code></td><td>2.75" → <code>NEW_275</code>; 3.25" → <code>NEW_325</code>; 4" → <code>NEW_4</code>.</td></tr>
+                <tr><td>5. Wheel RPM</td><td><code>450</code></td><td>Cartridge RPM × (motor teeth ÷ wheel teeth). Example: blue 600 × 36 ÷ 48 = <code>450</code>.</td></tr>
+                <tr><td>6. Horizontal drift</td><td><code>2</code></td><td><code>2</code> for all-omni wheels; <code>8</code> if your drive has center traction wheels.</td></tr>
+            </table>
+        </div>
+
+        <div class="callout danger">
+            <div class="callout-icon">🛑</div>
+            <div class="callout-body">
+                <h4>3 Rules That Save Beginners Hours</h4>
+                <ul>
+                    <li><strong>Do NOT delete placeholder objects:</strong> Keep <code>dist_front(99)</code>..<code>dist_right(99)</code> in <code>objDeclare.hpp</code> and <code>OFF_FRONT</code> / <code>vertical</code> / <code>horizontal</code> in <code>main.cpp</code> so the library links cleanly. Leaving distance ports at <code>99</code> and passing <code>nullptr</code> to <code>OdomSensors</code> safely disables them.</li>
+                    <li><strong>Never declare the same Smart Port twice:</strong> Don't create a second <code>pros::Motor</code> on a port already used by <code>leftMotors</code>/<code>rightMotors</code>.</li>
+                    <li><strong>Don't touch the robot during the first 2 seconds after boot:</strong> The IMU is calibrating. Moving it ruins heading accuracy.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- STEP 2 -->
+        <h2 id="step-2"><span class="step-badge">STEP 2</span> Pick Your Driver Mode (1 Number!)</h2>
+        <p>At the very top of <code>src/main.cpp</code>, change <code>k_control_mode</code> and <code>k_steer_scale</code>:</p>
+
+        <div class="code-card">
+            <div class="code-card-head"><span>src/main.cpp · Lines 10–18</span></div>
+            <pre><code>// 1 = Arcade       (left stick Y = throttle, left stick X = turn)
+// 2 = Split Arcade (left stick Y = throttle, right stick X = turn — most popular!)
+// 3 = Tank         (left stick Y = left side, right stick Y = right side)
+// 4 = Curvature    (left stick Y = throttle, right stick X = curvature)
+constexpr int k_control_mode = 2;
+
+// Steering sensitivity (1.0 = full turn speed; 0.80 = smoother; ignored in Tank)
+constexpr double k_steer_scale = 0.80;</code></pre>
+        </div>
+
+        <!-- STEP 3 -->
+        <h2 id="step-3"><span class="step-badge">STEP 3</span> Add Mechanism Controls &amp; Lift</h2>
+
+        <h3>3.1 Declare hardware in <code>include/customs/objDeclare.hpp</code></h3>
+        <div class="code-card">
+            <div class="code-card-head"><span>include/customs/objDeclare.hpp</span></div>
+            <pre><code>// Single motor (e.g. intake roller on port 4; use -4 to reverse)
+inline pros::Motor roll(4);
+
+// Two synced motors (left port 1 reversed, right port 10 normal)
+inline pros::MotorGroup claw_motor({-1, 10});
+
+// Pneumatic piston on ADI port 'A', starts retracted (false)
+inline pros::adi::Pneumatics hook('A', false);</code></pre>
+        </div>
+
+        <h3>3.2 Bind buttons in <code>src/customs/controls.cpp</code></h3>
+        <div class="code-card">
+            <div class="code-card-head"><span>src/customs/controls.cpp · Copy-and-Paste Button Patterns</span></div>
+            <pre><code>#include "main.h"
+#include "customs/controls.hpp"
+
+void pneumaticsBtn() {
+    // Pattern A: Hold to spin, release to stop (best for intakes/rollers)
+    if (controller.get_digital(DIGITAL_R1)) {
+        roll.move(127);       // full forward (+127 max)
+    } else if (controller.get_digital(DIGITAL_R2)) {
+        roll.move(-127);      // full reverse (-127 min)
+    } else {
+        roll.move(0);         // release to stop (use roll.brake() to hold)
+    }
+
+    // Pattern B: Press once to toggle open/close (best for pneumatics)
+    if (controller.get_digital_new_press(DIGITAL_A)) {
+        hook.toggle();
+    }
+}</code></pre>
+        </div>
+
+        <div class="callout info">
+            <div class="callout-icon">💡</div>
+            <div class="callout-body">
+                <h4>Keep mechanism buttons inside <code>if (driver::mechanisms_allowed())</code></h4>
+                <p><code>opcontrol()</code> already wraps <code>pneumaticsBtn()</code> inside <code>driver::mechanisms_allowed()</code> so opening the PID Tuner won't accidentally fire your intake or pneumatics.</p>
+            </div>
+        </div>
+
+        <h3>3.3 (Optional) Lift / Arm with <code>stulib::LiftSys</code></h3>
+        <p>No arm? Skip straight to <strong>Step 4</strong>. If you have a lift, use the C++20 named syntax so you never have to memorize parameter order:</p>
+        <div class="code-card">
+            <div class="code-card-head"><span>src/main.cpp · LiftSys Named Gains</span></div>
+            <pre><code>constexpr float k_arm_gear = 12.0f / 60.0f;
+
+stulib::LiftSys armLift(
+    {{9, false, k_arm_gear}, {3, false, k_arm_gear}}, // {port, reversed, gearRatio}
+    stulib::LiftGains{
+        .kp = 8.f, .ki = 0.f, .kd = 5.f, .settle_deg = 2.f,
+        .max_voltage = 100.f, .kg = 12.f, .slew = 10.f
+    }, // raise
+    stulib::LiftGains{
+        .kp = 8.f, .ki = 0.f, .kd = 5.f, .settle_deg = 2.f,
+        .max_voltage = 60.f,  .kg = 12.f, .slew = 10.f
+    }, // lower
+    0.f, 85.f // min_deg, max_deg
+);</code></pre>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <tr><th>Positional <code>stulib::gains(...)</code></th><th>Named Field (Recommended)</th><th>Raise / Lower</th><th>Plain Meaning</th></tr>
+                <tr><td>#1</td><td><code>.kp</code></td><td><code>8.f</code> / <code>8.f</code></td><td>Proportional push: more power when farther from target</td></tr>
+                <tr><td>#2</td><td><code>.ki</code></td><td><code>0.f</code> / <code>0.f</code></td><td>Integral trim: keep at <code>0</code> when using <code>kg</code></td></tr>
+                <tr><td>#3</td><td><code>.kd</code></td><td><code>5.f</code> / <code>5.f</code></td><td>Derivative brake: slows near target to stop bounce</td></tr>
+                <tr><td>#4</td><td><code>.settle_deg</code></td><td><code>2.f</code> / <code>2.f</code></td><td>Tolerance (deg): holds once settled within ±2°</td></tr>
+                <tr><td>#5</td><td><code>.max_voltage</code></td><td><code>100.f</code> / <code>60.f</code></td><td>Voltage cap (0–127): strong raise, gentle lower</td></tr>
+                <tr><td>#6</td><td><code>.kg</code></td><td><code>12.f</code> / <code>12.f</code></td><td>Gravity feedforward: constant upward hold force</td></tr>
+                <tr><td>#7</td><td><code>.slew</code></td><td><code>10.f</code> / <code>10.f</code></td><td>Ramp limit (V/tick): smooths start-up (0 = instant)</td></tr>
+            </table>
+        </div>
+
+        <div class="code-card">
+            <div class="code-card-head"><span>src/main.cpp · Controlling Lift in opcontrol()</span></div>
+            <pre><code>if (controller.get_digital_new_press(DIGITAL_Y)) armLift.moveTo("max", true);
+
+armLift.teleopAnalog(
+    controller.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_Y), // stick (-127..127)
+    20.f,          // deadband: ignore tiny stick drift under 20
+    100.f / 127.f, // upward speed scale
+    50.f / 127.f,  // downward speed scale
+    false          // invert direction
+);</code></pre>
+        </div>
+
+        <!-- STEP 4 -->
+        <h2 id="step-4"><span class="step-badge">STEP 4</span> Write Your First Auton (Only 5 Commands!)</h2>
+        <p>No <code>(x, y)</code> coordinates, no odometry, no distance sensors needed. Just stack these <strong>5 building blocks</strong>:</p>
+
+        <div class="table-wrap">
+            <table>
+                <tr><th>Command</th><th>Plain Meaning</th><th>Key Tip</th></tr>
+                <tr><td><code>stuPID.drive(24, 1500, {100});</code></td><td><strong>Drive straight 24 inches</strong> (max 1.5 s, speed cap 100)</td><td>Use a negative number to reverse: <code>stuPID.drive(-24, 1500, {100});</code></td></tr>
+                <tr><td><code>stuPID.turn(90, 1000, {100});</code></td><td><strong>Turn in place to absolute 90°</strong> (max 1 s)</td><td><strong>0° = boot heading, +90° = right, -90° = left, 180° = behind</strong></td></tr>
+                <tr><td><code>stuPID.swing(45, stu_compat::LockSide::Left, 1000, {100});</code></td><td><strong>Lock left side</strong>, swing right side to 45°</td><td>Use <code>LockSide::Right</code> to lock the right wheels instead</td></tr>
+                <tr><td><code>roll.move(127);</code> / <code>hook.toggle();</code></td><td><strong>Run mechanisms</strong> (intake / pneumatics / lift)</td><td><code>armLift.moveTo("max", true);</code> lifts while driving</td></tr>
+                <tr><td><code>pros::delay(300);</code></td><td><strong>Wait 0.3 seconds</strong> (1000 ms = 1 s)</td><td>Give intakes or pistons a moment to grab/release</td></tr>
+            </table>
+        </div>
+
+        <div class="callout warning">
+            <div class="callout-icon">🧭</div>
+            <div class="callout-body">
+                <h4>#1 Rookie Gotcha: <code>stuPID.turn(deg)</code> is an ABSOLUTE compass angle!</h4>
+                <p>Boot heading is always <strong>0°</strong>. After <code>stuPID.turn(90)</code>, if you want to turn <em>another</em> 90° right, write <code>stuPID.turn(180)</code> — calling <code>stuPID.turn(90)</code> twice will do nothing on the second call because you are already facing 90°!</p>
+            </div>
+        </div>
+
+        <h3>What are the numbers inside <code>{maxSpeed, minSpeed, early_exit}</code>?</h3>
+        <div class="table-wrap">
+            <table>
+                <tr><th>Order</th><th>Field</th><th>Default</th><th>When a beginner needs it</th></tr>
+                <tr><td>#1</td><td><code>maxSpeed</code></td><td><code>127</code></td><td>Speed cap (0–127). Lower it (e.g. <code>{70}</code> or <code>{100}</code>) to reduce slip.</td></tr>
+                <tr><td>#2</td><td><code>minSpeed</code></td><td><code>0</code></td><td>Minimum speed (0–127). Keep <code>0</code> unless chaining moves without stopping.</td></tr>
+                <tr><td>#3</td><td><code>early_exit</code></td><td><code>0</code></td><td>Exit early (in / deg) to chain smoothly. Leave unset (<code>0</code>) to come to a clean stop.</td></tr>
+            </table>
+        </div>
+
+        <h3>Complete Starter Auton (Paste into <code>src/customs/autons.cpp</code>)</h3>
+        <div class="code-card">
+            <div class="code-card-head"><span>src/customs/autons.cpp</span></div>
+            <pre><code>void myFirstAuton() {
+    roll.move(127);               // start intake
+    stuPID.drive(24, 1500, {90}); // drive forward 24 inches
+    pros::delay(300);             // wait 0.3s to secure object
+
+    stuPID.turn(90, 1000, {100}); // turn to 90 deg (right)
+    stuPID.drive(-18, 1500, {70});// reverse 18 inches gently
+
+    hook.toggle();                // clamp / release
+    pros::delay(300);
+    roll.move(0);                 // stop intake
+
+    stuPID.drive(12, 1200, {100});// drive away 12 inches
+}</code></pre>
+        </div>
+
+        <p>Add <code>void myFirstAuton();</code> to <code>include/customs/autons.hpp</code>, then register it in <code>src/main.cpp</code>:</p>
+        <div class="code-card">
+            <div class="code-card-head"><span>src/main.cpp · Register Auton</span></div>
+            <pre><code>auton_select::init({
+    {"My First Auton", &amp;myFirstAuton},
+});</code></pre>
+        </div>
+
+        <!-- STEP 5 -->
+        <h2 id="step-5"><span class="step-badge">STEP 5</span> Simple PID Symptom Guide (No Calculus!)</h2>
+        <div class="code-card">
+            <div class="code-card-head"><span>src/main.cpp · stuPID Constants</span></div>
+            <pre><code>// Always in order: (kP, kI, kD, startI)
+stuPID.set_drive_constants(9.95, 0, 9, 0);    // straight drive
+stuPID.set_heading_constants(4, 0, 10, 0);    // keep straight while driving
+stuPID.set_turn_constants(2.2, 0, 13, 15);    // turn in place
+stuPID.set_swing_constants(4.4, 0, 44, 15);   // one-side swing turn</code></pre>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <tr><th>Param</th><th>Plain Analogy</th><th>What to tweak</th></tr>
+                <tr><td><code>kP</code> (#1)</td><td><strong>Gas pedal</strong></td><td>Stops short of target → <strong>increase <code>kP</code></strong>; slams past target → lower slightly.</td></tr>
+                <tr><td><code>kI</code> (#2)</td><td><strong>Tiny steady push</strong></td><td>Beginners: just keep it at <strong><code>0</code></strong>.</td></tr>
+                <tr><td><code>kD</code> (#3)</td><td><strong>Brakes</strong></td><td>Overshoots or oscillates back and forth → <strong>increase <code>kD</code></strong> until it stops crisp.</td></tr>
+                <tr><td><code>startI</code> (#4)</td><td><strong>kI activation zone</strong></td><td>Leave at <code>0</code> when <code>kI</code> is 0.</td></tr>
+            </table>
+        </div>
+
+        <!-- STEP 6 -->
+        <h2 id="step-6"><span class="step-badge">STEP 6</span> Beginner Troubleshooting Cheat Sheet</h2>
+        <div class="table-wrap">
+            <table>
+                <tr><th>Symptom</th><th>Most Likely Cause</th><th>10-Second Fix</th></tr>
+                <tr><td><strong>Spins in circles when driving forward</strong></td><td>Left or right motor ports have reversed signs</td><td>Flip the <code>-</code> signs on the side spinning backwards in <code>main.cpp</code>.</td></tr>
+                <tr><td><strong>Turns forever / crazy heading in Auton</strong></td><td>Wrong IMU port, loose cable, or robot moved at boot</td><td>Verify <code>pros::Imu imu(port)</code>; keep robot completely still for 2s on power-on.</td></tr>
+                <tr><td><strong>Second <code>stuPID.turn(90)</code> does nothing</strong></td><td><code>turn()</code> uses absolute heading, not relative</td><td>Use <code>stuPID.turn(180, 1000)</code> for a second 90° right turn.</td></tr>
+                <tr><td><strong>Mechanism buttons stopped working</strong></td><td>Built-in PID Tuner is toggled ON</td><td>Press controller <strong>UP</strong> to exit PID Tuner.</td></tr>
+                <tr><td><strong>Compile error after deleting <code>dist_front</code></strong></td><td><code>relocate</code> and <code>Dash</code> still reference them</td><td>Keep placeholder declarations at port <code>99</code>; only set <code>OdomSensors</code> tracking wheels to <code>nullptr</code>.</td></tr>
+            </table>
+        </div>
+
+        <div class="callout success">
+            <div class="callout-icon">🚀</div>
+            <div class="callout-body">
+                <h4>Ready to level up later?</h4>
+                <p>Once your robot gets odometry tracking wheels or distance sensors, head back to the <a href="/en.html">Full Guide</a> or <a href="/api-en.html">API Reference</a> for curved <code>moveToPose</code> paths and automatic <code>getRealPose</code> resets.</p>
+            </div>
+        </div>
+
+        <footer class="site-footer">
+            <span>StuLib 1.0.0 · Student Centred Library · Dummy's Guide</span>
+            <span><a href="/en.html">Full Guide</a> · <a href="/api-en.html">API Ref</a> · <a href="/archived/en.html">Archived (EzLib)</a></span>
+        </footer>
+    </main>
+</div>
+
+<button id="back-top" class="back-top" aria-label="Back to top"><i class="fas fa-arrow-up"></i></button>
+<script src="script.js?v=20261229s2"></script>
+</body>
+</html>

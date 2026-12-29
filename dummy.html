@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-HK" data-lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我係大傻仔 · StuLib 1.0.0 零基礎超級懶人包</title>
+    <link rel="icon" type="image/png" sizes="144x144" href="/assets/stulib-icon.png?v=1">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=1">
+    <link rel="icon" href="/favicon.ico?v=1" sizes="any">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+HK:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css?v=20261229s3">
+</head>
+<body>
+
+<header class="topbar">
+    <div class="topbar-left">
+        <button id="menu-btn" class="menu-btn" aria-label="目錄選單"><i class="fas fa-bars"></i></button>
+        <a href="/" class="brand">
+            <img src="/assets/stulib-icon.png?v=1" alt="StuLib" class="brand-mark" width="32" height="32">
+            <span>StuLib</span>
+            <span class="brand-badge">v1.0.0</span>
+        </a>
+        <nav class="topbar-nav" aria-label="主導航">
+            <a href="/" class="top-link">教學手冊</a>
+            <a href="/dummy.html" class="top-link dummy-pill active">我係大傻仔</a>
+            <a href="/simulator.html" class="top-link">3D 模擬器</a>
+            <a href="/api.html" class="top-link">API 速查</a>
+            <a href="/archived/" class="top-link archive-pill"><i class="fas fa-box-archive"></i> Archived (EzLib)</a>
+        </nav>
+    </div>
+    <div class="topbar-right">
+        <div class="lang-switch" aria-label="語言切換">
+            <a href="/dummy.html" class="active">中文</a>
+            <a href="/dummy-en.html">EN</a>
+        </div>
+        <button id="theme-toggle" class="icon-btn" aria-label="切換深淺模式"><i class="fas fa-moon"></i></button>
+    </div>
+</header>
+
+<div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+<div class="layout">
+    <aside id="sidebar" class="sidebar">
+        <div class="sidebar-search">
+            <i class="fas fa-magnifying-glass"></i>
+            <input id="sidebar-filter" type="search" placeholder="搜尋懶人包步驟…" aria-label="搜尋懶人包步驟">
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">0 基礎快速上手</div>
+            <a href="#dummy-intro" class="nav-link">👋 先睇 30 秒：邊 4 個檔要改</a>
+            <a href="#step-1" class="nav-link">1️⃣ 填底盤 Port 同 IMU（無 Odom）</a>
+            <a href="#step-2" class="nav-link">2️⃣ 揀手動駕駛模式</a>
+            <a href="#step-3" class="nav-link">3️⃣ 寫結構按鍵同升降臂</a>
+            <a href="#step-4" class="nav-link">4️⃣ 背 5 句就寫到 Auton</a>
+            <a href="#step-5" class="nav-link">5️⃣ 調 PID 傻瓜對症表</a>
+            <a href="#step-6" class="nav-link">🚑 常見踩坑急救箱</a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">其他頁面</div>
+            <a href="/" class="nav-link">📘 完整教學手冊（含 Odom/Distance）</a>
+            <a href="/simulator.html" class="nav-link">🎮 Override 3D 戰略模擬器</a>
+            <a href="/api.html" class="nav-link">📚 API 速查手冊</a>
+            <a href="/archived/" class="nav-link">📦 舊版 EzLib (Archived)</a>
+        </div>
+    </aside>
+
+    <main class="content">
+        <section class="hero" id="dummy-intro">
+            <div class="hero-kicker">StuLib 1.0.0 · 0 基礎超級懶人包（無 Odometry · 無 Distance）</div>
+            <h1>我係大傻仔：10 分鐘令部車郁同跑 Auton</h1>
+            <p class="hero-sub">啱啱接手 VEX V5 程式、見到成堆檔頭暈？<strong>你部車只需要底盤馬達＋1 粒 IMU（陀螺儀），完全唔使裝 Odometry 追蹤輪、亦唔使裝 Distance 距離感應器。</strong>照住下面 5 個步驟抄落去改數字，十分鐘內手動＋自動一齊搞掂。</p>
+            <div class="hero-actions">
+                <a href="https://gofile.io/d/ltHiTh" target="_blank" class="btn btn-primary"><i class="fas fa-download"></i> 下載套件 zip</a>
+                <a href="#step-1" class="btn btn-secondary"><i class="fas fa-play"></i> 直接由第 1 步開始</a>
+                <a href="/" class="btn btn-secondary"><i class="fas fa-book-open"></i> 完整版手冊</a>
+            </div>
+            <div class="hero-chips">
+                <span class="chip">唔使 Odometry 追蹤輪</span>
+                <span class="chip">唔使 Distance 感應器</span>
+                <span class="chip">只改 4 個檔案</span>
+                <span class="chip">背 5 句就寫到 Auton</span>
+            </div>
+        </section>
+
+        <div class="callout info">
+            <div class="callout-icon">🧭</div>
+            <div class="callout-body">
+                <h4>先記住：成個專案有幾十個檔，你 99% 時間只會掂呢 4 個！</h4>
+                <p>其他 <code>include/stulib/</code> 同 <code>src/stulib/</code> 入面嘅檔<strong>全部唔使郁</strong>。</p>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <tr><th>檔案路徑</th><th>白話用途</th><th>你喺入面做咩</th></tr>
+                <tr><td><code>src/main.cpp</code></td><td><strong>總設定中心</strong></td><td>填底盤馬達 Port、IMU Port、揀手動模式、登記 Auton 名字</td></tr>
+                <tr><td><code>include/customs/objDeclare.hpp</code></td><td><strong>硬件清單</strong></td><td>宣告你部車嘅結構馬達同氣動（例如吸球、夾、鉤）</td></tr>
+                <tr><td><code>src/customs/controls.cpp</code></td><td><strong>手掣結構按鍵</strong></td><td>寫「撳邊粒掣郁邊個結構」</td></tr>
+                <tr><td><code>src/customs/autons.cpp</code></td><td><strong>自動程式（Auton）</strong></td><td>寫比賽頭 15 秒部車自己點行、點轉、點郁結構</td></tr>
+            </table>
+        </div>
+
+        <!-- STEP 1 -->
+        <h2 id="step-1"><span class="step-badge">STEP 1</span> 填底盤 Port 同 IMU（無 Odometry、無 Distance 寫法）</h2>
+        <p>打開 <code>src/main.cpp</code>，搵到底盤宣告嗰段。只需要改<strong>馬達埠號、輪距、輪徑、轉速、IMU 埠號</strong>，並將 <code>OdomSensors</code> 前面四個追蹤輪全部填 <code>nullptr</code>，StuLib 就會自動用<strong>底盤馬達內置 Encoder＋IMU</strong> 計距離同角度！</p>
+
+        <div class="code-card">
+            <div class="code-card-head"><span>src/main.cpp · 無 Odometry 最簡底盤設定</span></div>
+            <pre><code>// 1. 左右底盤馬達（負數 = 反轉；例如左邊插 15、16 號 port）
+//    齒輪卡匣顏色：red = 100rpm，green = 200rpm，blue = 600rpm
+pros::MotorGroup leftMotors({-16, -15}, pros::MotorGearset::blue);
+pros::MotorGroup rightMotors({19, 20},  pros::MotorGearset::blue);
+
+// 2. IMU（陀螺儀）插喺邊個 port
+pros::Imu imu(2);
+
+// 3. 底盤尺碼（睇下面參數表填自己部車嘅數）
+lemlib::Drivetrain drivetrain(
+    &amp;leftMotors,               // 左邊馬達組
+    &amp;rightMotors,              // 右邊馬達組
+    10.5,                      // 輪距（左輪中心到右輪中心，單位：英吋）
+    lemlib::Omniwheel::NEW_275,// 輪子直徑（見下表）
+    450,                       // 車輪實際轉速 RPM（見下表）
+    2                          // 橫向防滑係數（全向輪填 2；有防滑膠輪填 8）
+);
+
+// 4. 重點！無 Odometry 追蹤輪 → 前 4 格全部填 nullptr，最後填 &amp;imu！
+lemlib::OdomSensors sensors(
+    nullptr, // 縱向追蹤輪 1（冇裝填 nullptr）
+    nullptr, // 縱向追蹤輪 2（冇裝填 nullptr）
+    nullptr, // 橫向追蹤輪 1（冇裝填 nullptr）
+    nullptr, // 橫向追蹤輪 2（冇裝填 nullptr）
+    &amp;imu     // IMU 陀螺儀（必裝，用嚟準確轉彎同走直線）
+);</code></pre>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <tr><th>Drivetrain 參數位置</th><th>範例值</th><th>大傻仔點填</th></tr>
+                <tr><td>1–2. 左右馬達</td><td><code>&amp;leftMotors, &amp;rightMotors</code></td><td>照抄，改上面 <code>{...}</code> 入面嘅 port 號就得。向前推搖桿如果車倒後或自轉，喺反咗嗰邊加／減負號 <code>-</code>。</td></tr>
+                <tr><td>3. 輪距（吋）</td><td><code>10.5</code></td><td>用間尺量度<strong>左輪正中間 → 右輪正中間</strong>幾多英吋（1 吋 = 2.54 cm）。</td></tr>
+                <tr><td>4. 輪徑</td><td><code>lemlib::Omniwheel::NEW_275</code></td><td>2.75 吋輪填 <code>NEW_275</code>；3.25 吋輪填 <code>NEW_325</code>；4 吋輪填 <code>NEW_4</code>。</td></tr>
+                <tr><td>5. 輪端 RPM</td><td><code>450</code></td><td>馬達卡匣 RPM ×（馬達齒 ÷ 車輪齒）。例：藍卡 600 × 36 ÷ 48 = <code>450</code>；直驅綠卡 = <code>200</code>。</td></tr>
+                <tr><td>6. 橫向滑移係數</td><td><code>2</code></td><td>全部全向輪填 <code>2</code>；中間有防滑膠輪（Traction wheel）填 <code>8</code>。</td></tr>
+            </table>
+        </div>
+
+        <div class="callout danger">
+            <div class="callout-icon">🛑</div>
+            <div class="callout-body">
+                <h4>無 Odometry / 無 Distance 必睇 3 條保命規則！</h4>
+                <ul>
+                    <li><strong>唔好刪除佔位變數：</strong><code>objDeclare.hpp</code> 入面嘅 <code>dist_front(99)</code> 等 4 行，同 <code>main.cpp</code> 入面嘅 <code>OFF_FRONT</code>、<code>vertical</code>、<code>horizontal</code> 宣告請<strong>保留原狀唔好刪</strong>（如果刪咗會編譯失敗）。只要 <code>OdomSensors</code> 填 <code>nullptr</code>，同埋距離感應器保持 port <code>99</code>，StuLib 就會安全當佢哋唔存在。</li>
+                    <li><strong>唔好重覆開同一個 Port：</strong>如果 <code>leftMotors</code> 用咗 port 15，就千萬唔好再寫 <code>pros::Motor m(15);</code>，會令馬達互搶訊號。</li>
+                    <li><strong>開機嗰 2 秒唔好郁部車：</strong>每次開電源，IMU 會自動校準約 2 秒；郁到部車會令之後轉彎歪晒。</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- STEP 2 -->
+        <h2 id="step-2"><span class="step-badge">STEP 2</span> 揀手動駕駛模式（改 1 個數字）</h2>
+        <p>喺 <code>src/main.cpp</code> 最頂部，改 <code>k_control_mode</code> 同 <code>k_steer_scale</code> 就即刻轉到手掣揸法，完全唔使自己寫搖桿公式：</p>
+
+        <div class="code-card">
+            <div class="code-card-head"><span>src/main.cpp · 第 10–18 行</span></div>
+            <pre><code>// 1 = Arcade（單手左菇前後＋轉彎）
+// 2 = Split Arcade（左菇前後，右菇轉彎 —— 最多人用！）
+// 3 = Tank（左菇控左輪，右菇控右輪）
+// 4 = Curvature（左菇油門，右菇弧度轉彎）
+constexpr int k_control_mode = 2;
+
+// 轉向靈敏度（1.0 = 全速轉彎；0.80 = 轉彎柔和啲唔易甩尾；Tank 模式無視）
+constexpr double k_steer_scale = 0.80;</code></pre>
+        </div>
+
+        <!-- STEP 3 -->
+        <h2 id="step-3"><span class="step-badge">STEP 3</span> 寫結構按鍵（吸球、氣動、升降臂）</h2>
+        <p>加一個新結構只需要做兩步：<strong>第一步喺 <code>objDeclare.hpp</code> 報到，第二步喺 <code>controls.cpp</code>（或 <code>main.cpp</code>）綁定手掣結構按鍵</strong>。</p>
+
+        <h3>3.1 先喺 <code>include/customs/objDeclare.hpp</code> 宣告硬件</h3>
+        <div class="code-card">
+            <div class="code-card-head"><span>include/customs/objDeclare.hpp · 常用 3 種結構寫法</span></div>
+            <pre><code>// 單馬達結構（例：滾輪／吸球插喺 port 4；想反轉寫 -4）
+inline pros::Motor roll(4);
+
+// 雙馬達同步結構（例：左右一齊轉，左邊 port 1 反轉、右邊 port 10 正轉）
+inline pros::MotorGroup claw_motor({-1, 10});
+
+// 氣動活塞（插喺 Brain 三線孔 A，開機預設縮回 false）
+inline pros::adi::Pneumatics hook('A', false);</code></pre>
+        </div>
+
+        <h3>3.2 再喺 <code>src/customs/controls.cpp</code> 寫手掣結構按鍵</h3>
+        <p>記住兩種最常用手掣寫法就夠打全場：<strong>按住轉（<code>get_digital</code>）</strong>同<strong>撳一下開關（<code>get_digital_new_press</code>）</strong>。</p>
+        <div class="code-card">
+            <div class="code-card-head"><span>src/customs/controls.cpp · 直接抄得嘅結構按鍵範本</span></div>
+            <pre><code>#include "main.h"
+#include "customs/controls.hpp"
+
+void pneumaticsBtn() {
+    // 寫法 A：按住轉、鬆手即停（最啱吸球／輸送帶）
+    if (controller.get_digital(DIGITAL_R1)) {
+        roll.move(127);       // 全速向前轉（最大 127）
+    } else if (controller.get_digital(DIGITAL_R2)) {
+        roll.move(-127);      // 全速反轉（最小 -127）
+    } else {
+        roll.move(0);         // 鬆手停（想鎖死用 roll.brake()）
+    }
+
+    // 寫法 B：撳一下彈出、再撳一下縮回（最啱氣動夾／鉤）
+    if (controller.get_digital_new_press(DIGITAL_A)) {
+        hook.toggle();
+    }
+}</code></pre>
+        </div>
+
+        <div class="callout info">
+            <div class="callout-icon">💡</div>
+            <div class="callout-body">
+                <h4>點解結構按鍵要放喺 <code>if (driver::mechanisms_allowed())</code> 入面？</h4>
+                <p><code>main.cpp</code> 嘅 <code>opcontrol()</code> 已經幫你寫好 <code>if (driver::mechanisms_allowed()) { pneumaticsBtn(); ... }</code>。咁樣你開機上 PID 調校器時，撳 L1/R1/A/B 調數值就唔會誤觸到吸球或者彈出氣動！</p>
+            </div>
+        </div>
+
+        <h3>3.3 （選用）如果部車有升降臂：用 <code>stulib::LiftSys</code></h3>
+        <p>如果冇升降臂，呢節直接跳去 <strong>Step 4</strong>！有升降臂嘅話，唔使背參數順序，用下面 C++20 具名寫法一眼就明：</p>
+        <div class="code-card">
+            <div class="code-card-head"><span>src/main.cpp · LiftSys 具名寫法（一眼睇明每個數）</span></div>
+            <pre><code>constexpr float k_arm_gear = 12.0f / 60.0f; // 12 齒帶 60 齒
+
+stulib::LiftSys armLift(
+    {{9, false, k_arm_gear}, {3, false, k_arm_gear}}, // {port, 反轉?, 齒輪比}
+    stulib::LiftGains{
+        .kp = 8.f,           // 比例推力（太細唔夠力升，太大會震）
+        .ki = 0.f,           // 積分補差（有 kg 通常填 0）
+        .kd = 5.f,           // 微分煞車（近目標減速防衝過頭）
+        .settle_deg = 2.f,   // 到位容差（度）：入到 ±2° 內穩定就停
+        .max_voltage = 100.f,// 上升最高電壓（0–127）
+        .kg = 12.f,          // 抗重力托力（抵消臂重，防鬆手自己跌）
+        .slew = 10.f         // 起步柔化（防起步猛扯齒輪；0 = 即時）
+    },
+    stulib::LiftGains{
+        .kp = 8.f, .ki = 0.f, .kd = 5.f, .settle_deg = 2.f,
+        .max_voltage = 60.f, // 下降慢啲（60）唔會撞底
+        .kg = 12.f, .slew = 10.f
+    },
+    0.f, 85.f                // 最低角度 0°、最高角度 85°
+);</code></pre>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <tr><th>位置寫法 <code>stulib::gains(...)</code> 順序</th><th>具名欄位（推薦）</th><th>範例（升 / 降）</th><th>白話意思</th></tr>
+                <tr><td>第 1 個</td><td><code>.kp</code></td><td><code>8.f</code> / <code>8.f</code></td><td>比例推力：離目標越遠畀越大力</td></tr>
+                <tr><td>第 2 個</td><td><code>.ki</code></td><td><code>0.f</code> / <code>0.f</code></td><td>積分補差：有 <code>kg</code> 後一般保持 0</td></tr>
+                <tr><td>第 3 個</td><td><code>.kd</code></td><td><code>5.f</code> / <code>5.f</code></td><td>微分煞車：近目標收油防震</td></tr>
+                <tr><td>第 4 個</td><td><code>.settle_deg</code></td><td><code>2.f</code> / <code>2.f</code></td><td>到位容差（度）：入到範圍內穩住就完成</td></tr>
+                <tr><td>第 5 個</td><td><code>.max_voltage</code></td><td><code>100.f</code> / <code>60.f</code></td><td>最高電壓（0–127）：升有力、降放輕手</td></tr>
+                <tr><td>第 6 個</td><td><code>.kg</code></td><td><code>12.f</code> / <code>12.f</code></td><td>抗重力前饋：長駐向上托力抵消臂重</td></tr>
+                <tr><td>第 7 個</td><td><code>.slew</code></td><td><code>10.f</code> / <code>10.f</code></td><td>起步柔化（V/tick）：防起動扯壞齒輪</td></tr>
+            </table>
+        </div>
+
+        <p>喺 <code>opcontrol()</code> 用右搖桿控臂（<code>teleopAnalog</code>）：</p>
+        <div class="code-card">
+            <div class="code-card-head"><span>src/main.cpp · opcontrol() 內控制升降臂</span></div>
+            <pre><code>// 一鍵升到預設位 "max"（true = 背景執行唔卡住底盤）
+if (controller.get_digital_new_press(DIGITAL_Y)) armLift.moveTo("max", true);
+
+// 右搖桿上下推控臂
+armLift.teleopAnalog(
+    controller.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_Y), // 搖桿讀數 (-127..127)
+    20.f,         // 死區：細過 20 當冇推（防搖桿飄移）
+    100.f / 127.f,// 上升速度比例
+    50.f / 127.f, // 下降速度比例（慢啲防拍底）
+    false         // 上下反轉（推上變落先改 true）
+);</code></pre>
+        </div>
+
+        <!-- STEP 4 -->
+        <h2 id="step-4"><span class="step-badge">STEP 4</span> 背 5 句就寫到 Auton（零座標、免 Odom）</h2>
+        <p>唔使學 <code>(x, y)</code> 座標，唔使 Odometry，亦唔使 Distance 感應器！寫自動程式只需要砌下面<strong>呢 5 塊積木</strong>：</p>
+
+        <div class="table-wrap">
+            <table>
+                <tr><th>積木指令</th><th>意思（白話）</th><th>重要注意事項</th></tr>
+                <tr><td><code>stuPID.drive(24, 1500, {100});</code></td><td><strong>向前直行 24 吋</strong>（最多等 1.5 秒，最快速度 100）</td><td>要<strong>倒車</strong>就寫負數：<code>stuPID.drive(-24, 1500, {100});</code></td></tr>
+                <tr><td><code>stuPID.turn(90, 1000, {100});</code></td><td><strong>原地轉到絕對角度 90°</strong>（最多等 1 秒）</td><td><strong>0° = 開機正前方，+90° = 右，-90° = 左，180° = 正後方</strong></td></tr>
+                <tr><td><code>stuPID.swing(45, stu_compat::LockSide::Left, 1000, {100});</code></td><td><strong>鎖實左輪</strong>，只用右輪轉去 45°</td><td>想鎖實右輪就改做 <code>LockSide::Right</code></td></tr>
+                <tr><td><code>roll.move(127);</code> ／ <code>hook.toggle();</code></td><td><strong>開關結構</strong>（吸球／氣動／升降臂）</td><td><code>armLift.moveTo("max", true);</code> 係邊行車邊升臂</td></tr>
+                <tr><td><code>pros::delay(300);</code></td><td><strong>等 0.3 秒</strong>（1000 = 1 秒）</td><td>畀吸球或氣動有時間夾實／吐完先郁下一步</td></tr>
+            </table>
+        </div>
+
+        <div class="callout warning">
+            <div class="callout-icon">🧭</div>
+            <div class="callout-body">
+                <h4>新手最常搞錯：<code>stuPID.turn(角度)</code> 係「指南針絕對角度」！</h4>
+                <p>開機嗰陣車頭朝向永遠係 <strong>0°</strong>。如果你先 <code>stuPID.turn(90)</code>（轉咗去右邊 90°），之後想<strong>再向右轉多 90°</strong>，下一句要寫 <code>stuPID.turn(180)</code>，<strong>唔係</strong>再寫多次 <code>stuPID.turn(90)</code>（再寫 90 佢會覺得自己已經喺 90° 而完全唔郁！）。</p>
+            </div>
+        </div>
+
+        <h3>大括號 <code>{maxSpeed, minSpeed, early_exit}</code> 每個數點解？</h3>
+        <div class="table-wrap">
+            <table>
+                <tr><th>順序</th><th>參數名</th><th>預設值</th><th>大傻仔幾時要填</th></tr>
+                <tr><td>第 1 個</td><td><code>maxSpeed</code></td><td><code>127</code></td><td>最高速度（0–127）。怕打滑或者要溫柔撞嘢就寫細啲，例如 <code>{70}</code> 或 <code>{100}</code>。</td></tr>
+                <tr><td>第 2 個</td><td><code>minSpeed</code></td><td><code>0</code></td><td>最低速度（0–127）。一般留 <code>0</code>；如果要接住下一個動作唔完全停低先寫，例如 <code>{100, 40, 2}</code>。</td></tr>
+                <tr><td>第 3 個</td><td><code>early_exit</code></td><td><code>0</code></td><td>提早跳去下一句嘅距離（吋）或角度（度）。想車行完停定就留 <code>0</code>（唔使寫）。</td></tr>
+            </table>
+        </div>
+
+        <h3>完整 15 秒 Auton 範本（直接抄落 <code>src/customs/autons.cpp</code>）</h3>
+        <div class="code-card">
+            <div class="code-card-head"><span>src/customs/autons.cpp · 第一個零基礎 Auton</span></div>
+            <pre><code>void myFirstAuton() {
+    // 1. 先開吸球，然後向前直行 24 吋（速度上限 90，最多等 1.5 秒）
+    roll.move(127);
+    stuPID.drive(24, 1500, {90});
+
+    // 2. 等 0.3 秒確保吸實
+    pros::delay(300);
+
+    // 3. 原地向右轉到絕對角度 90°
+    stuPID.turn(90, 1000, {100});
+
+    // 4. 倒車 18 吋貼去目標位（速度細啲 70，唔易彈開）
+    stuPID.drive(-18, 1500, {70});
+
+    // 5. 氣動夾緊／放下物件，等 0.3 秒，停吸球
+    hook.toggle();
+    pros::delay(300);
+    roll.move(0);
+
+    // 6. 再向前走開 12 吋
+    stuPID.drive(12, 1200, {100});
+}</code></pre>
+        </div>
+
+        <h3>千祈唔好忘記最後一步：登記個名先揀得到！</h3>
+        <p>寫完 <code>myFirstAuton()</code> 之後，去 <code>include/customs/autons.hpp</code> 加一行 <code>void myFirstAuton();</code>，再去 <code>src/main.cpp</code> 嘅 <code>auton_select::init</code> 加一行，咁 Brain 螢幕同手掣左右掣就揀到佢：</p>
+        <div class="code-card">
+            <div class="code-card-head"><span>src/main.cpp · 註冊你嘅 Auton</span></div>
+            <pre><code>auton_select::init({
+    {"My First Auton", &amp;myFirstAuton}, // 螢幕顯示名, &amp;函式名
+    // 其他 Auton...
+});</code></pre>
+        </div>
+
+        <!-- STEP 5 -->
+        <h2 id="step-5"><span class="step-badge">STEP 5</span> 調 PID 傻瓜對症表（唔使明微積分）</h2>
+        <p>喺 <code>src/main.cpp</code> 嘅 <code>initialize()</code> 有 4 行控制 <code>stuPID</code> 表現，每個函式 4 個數字次序都係一樣：</p>
+
+        <div class="code-card">
+            <div class="code-card-head"><span>src/main.cpp · stuPID 四組增益</span></div>
+            <pre><code>// 順序永遠係：(kP, kI, kD, startI)
+stuPID.set_drive_constants(9.95, 0, 9, 0);    // 管「直行」
+stuPID.set_heading_constants(4, 0, 10, 0);    // 管「直行嗰陣唔好偏左偏右」
+stuPID.set_turn_constants(2.2, 0, 13, 15);    // 管「原地轉彎」
+stuPID.set_swing_constants(4.4, 0, 44, 15);   // 管「單邊鎖輪轉彎」</code></pre>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <tr><th>參數</th><th>白話比喻</th><th>見到咩現象就點改</th></tr>
+                <tr><td><code>kP</code>（第 1 個）</td><td><strong>油門大小</strong></td><td>行／轉唔夠數（差幾吋／幾度就停）→ <strong>調大 <code>kP</code></strong>；衝過頭太勁 → 調細少少。</td></tr>
+                <tr><td><code>kI</code>（第 2 個）</td><td><strong>長期補差</strong></td><td>新手建議直接填 <strong><code>0</code></strong>（唔使搞複雜）。</td></tr>
+                <tr><td><code>kD</code>（第 3 個）</td><td><strong>煞車力度</strong></td><td>去到終點前後「抖／震」或者衝過龍 → <strong>調大 <code>kD</code></strong>（直到一到即定）。</td></tr>
+                <tr><td><code>startI</code>（第 4 個）</td><td><strong>啟用 kI 範圍</strong></td><td><code>kI</code> 係 0 時直接填 <code>0</code>（或保留原數）就得。</td></tr>
+            </table>
+        </div>
+
+        <div class="callout info">
+            <div class="callout-icon">🎛️</div>
+            <div class="callout-body">
+                <h4>懶人加速技：直接用 Brain 內置 PID Tuner！</h4>
+                <p>唔使改一次數就插線編譯一次：喺練習模式（未插場控）按手掣 <strong>UP</strong> 開啟 PID Tuner，即場用手掣加減 <code>kP</code>／<code>kD</code> 並試跑，調啱之後抄返啲數字貼入 <code>main.cpp</code> 就搞掂！詳細按鍵見 <a href="/#ch7-tools">第七章</a>。</p>
+            </div>
+        </div>
+
+        <!-- STEP 6 -->
+        <h2 id="step-6"><span class="step-badge">STEP 6</span> 常見大傻仔踩坑急救箱</h2>
+        <div class="table-wrap">
+            <table>
+                <tr><th>出事現象</th><th>9 成原因</th><th>點樣 10 秒救返</th></tr>
+                <tr><td><strong>一推搖桿部車原地打轉</strong></td><td>左邊或右邊底盤馬達正負號寫反</td><td>去 <code>main.cpp</code> 睇係左定右反轉咗，喺嗰邊 <code>{...}</code> 加／走負號 <code>-</code>。</td></tr>
+                <tr><td><strong>Auton 轉彎停唔到／亂轉</strong></td><td>IMU 埠號填錯、鬆線，或者開機嗰 2 秒郁咗部車</td><td>對清楚 <code>pros::Imu imu(埠號)</code> 同實體插頭；擺定部車再開電等校準完。</td></tr>
+                <tr><td><strong><code>stuPID.turn(90)</code> 寫兩次，第二次唔郁</strong></td><td>以為 90 係「再轉多 90°」，其實係絕對角度</td><td>第二次想再向右轉 90° 要寫 <code>stuPID.turn(180, 1000)</code>。</td></tr>
+                <tr><td><strong>手掣結構按鍵完全無反應</strong></td><td>唔小心開咗 PID Tuner，或者無放喺 <code>opcontrol</code> 迴圈內</td><td>睇 Brain 畫面係咪開住 Tuner（按 UP 關閉）；確認呼叫咗 <code>pneumaticsBtn()</code>。</td></tr>
+                <tr><td><strong>刪咗 <code>dist_front</code>／<code>vertical</code> 後編譯報錯</strong></td><td>StuLib 內部 <code>relocate</code> 同 <code>Dash</code> 有引用佢哋</td><td>還原返原本佔位行（port 填 <code>99</code>），淨係將 <code>OdomSensors</code> 頭 4 格填 <code>nullptr</code>。</td></tr>
+                <tr><td><strong>部車越行越慢無晒力</strong></td><td>馬達過熱（&gt;55°C 自動降功）或 Auton 頂牆頂太耐</td><td>睇 Brain 畫面溫度表；縮短頂牆嘅 <code>timeout</code>（例如改做 600–800 ms）。</td></tr>
+            </table>
+        </div>
+
+        <div class="callout success">
+            <div class="callout-icon">🚀</div>
+            <div class="callout-body">
+                <h4>學識晒呢頁，之後想升級點算？</h4>
+                <p>等你日後裝咗 <strong>Odometry 追蹤輪</strong>或者 <strong>Distance 距離感應器</strong>，想用 <code>chassis.moveToPose</code> 走弧線、或者用 <code>wallReset</code>／<code>getRealPose</code> 中段自動校正位置，隨時點返去 <a href="/">完整教學手冊</a> 或 <a href="/api.html">API 速查</a> 就學到！</p>
+            </div>
+        </div>
+
+        <footer class="site-footer">
+            <span>StuLib 1.0.0 · Student Centred Library · 我係大傻仔懶人包</span>
+            <span><a href="/">教學手冊</a> · <a href="/api.html">API 速查</a> · <a href="/archived/">Archived (EzLib)</a></span>
+        </footer>
+    </main>
+</div>
+
+<button id="back-top" class="back-top" aria-label="返回頂部"><i class="fas fa-arrow-up"></i></button>
+<script src="script.js?v=20261229s2"></script>
+</body>
+</html>

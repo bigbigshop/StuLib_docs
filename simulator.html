@@ -1,0 +1,3244 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>VEX V5 Override 2.2 3D 戰略模擬器 · StuLib</title>
+<link rel="icon" type="image/png" sizes="144x144" href="/assets/stulib-icon.png?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=1">
+<link rel="icon" href="/favicon.ico?v=1" sizes="any">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=1">
+<style>
+:root {
+  --bg: #eef2f6;
+  --surface: #ffffff;
+  --surface-alt: #f8fafc;
+  --border: #cbd5e1;
+  --border-strong: #94a3b8;
+  --ink: #0f172a;
+  --muted: #64748b;
+  --red: #dc2626;
+  --red-soft: #fee2e2;
+  --red-dark: #991b1b;
+  --blue: #0284c7;
+  --blue-soft: #e0f2fe;
+  --blue-dark: #075985;
+  --yellow: #eab308;
+  --yellow-soft: #fef9c3;
+  --yellow-dark: #854d0e;
+  --green: #16a34a;
+  --warn-bg: #fff7ed;
+  --warn-border: #f97316;
+  --warn-ink: #9a3412;
+  --accent: #2563eb;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --font: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--ink);
+  overflow: hidden;
+}
+
+button, select { font-family: inherit; cursor: pointer; }
+
+/* ===== App Shell ===== */
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  width: 100vw;
+  overflow: hidden;
+}
+
+/* ===== Minimal Topbar ===== */
+.topbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  z-index: 20;
+}
+
+.brand-title { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; }
+.brand-short { display: none; font-size: 14px; font-weight: 800; white-space: nowrap; }
+
+.scoreboard {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px 8px;
+  flex-shrink: 0;
+}
+
+.score-pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-weight: 800;
+}
+.score-pill.red { background: var(--red-soft); color: var(--red-dark); }
+.score-pill.blue { background: var(--blue-soft); color: var(--blue-dark); }
+.score-lbl { font-size: 12px; }
+.score-num { font-size: 20px; line-height: 1; font-variant-numeric: tabular-nums; }
+.score-sep { font-size: 12px; font-weight: 800; color: var(--muted); }
+
+.top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+/* ===== Shared Buttons ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: 5px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 700;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background 0.1s, transform 0.08s;
+}
+.btn:active:not(:disabled) { transform: scale(0.97); }
+.btn:disabled { opacity: 0.42; cursor: not-allowed; }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-demo { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+.btn-danger { background: var(--red-soft); border-color: #fca5a5; color: var(--red-dark); }
+.btn-sm { min-height: 30px; padding: 3px 8px; font-size: 11.5px; }
+.btn-lg { min-height: 44px; padding: 8px 12px; font-size: 13.5px; }
+
+/* ===== Workspace ===== */
+.workspace {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: row;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.field-pane {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.field-caption {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.field-caption strong { color: var(--ink); font-weight: 700; }
+
+.field-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 42%, #dde5ef 0%, #cbd5e1 100%);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 1px 4px rgba(15, 23, 42, 0.08);
+}
+
+.field-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+.field-canvas:active { cursor: grabbing; }
+
+/* Compact 3D Camera Controls Floating Pill */
+.cam-bar {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 3px;
+  z-index: 12;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+}
+.cam-btn {
+  min-height: 30px;
+  min-width: 32px;
+  padding: 2px 7px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 800;
+}
+.cam-btn.active {
+  background: var(--accent);
+  color: #fff;
+}
+.cam-btn:active { transform: scale(0.95); }
+.cam-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+
+/* Floating Toast / Rule Warning */
+.toast-bar {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  max-width: min(calc(100% - 190px), 440px);
+  background: rgba(255, 247, 237, 0.97);
+  border: 1.5px solid var(--warn-border);
+  color: var(--warn-ink);
+  border-radius: 10px;
+  padding: 5px 9px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  box-shadow: 0 4px 14px rgba(154, 52, 18, 0.18);
+  z-index: 16;
+  display: none;
+  align-items: center;
+  gap: 7px;
+}
+.toast-bar.show { display: flex; }
+.toast-bar.toast-reject {
+  background: rgba(15, 23, 42, 0.94);
+  border-color: #f87171;
+  color: #fef2f2;
+}
+.toast-msg { flex: 1; min-width: 0; }
+
+/* Floating Selected Piece Quick Bar on Field */
+.sel-bar {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(15, 23, 42, 0.92);
+  color: #fff;
+  border-radius: 10px;
+  padding: 5px 8px;
+  font-size: 11.5px;
+  display: none;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 96%;
+  z-index: 14;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+}
+.sel-bar.show { display: flex; }
+.sel-bar .btn { min-height: 28px; padding: 2px 8px; font-size: 11.5px; white-space: nowrap; }
+
+/* ===== Unified 4-Tab Control Pane ===== */
+.control-pane {
+  flex: 0 0 368px;
+  width: 368px;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.tab-bar {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding: 6px 8px;
+  background: var(--surface-alt);
+  border-bottom: 1px solid var(--border);
+}
+
+.tab-btn {
+  min-height: 38px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 4px 2px;
+}
+.tab-btn.active {
+  background: var(--surface);
+  color: var(--accent);
+  border-color: var(--border);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+.panel-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 12px;
+}
+
+.tab-section { display: none; }
+.tab-section.active { display: flex; flex-direction: column; gap: 10px; }
+
+.section-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.section-label { font-size: 12.5px; font-weight: 800; color: var(--ink); }
+.chip {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #334155;
+  white-space: nowrap;
+}
+.chip-warn { background: var(--warn-bg); color: var(--warn-ink); border: 1px solid #fdba74; }
+.chip-red { background: var(--red-soft); color: var(--red-dark); }
+.chip-blue { background: var(--blue-soft); color: var(--blue-dark); }
+.muted-note { font-size: 11.5px; color: var(--muted); line-height: 1.4; margin: 0; }
+
+/* ===== Robot Tab ===== */
+.robot-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.robot-btn {
+  min-height: 46px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 2px;
+  font-weight: 800;
+  font-size: 13px;
+  line-height: 1.15;
+}
+.robot-btn.red { color: var(--red-dark); border-color: #fecaca; background: #fff5f5; }
+.robot-btn.blue { color: var(--blue-dark); border-color: #bae6fd; background: #f0f9ff; }
+.robot-btn.red.active { background: var(--red); border-color: var(--red-dark); color: #fff; box-shadow: 0 0 0 2px rgba(220,38,38,0.22); }
+.robot-btn.blue.active { background: var(--blue); border-color: var(--blue-dark); color: #fff; box-shadow: 0 0 0 2px rgba(2,132,199,0.22); }
+.robot-btn small { font-size: 10px; font-weight: 600; opacity: 0.9; }
+
+.drive-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; }
+.dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 52px);
+  grid-template-rows: repeat(3, 46px);
+  gap: 5px;
+  flex-shrink: 0;
+  touch-action: none;
+}
+.dpad-btn {
+  border-radius: 10px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 800;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  box-shadow: 0 2px 0 #cbd5e1;
+}
+.dpad-btn small { font-size: 9px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+.dpad-btn:active, .dpad-btn.pressed { background: var(--accent); border-color: var(--accent); color: #fff; transform: translateY(1px); box-shadow: none; }
+.dpad-btn:active small, .dpad-btn.pressed small { color: #dbeafe; }
+.dpad-mid { display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: var(--muted); text-align: center; line-height: 1.15; }
+
+.drive-side { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.rot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.switch-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 6px 10px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.switch-lbl { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.switch-lbl input { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; }
+
+/* ===== Stacking Tab ===== */
+.goal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.goal-btn {
+  min-height: 40px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  padding: 3px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ink);
+}
+.goal-btn.g-red { border-left: 4px solid var(--red); }
+.goal-btn.g-blue { border-left: 4px solid var(--blue); }
+.goal-btn.g-neutral { border-left: 4px solid #334155; }
+.goal-btn.g-midfield { border-left: 4px solid var(--yellow); background: #fffbeb; }
+.goal-btn.active { border-color: var(--accent); background: #eff6ff; box-shadow: 0 0 0 2px rgba(37,99,235,0.22); }
+.goal-btn small { font-size: 10px; font-weight: 600; color: var(--muted); }
+
+.stack-list { display: flex; flex-direction: column; gap: 5px; }
+.stack-empty {
+  padding: 10px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  border: 1px dashed var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface-alt);
+}
+.stack-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 8px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.stack-idx { font-size: 11px; font-weight: 800; color: var(--muted); width: 24px; flex-shrink: 0; }
+.stack-icon { width: 24px; height: 24px; flex-shrink: 0; }
+.stack-name { flex: 1; min-width: 0; font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stack-pts { font-size: 11px; font-weight: 800; padding: 2px 6px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
+.pts-red { background: var(--red-soft); color: var(--red-dark); }
+.pts-blue { background: var(--blue-soft); color: var(--blue-dark); }
+.pts-muted { background: #e2e8f0; color: #475569; }
+
+.add-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.add-group-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11.5px; font-weight: 800; color: var(--muted); margin-bottom: 4px; }
+.pin-add-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.cup-add-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+
+.add-btn {
+  min-height: 40px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 800;
+}
+.add-btn:active:not(:disabled) { transform: scale(0.98); border-color: var(--accent); background: #eff6ff; }
+.add-btn:disabled { opacity: 0.42; cursor: not-allowed; background: #f1f5f9; }
+.add-btn .left { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
+.swatch { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid #0f172a; flex-shrink: 0; }
+.cnt-pill { font-size: 10.5px; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: #e2e8f0; color: #334155; flex-shrink: 0; }
+
+/* ===== Toggle Tab ===== */
+.toggle-list { display: flex; flex-direction: column; gap: 8px; }
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.toggle-name { font-size: 13px; font-weight: 800; line-height: 1.2; }
+.toggle-name small { display: block; font-size: 11px; font-weight: 500; color: var(--muted); }
+.tri-btns { display: flex; gap: 5px; }
+.tri-btn {
+  min-width: 46px;
+  min-height: 38px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--muted);
+}
+.tri-btn.s-red.active { background: var(--red); border-color: var(--red-dark); color: #fff; }
+.tri-btn.s-yellow.active { background: var(--yellow); border-color: var(--yellow-dark); color: #422006; }
+.tri-btn.s-blue.active { background: var(--blue); border-color: var(--blue-dark); color: #fff; }
+
+/* ===== Score Tab ===== */
+.breakdown-table { width: 100%; border-collapse: collapse; font-size: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.breakdown-table th, .breakdown-table td { padding: 5px 7px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+.breakdown-table th { background: #f1f5f9; font-size: 11px; color: var(--muted); }
+.breakdown-table td.num, .breakdown-table th.num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 800; }
+.breakdown-table tr:last-child td { border-bottom: none; }
+.txt-red { color: var(--red-dark); }
+.txt-blue { color: var(--blue-dark); }
+
+.adv-details { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 12px; }
+.adv-details summary { font-weight: 800; cursor: pointer; color: var(--ink); list-style: none; display: flex; align-items: center; justify-content: space-between; }
+.adv-details summary::-webkit-details-marker { display: none; }
+.adv-details summary::after { content: '▾'; color: var(--muted); font-size: 13px; }
+.adv-details[open] summary::after { content: '▴'; }
+.adv-inner { margin-top: 8px; display: flex; flex-direction: column; gap: 8px; }
+.start-pos-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.start-field { display: flex; flex-direction: column; gap: 3px; font-size: 11px; font-weight: 700; color: var(--muted); }
+.start-field input {
+  width: 100%;
+  height: 32px;
+  padding: 0 7px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.start-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.start-actions .btn { flex: 1 1 auto; }
+.start-note { font-size: 11px; color: var(--muted); line-height: 1.35; }
+
+.phase-select { height: 32px; padding: 0 8px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); font-size: 12px; font-weight: 600; }
+.seg-ctrl { display: inline-flex; border: 1px solid var(--border); border-radius: 7px; overflow: hidden; background: var(--surface); }
+.seg-btn { border: none; background: transparent; padding: 4px 8px; font-size: 11.5px; font-weight: 700; color: var(--muted); min-height: 28px; }
+.seg-btn.active { background: var(--accent); color: #fff; }
+.awp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.awp-card { padding: 6px 8px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface); font-size: 11px; line-height: 1.4; }
+.awp-pass { color: var(--green); font-weight: 800; }
+.awp-fail { color: var(--muted); font-weight: 700; }
+
+/* ===== Info Modal ===== */
+.modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 50; display: none; align-items: center; justify-content: center; padding: 16px; }
+.modal-backdrop.open { display: flex; }
+.modal-card { width: min(100%, 480px); max-height: 86dvh; overflow-y: auto; background: var(--surface); border-radius: 14px; padding: 16px 18px; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.28); font-size: 13px; line-height: 1.5; }
+.modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.modal-head h2 { margin: 0; font-size: 16px; }
+.modal-card h3 { margin: 12px 0 4px; font-size: 13px; color: var(--ink); }
+.modal-card ul { margin: 0; padding-left: 18px; color: #334155; }
+.modal-card li { margin-bottom: 3px; }
+.legend-list { display: flex; flex-wrap: wrap; gap: 8px 12px; margin-top: 6px; font-size: 12px; }
+.legend-it { display: inline-flex; align-items: center; gap: 5px; }
+
+/* ===== iPad Portrait (700px - 959px portrait) ===== */
+@media (max-width: 959px) and (min-width: 700px) and (orientation: portrait) {
+  .workspace { flex-direction: column; }
+  .field-pane { flex: 0 0 53dvh; padding: 6px 10px 4px; }
+  .control-pane { flex: 1 1 auto; width: 100%; border-left: none; border-top: 1px solid var(--border); }
+  .panel-body { padding: 8px 14px; }
+  .pin-add-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* ===== Phone Portrait (<= 699px portrait) ===== */
+@media (max-width: 699px) and (orientation: portrait) {
+  .topbar { padding: 5px 8px; gap: 5px; }
+  .brand-title { display: none; }
+  .brand-short { display: none; }
+  .scoreboard { padding: 2px 5px; gap: 4px; }
+  .score-pill { padding: 2px 7px; gap: 4px; }
+  .score-lbl { font-size: 11px; }
+  .score-num { font-size: 17px; }
+  .top-actions { gap: 4px; }
+  .top-actions .btn { min-height: 31px; padding: 3px 7px; font-size: 11.5px; }
+
+  .workspace { flex-direction: column; }
+  .field-pane { flex: 0 0 44dvh; padding: 4px 6px 2px; }
+  .field-caption { font-size: 10px; margin-bottom: 2px; }
+  .cam-bar { top: 5px; right: 5px; padding: 2px; gap: 2px; }
+  .cam-btn { min-height: 26px; min-width: 24px; padding: 1px 4px; font-size: 10.5px; }
+
+  .control-pane { flex: 1 1 auto; width: 100%; border-left: none; border-top: 1px solid var(--border); }
+  .tab-bar { padding: 4px 6px; }
+  .tab-btn { min-height: 34px; font-size: 12.5px; }
+  .panel-body { padding: 7px 9px 10px; }
+  .tab-section.active { gap: 7px; }
+
+  .robot-btn { min-height: 40px; font-size: 12.5px; }
+  .drive-row { padding: 2px 0; gap: 8px; }
+  .dpad { grid-template-columns: repeat(3, 46px); grid-template-rows: repeat(3, 41px); gap: 4px; }
+  .dpad-btn { font-size: 16px; }
+  .drive-side { gap: 6px; }
+  .drive-side .btn-lg { min-height: 40px; font-size: 12.5px; padding: 6px; }
+
+  .goal-grid { gap: 4px; }
+  .goal-btn { min-height: 32px; font-size: 10.5px; padding: 2px; }
+  .goal-btn small { font-size: 9.5px; }
+  .stack-item { padding: 4px 7px; }
+  .add-box { padding: 7px 8px; gap: 6px; }
+  .add-btn { min-height: 36px; font-size: 11.5px; padding: 4px 6px; }
+  .toggle-row { padding: 6px 8px; }
+  .tri-btn { min-width: 42px; min-height: 34px; font-size: 12px; }
+  .toast-bar { padding: 4px 7px; font-size: 10.5px; max-width: calc(100% - 140px); }
+  .sel-bar { padding: 4px 6px; font-size: 10.5px; }
+  .sel-bar .btn { min-height: 26px; padding: 2px 6px; font-size: 10.5px; }
+}
+
+/* ===== Phone Landscape (max-height: 540px landscape, e.g. 844x390) ===== */
+@media (max-height: 540px) and (orientation: landscape) {
+  .topbar { padding: 3px 10px; gap: 6px; }
+  .brand-title { display: none; }
+  .brand-short { display: block; font-size: 13px; }
+  .scoreboard { padding: 2px 6px; }
+  .score-pill { padding: 1px 7px; }
+  .score-num { font-size: 16px; }
+  .top-actions .btn { min-height: 28px; padding: 2px 8px; font-size: 11.5px; }
+
+  .workspace { flex-direction: row; }
+  .field-pane { flex: 1 1 52%; padding: 4px 6px; }
+  .field-caption { display: none; }
+  .cam-bar { top: 4px; right: 4px; padding: 2px; gap: 2px; }
+  .cam-btn { min-height: 24px; min-width: 24px; padding: 1px 5px; font-size: 10px; }
+  .control-pane { flex: 0 0 46%; width: 46%; min-width: 320px; }
+  .tab-bar { padding: 3px 6px; }
+  .tab-btn { min-height: 30px; font-size: 12px; }
+  .panel-body { padding: 6px 8px 8px; }
+  .tab-section.active { gap: 6px; }
+  .robot-btn { min-height: 36px; font-size: 12px; }
+  .dpad { grid-template-columns: repeat(3, 42px); grid-template-rows: repeat(3, 37px); gap: 4px; }
+  .goal-btn { min-height: 28px; font-size: 10px; padding: 1px 3px; }
+  .pin-add-grid { grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .add-box { padding: 6px 8px; gap: 5px; }
+  .add-btn { min-height: 32px; font-size: 11px; padding: 3px 6px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ===== Minimal Top Bar ===== -->
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+      <a href="/" class="btn btn-sm" style="text-decoration:none;flex-shrink:0;" title="返回 StuLib 說明書">← StuLib</a>
+      <div class="brand-title">Override 2.2 3D 模擬器</div>
+      <div class="brand-short">Override 3D</div>
+    </div>
+
+    <div class="scoreboard" aria-label="即時總分">
+      <div class="score-pill red"><span class="score-lbl">紅</span><span class="score-num" id="scoreRed">0</span></div>
+      <span class="score-sep">:</span>
+      <div class="score-pill blue"><span class="score-num" id="scoreBlue">0</span><span class="score-lbl">藍</span></div>
+    </div>
+
+    <div class="top-actions">
+      <button type="button" class="btn btn-demo" id="btnDemo">示範</button>
+      <button type="button" class="btn btn-danger" id="btnReset">重設</button>
+      <button type="button" class="btn" id="btnInfo">說明</button>
+    </div>
+  </header>
+
+  <!-- ===== Workspace ===== -->
+  <main class="workspace">
+    <!-- Left / Top: Interactive 3D / 2D Field -->
+    <section class="field-pane" aria-label="12呎乘12呎3D模擬場地">
+      <div class="field-caption">
+        <span>3D 戰略模擬 · 當前位置計分（拖曳轉視角 · 滾輪／雙指縮放）</span>
+        <strong id="midfieldChip">Midfield：0紅 vs 0藍</strong>
+      </div>
+
+      <div class="field-stage" id="fieldStage">
+        <!-- Toast / Rule Warning -->
+        <div class="toast-bar" id="toastBar" role="status">
+          <div class="toast-msg" id="toastMsg"></div>
+          <button type="button" class="btn btn-sm" id="btnDismissToast">收起</button>
+        </div>
+
+        <!-- 3D / 2D Camera Pill -->
+        <div class="cam-bar" aria-label="視角控制">
+          <button type="button" class="cam-btn active" id="btnView3D">3D</button>
+          <button type="button" class="cam-btn" id="btnView2D">2D</button>
+          <button type="button" class="cam-btn" id="btnZoomOut" title="縮細">－</button>
+          <button type="button" class="cam-btn" id="btnZoomIn" title="放大">＋</button>
+          <button type="button" class="cam-btn" id="btnCamLeft" title="左轉視角">⟲</button>
+          <button type="button" class="cam-btn" id="btnCamRight" title="右轉視角">⟳</button>
+          <button type="button" class="cam-btn" id="btnCamReset" title="重設視角與縮放">回正</button>
+        </div>
+
+        <canvas id="fieldCanvas" class="field-canvas"></canvas>
+
+        <!-- Compact Floating Bar when a Field Piece is Selected -->
+        <div class="sel-bar" id="selBar">
+          <span id="selBarLabel">已選</span>
+          <button type="button" class="btn btn-primary" id="btnPlaceSel">放到目前 Goal</button>
+          <button type="button" class="btn btn-demo" id="btnPlaceCupOnly" style="display:none;">只放 Cup</button>
+          <button type="button" class="btn" id="btnFlipSel">翻轉</button>
+          <button type="button" class="btn" id="btnUngroupSel" style="display:none;">拆開</button>
+          <button type="button" class="btn" id="btnCancelSel">✕</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right / Bottom: Unified 4-Tab Control Pane -->
+    <aside class="control-pane" aria-label="模擬操控欄">
+      <nav class="tab-bar" id="tabBar" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="robot" role="tab" aria-selected="true">機械人</button>
+        <button type="button" class="tab-btn" data-tab="stack" role="tab" aria-selected="false">堆疊</button>
+        <button type="button" class="tab-btn" data-tab="toggle" role="tab" aria-selected="false">Toggle</button>
+        <button type="button" class="tab-btn" data-tab="score" role="tab" aria-selected="false">分數</button>
+      </nav>
+
+      <div class="panel-body" id="panelBody">
+        <!-- TAB 1: ROBOT -->
+        <div class="tab-section active" data-section="robot">
+          <div class="section-row">
+            <span class="section-label">選擇機械人（18"×18"）</span>
+            <span class="chip" id="selRobotChip">紅 1 · 0°</span>
+          </div>
+
+          <div class="robot-grid" id="robotGrid">
+            <button type="button" class="robot-btn red active" data-robot="R1">紅 1<small id="rAngR1">0°</small></button>
+            <button type="button" class="robot-btn red" data-robot="R2">紅 2<small id="rAngR2">270°</small></button>
+            <button type="button" class="robot-btn blue" data-robot="B1">藍 1<small id="rAngB1">90°</small></button>
+            <button type="button" class="robot-btn blue" data-robot="B2">藍 2<small id="rAngB2">180°</small></button>
+          </div>
+
+          <div class="drive-row">
+            <div class="dpad" aria-label="方向掣（相對場地）">
+              <div></div>
+              <button type="button" class="dpad-btn" data-dir="up" aria-label="向上移動">▲<small>上</small></button>
+              <div></div>
+              <button type="button" class="dpad-btn" data-dir="left" aria-label="向左移動">◀<small>左</small></button>
+              <div class="dpad-mid">相對<br>場地</div>
+              <button type="button" class="dpad-btn" data-dir="right" aria-label="向右移動">▶<small>右</small></button>
+              <div></div>
+              <button type="button" class="dpad-btn" data-dir="down" aria-label="向下移動">▼<small>下</small></button>
+              <div></div>
+            </div>
+
+            <div class="drive-side">
+              <div class="rot-grid">
+                <button type="button" class="btn btn-lg" id="btnRotLeft">↺ 左轉 15°</button>
+                <button type="button" class="btn btn-lg" id="btnRotRight">↻ 右轉 15°</button>
+              </div>
+              <button type="button" class="btn btn-sm" id="btnResetRobot">重設此機械人位置</button>
+            </div>
+          </div>
+
+          <div class="switch-row">
+            <label class="switch-lbl"><input type="checkbox" id="chkTrails" checked> 顯示路線</label>
+            <label class="switch-lbl"><input type="checkbox" id="chkGroupMove" checked> 整組移動</label>
+          </div>
+
+          <details class="adv-details" id="startPosBox">
+            <summary>
+              <span>起始位置設定（<span id="startPosName">紅 1</span>）</span>
+              <span class="chip" id="startPosBadge">預設</span>
+            </summary>
+            <div class="adv-inner">
+              <div class="start-actions">
+                <button type="button" class="btn btn-sm btn-primary" id="btnSetCurAsStart">把目前位置設為起始位</button>
+              </div>
+              <div class="start-pos-grid">
+                <label class="start-field">X（吋 9–135）
+                  <input type="number" id="inpStartX" min="9" max="135" step="1" value="9">
+                </label>
+                <label class="start-field">Y（吋 9–135）
+                  <input type="number" id="inpStartY" min="9" max="135" step="1" value="123">
+                </label>
+                <label class="start-field">朝向角度（°）
+                  <input type="number" id="inpStartAng" min="0" max="359" step="15" value="0">
+                </label>
+              </div>
+              <div class="start-actions">
+                <button type="button" class="btn btn-sm" id="btnApplyStart">套用座標</button>
+                <button type="button" class="btn btn-sm" id="btnDefaultOneStart">還原此機預設</button>
+                <button type="button" class="btn btn-sm btn-danger" id="btnResetAllStarts">全部還原預設</button>
+              </div>
+              <div class="start-note">設定會自動保存在此瀏覽器；按「重設」或「重設此機械人位置」會回到你設定嘅起始位。</div>
+            </div>
+          </details>
+        </div>
+
+        <!-- TAB 2: STACKING -->
+        <div class="tab-section" data-section="stack">
+          <div class="goal-grid" id="goalGrid"></div>
+
+          <div class="section-row">
+            <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+              <span class="section-label" id="selGoalTitle">R1 中性</span>
+              <span class="chip" id="goalOwnerChip">黃無擁有</span>
+            </div>
+            <button type="button" class="btn btn-sm btn-danger" id="btnPopTop">移除頂部</button>
+          </div>
+
+          <div class="stack-list" id="stackList"></div>
+
+          <div class="add-box">
+            <div>
+              <div class="add-group-head">
+                <span>加入 Pin 到目前 Goal</span>
+                <span class="chip chip-warn" id="pinRuleHint" style="display:none;">須先放 Cup</span>
+              </div>
+              <div class="pin-add-grid">
+                <button type="button" class="add-btn" id="btnAddPinRY" data-add-pin="RY">
+                  <span class="left"><span class="swatch" style="background:linear-gradient(180deg,#dc2626 50%,#facc15 50%);"></span>紅/黃</span>
+                  <span class="cnt-pill" id="cntPinRY">20</span>
+                </button>
+                <button type="button" class="add-btn" id="btnAddPinBY" data-add-pin="BY">
+                  <span class="left"><span class="swatch" style="background:linear-gradient(180deg,#0284c7 50%,#facc15 50%);"></span>藍/黃</span>
+                  <span class="cnt-pill" id="cntPinBY">20</span>
+                </button>
+                <button type="button" class="add-btn" id="btnAddPinYY" data-add-pin="YY">
+                  <span class="left"><span class="swatch" style="background:#facc15;"></span>黃/黃</span>
+                  <span class="cnt-pill" id="cntPinYY">14</span>
+                </button>
+                <button type="button" class="add-btn" id="btnAddPinRB" data-add-pin="RB">
+                  <span class="left"><span class="swatch" style="background:linear-gradient(180deg,#dc2626 50%,#0284c7 50%);"></span>紅/藍</span>
+                  <span class="cnt-pill" id="cntPinRB">4</span>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div class="add-group-head">
+                <span>加入 Cup 到目前 Goal</span>
+                <span class="chip chip-warn" id="cupRuleHint" style="display:none;">須先放 Pin</span>
+              </div>
+              <div class="cup-add-grid">
+                <button type="button" class="add-btn" id="btnAddCupClear" data-add-cup="clear-up">
+                  <span class="left"><span class="swatch" style="background:linear-gradient(180deg,#fff 50%,#3f4752 50%);"></span>透明向上 Cup</span>
+                  <span class="cnt-pill" id="cntCupClear">56</span>
+                </button>
+                <button type="button" class="add-btn" id="btnAddCupOpaque" data-add-cup="opaque-up">
+                  <span class="left"><span class="swatch" style="background:linear-gradient(180deg,#3f4752 50%,#fff 50%);"></span>不透明向上 Cup</span>
+                  <span class="cnt-pill" id="cntCupOpaque">56</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: TOGGLES -->
+        <div class="tab-section" data-section="toggle">
+          <div class="section-row">
+            <span class="section-label">Quadrant Toggle（黃 Pin Ownership）</span>
+          </div>
+          <div class="toggle-list" id="toggleList"></div>
+          <p class="muted-note">亦可直接點擊 3D 場地四邊牆頂的 Toggle 切換紅／黃／藍。黃色不歸任何 Alliance，黃 Pin 不計分。</p>
+        </div>
+
+        <!-- TAB 4: SCORE -->
+        <div class="tab-section" data-section="score">
+          <div class="section-row">
+            <span class="section-label">得分明細（完場計分）</span>
+            <span class="chip" id="invChip">56 Cup · 63 Pin</span>
+          </div>
+
+          <table class="breakdown-table">
+            <thead>
+              <tr>
+                <th>項目</th>
+                <th>狀態</th>
+                <th class="num txt-red">紅</th>
+                <th class="num txt-blue">藍</th>
+              </tr>
+            </thead>
+            <tbody id="breakdownBody"></tbody>
+          </table>
+
+          <details class="adv-details" id="advDetails">
+            <summary>進階：階段與 Auto / AWP</summary>
+            <div class="adv-inner">
+              <div class="section-row">
+                <label for="phaseSelect" style="font-weight:700;">模擬階段：</label>
+                <select class="phase-select" id="phaseSelect">
+                  <option value="driver" selected>手動階段 (Driver)</option>
+                  <option value="auto">自動階段 (Auto)</option>
+                  <option value="endgame">Endgame (最後10秒)</option>
+                </select>
+              </div>
+
+              <div class="section-row">
+                <strong>Autonomous Bonus 與 AWP</strong>
+                <div class="seg-ctrl" id="awpTierSeg">
+                  <button type="button" class="seg-btn active" data-tier="regular">一般</button>
+                  <button type="button" class="seg-btn" data-tier="signature">Signature</button>
+                </div>
+              </div>
+              <div id="autoBonusText" style="font-weight:700;"></div>
+              <div class="awp-grid" id="awpGrid"></div>
+              <label class="switch-lbl">
+                <input type="checkbox" id="chkIncludeAutoBonus">
+                <span>將 Auto Bonus（12 / 6 分）額外計入頂部總分</span>
+              </label>
+
+              <div class="section-row" id="warnLogRow" style="display:none;">
+                <span class="chip chip-warn" id="warnLogCount">0 項規則提示</span>
+                <button type="button" class="btn btn-sm" id="btnClearWarns">清除提示</button>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<!-- ===== Info Modal ===== -->
+<div class="modal-backdrop" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="infoModalTitle">Override 2.2 3D 模擬器說明</h2>
+      <button type="button" class="btn btn-sm" id="btnCloseInfo">關閉</button>
+    </div>
+
+    <p style="margin:0 0 8px;">本工具為 <strong>VEX V5 Override（Version 2.2）3D 戰略擺位模擬器</strong>（單檔離線、無物理碰撞），以場上<strong>當前位置當作完場位置</strong>即時計分。</p>
+
+    <h3>3D 視角操作</h3>
+    <ul>
+      <li>在場地空白處<strong>拖曳</strong>可自由旋轉與俯仰 3D 視角；用<strong>滑鼠滾輪／雙指捏合／右上角 ＋ －</strong>可放大縮細，<strong>雙指拖曳或右鍵／Shift 拖曳</strong>可平移畫面，按<strong>回正</strong>重設視角與縮放。</li>
+      <li>直接拖曳 3D 機械人、Pin 或 Cup 即可在場上移動或疊上 Goal；點擊牆頂 Toggle 可切換顏色。</li>
+      <li>3D 堆疊會真實向上疊高：Cup <strong>深灰不透明面</strong>會遮蓋 Pin，<strong>半透明玻璃面</strong>可透視內部 Pin 得分。</li>
+    </ul>
+
+    <h3>Override 2.2 分值與規則</h3>
+    <ul>
+      <li><strong>聯盟色 visible Pin Half</strong>：5 分（紅歸紅、藍歸藍）。</li>
+      <li><strong>黃色 visible Pin Half</strong>：10 分，須有 Ownership（Quadrant 依 Toggle；Midfield 依完場 Midfield 機械人數較多方）。</li>
+      <li><strong>SC3 與交替防呆</strong>：空 Goal 須先放 Pin，之後 Pin／Cup 交替堆疊；嵌入 Goal 或 Cup 不透明面不算 visible（0 分）；Cup 0 分。</li>
+      <li><strong>Midfield 機械人</strong>：任何部分進入白色菱形 Midfield，每部 8 分。</li>
+      <li><strong>庫存與開賽（SG1）</strong>：共 56 Cup、63 Pin（含 Preload 與 Match Load 簡化抽取）；機械人起始位置為符合 SG1 的近似位置。</li>
+    </ul>
+
+    <h3>圖例</h3>
+    <div class="legend-list">
+      <span class="legend-it"><span class="swatch" style="background:linear-gradient(180deg,#fff 50%,#3f4752 50%);"></span>Cup 透明向上</span>
+      <span class="legend-it"><span class="swatch" style="background:linear-gradient(180deg,#3f4752 50%,#fff 50%);"></span>Cup 不透明向上</span>
+      <span class="legend-it"><span class="swatch" style="background:linear-gradient(180deg,#dc2626 50%,#facc15 50%);"></span>Pin（上／下半色）</span>
+      <span class="legend-it">雙白斜線：Autonomous Line</span>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  // ===== Field Constants (12ft x 12ft = 144in x 144in) =====
+  const FIELD_IN = 144;
+  const ROBOT_SIZE_IN = 18;
+  const ROBOT_H_IN = 10.5;
+  const WALL_H_IN = 11;
+
+  const COLORS = {
+    red: '#dc2626',
+    redLight: '#ef4444',
+    redDark: '#991b1b',
+    blue: '#0284c7',
+    blueLight: '#38bdf8',
+    blueDark: '#075985',
+    yellow: '#facc15',
+    yellowLight: '#fde047',
+    yellowDark: '#ca8a04',
+    opaque: '#3b434f',
+    opaqueDark: '#1f252e',
+    clear: 'rgba(241, 245, 249, 0.40)',
+    clearRim: 'rgba(255, 255, 255, 0.88)'
+  };
+  const COLOR_ZH = { red: '紅', blue: '藍', yellow: '黃' };
+
+  const QUADRANTS = [
+    { id: 'R1', name: 'Red 1',  wall: '左牆', togglePos: { x: 0,   y: 72,  orient: 'v' } },
+    { id: 'R2', name: 'Red 2',  wall: '下牆', togglePos: { x: 72,  y: 144, orient: 'h' } },
+    { id: 'B1', name: 'Blue 1', wall: '上牆', togglePos: { x: 72,  y: 0,   orient: 'h' } },
+    { id: 'B2', name: 'Blue 2', wall: '右牆', togglePos: { x: 144, y: 72,  orient: 'v' } }
+  ];
+
+  const GOAL_DEFS = [
+    { id: 'g_r1_neutral',  name: 'R1 中性',  quadrant: 'R1', type: 'neutral',  alliance: null,   x: 24,  y: 48,  tall: false, initYellowPin: true  },
+    { id: 'g_r1_alliance', name: 'R1 紅盟',  quadrant: 'R1', type: 'alliance', alliance: 'red',  x: 24,  y: 96,  tall: false, initYellowPin: false },
+    { id: 'g_r2_alliance', name: 'R2 紅盟',  quadrant: 'R2', type: 'alliance', alliance: 'red',  x: 48,  y: 120, tall: false, initYellowPin: false },
+    { id: 'g_r2_neutral',  name: 'R2 中性',  quadrant: 'R2', type: 'neutral',  alliance: null,   x: 96,  y: 120, tall: false, initYellowPin: true  },
+    { id: 'g_midfield',    name: 'Midfield', quadrant: 'MF', type: 'midfield', alliance: null,   x: 72,  y: 72,  tall: true,  initYellowPin: true  },
+    { id: 'g_b1_neutral',  name: 'B1 中性',  quadrant: 'B1', type: 'neutral',  alliance: null,   x: 48,  y: 24,  tall: false, initYellowPin: true  },
+    { id: 'g_b1_alliance', name: 'B1 藍盟',  quadrant: 'B1', type: 'alliance', alliance: 'blue', x: 96,  y: 24,  tall: false, initYellowPin: false },
+    { id: 'g_b2_alliance', name: 'B2 藍盟',  quadrant: 'B2', type: 'alliance', alliance: 'blue', x: 120, y: 48,  tall: false, initYellowPin: false },
+    { id: 'g_b2_neutral',  name: 'B2 中性',  quadrant: 'B2', type: 'neutral',  alliance: null,   x: 120, y: 96,  tall: false, initYellowPin: true  }
+  ];
+
+  const LOADERS = [
+    { id: 'L_R1', alliance: 'red',  x: 2.5,   y: 8   },
+    { id: 'L_R2', alliance: 'red',  x: 2.5,   y: 136 },
+    { id: 'L_B1', alliance: 'blue', x: 141.5, y: 8   },
+    { id: 'L_B2', alliance: 'blue', x: 141.5, y: 136 }
+  ];
+
+  const ROBOT_INIT_DEFAULT = [
+    { id: 'R1', name: '紅 1', alliance: 'red',  x: 9,   y: 123, angle: 0   },
+    { id: 'R2', name: '紅 2', alliance: 'red',  x: 28,  y: 135, angle: 270 },
+    { id: 'B1', name: '藍 1', alliance: 'blue', x: 116, y: 9,   angle: 90  },
+    { id: 'B2', name: '藍 2', alliance: 'blue', x: 135, y: 21,  angle: 180 }
+  ];
+
+  const START_STORAGE_KEY = 'override-sim-robot-starts-v1';
+
+  function normAngle(deg) {
+    const n = Math.round(Number(deg) || 0) % 360;
+    return (n + 360) % 360;
+  }
+
+  function loadRobotStarts() {
+    const map = {};
+    ROBOT_INIT_DEFAULT.forEach(r => { map[r.id] = { x: r.x, y: r.y, angle: r.angle }; });
+    try {
+      const raw = localStorage.getItem(START_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        const m = ROBOT_SIZE_IN / 2;
+        ROBOT_INIT_DEFAULT.forEach(r => {
+          const item = parsed && parsed[r.id];
+          if (item && Number.isFinite(Number(item.x)) && Number.isFinite(Number(item.y))) {
+            map[r.id] = {
+              x: Math.max(m, Math.min(FIELD_IN - m, Number(item.x))),
+              y: Math.max(m, Math.min(FIELD_IN - m, Number(item.y))),
+              angle: normAngle(item.angle)
+            };
+          }
+        });
+      }
+    } catch (_) { /* ignore storage errors in private mode */ }
+    return map;
+  }
+
+  let robotStarts = loadRobotStarts();
+
+  function saveRobotStarts() {
+    try { localStorage.setItem(START_STORAGE_KEY, JSON.stringify(robotStarts)); } catch (_) {}
+  }
+
+  function isCustomStart(rid) {
+    const def = ROBOT_INIT_DEFAULT.find(r => r.id === rid);
+    const cur = robotStarts[rid];
+    if (!def || !cur) return false;
+    return Math.abs(cur.x - def.x) > 0.05 || Math.abs(cur.y - def.y) > 0.05 || normAngle(cur.angle) !== normAngle(def.angle);
+  }
+
+  function setRobotStart(rid, x, y, angle, moveNow) {
+    const def = ROBOT_INIT_DEFAULT.find(r => r.id === rid);
+    if (!def) return;
+    const m = ROBOT_SIZE_IN / 2;
+    const sx = Math.round(clamp(Number(x), m, FIELD_IN - m) * 10) / 10;
+    const sy = Math.round(clamp(Number(y), m, FIELD_IN - m) * 10) / 10;
+    const sa = normAngle(angle);
+    robotStarts[rid] = { x: sx, y: sy, angle: sa };
+    saveRobotStarts();
+    if (moveNow !== false && state && state.robots && state.robots[rid]) {
+      const r = state.robots[rid];
+      r.x = sx; r.y = sy; r.angle = sa; r.trail = [{ x: sx, y: sy }];
+    }
+  }
+
+  function resetRobotStarts(rid) {
+    if (rid) {
+      const def = ROBOT_INIT_DEFAULT.find(r => r.id === rid);
+      if (def) setRobotStart(rid, def.x, def.y, def.angle, true);
+    } else {
+      ROBOT_INIT_DEFAULT.forEach(def => {
+        robotStarts[def.id] = { x: def.x, y: def.y, angle: def.angle };
+        if (state && state.robots && state.robots[def.id]) {
+          const r = state.robots[def.id];
+          r.x = def.x; r.y = def.y; r.angle = def.angle; r.trail = [{ x: def.x, y: def.y }];
+        }
+      });
+      try { localStorage.removeItem(START_STORAGE_KEY); } catch (_) {}
+    }
+  }
+
+  // ===== State =====
+  let nextObjId = 1;
+  let state = null;
+  let toastTimer = null;
+
+  // 3D Camera State (yawDeg: 0 = South looking North, Red on left / Blue on right; pitchDeg: 48 = 3D, 89.8 = 2D)
+  const CAM_MIN_ZOOM = 0.6;
+  const CAM_MAX_ZOOM = 2.8;
+  const cam = {
+    mode: '3d',
+    yawDeg: 14,
+    pitchDeg: 48,
+    targetYaw: 14,
+    targetPitch: 48,
+    zoom: 1,
+    targetZoom: 1,
+    dist: 232,
+    center: { x: 72, y: 72, z: 3 },
+    targetCenter: { x: 72, y: 72, z: 3 },
+    animRaf: null
+  };
+
+  let ui = {
+    activeTab: 'robot',
+    selectedRobotId: 'R1',
+    selectedGoalId: 'g_r1_neutral',
+    selectedPieceId: null,
+    showTrails: true,
+    groupMove: true,
+    phase: 'driver',
+    awpTier: 'regular',
+    includeAutoBonus: false,
+    warnDismissed: false,
+    tempToast: null,
+    dragGoalHoverId: null,
+    dragGoalValid: true
+  };
+
+  function makePin(bottomColor, topColor, extra) {
+    return Object.assign({
+      id: 'obj_' + (nextObjId++),
+      kind: 'pin',
+      bottomColor,
+      topColor,
+      horiz: false,
+      horizAngle: 0,
+      x: 72,
+      y: 72,
+      groupId: null,
+      preloadFor: null,
+      source: 'field'
+    }, extra || {});
+  }
+
+  function makeCup(orientation, extra) {
+    return Object.assign({
+      id: 'obj_' + (nextObjId++),
+      kind: 'cup',
+      orientation,
+      x: 72,
+      y: 72,
+      groupId: null,
+      source: 'field'
+    }, extra || {});
+  }
+
+  function buildInitialState(useDefaultRobots) {
+    nextObjId = 1;
+    const robots = {};
+    ROBOT_INIT_DEFAULT.forEach(r => {
+      const st = useDefaultRobots ? r : (robotStarts[r.id] || r);
+      robots[r.id] = { id: r.id, name: r.name, alliance: r.alliance, x: st.x, y: st.y, angle: st.angle, trail: [{ x: st.x, y: st.y }] };
+    });
+
+    const toggles = { R1: 'yellow', R2: 'yellow', B1: 'yellow', B2: 'yellow' };
+    const goals = {};
+    GOAL_DEFS.forEach(g => {
+      goals[g.id] = [];
+      if (g.initYellowPin) goals[g.id].push(makePin('yellow', 'yellow', { x: g.x, y: g.y, source: 'goal-init' }));
+    });
+
+    const pieces = [];
+    let grpIdx = 1;
+
+    // 8 Wall Cup Triplets: 24 opaque-up Cups + 8 Y/Y Pins
+    [
+      [[40.5, 5.5], [48, 5.5], [55.5, 5.5]],
+      [[88.5, 5.5], [96, 5.5], [103.5, 5.5]],
+      [[40.5, 138.5], [48, 138.5], [55.5, 138.5]],
+      [[88.5, 138.5], [96, 138.5], [103.5, 138.5]],
+      [[5.5, 40.5], [5.5, 48], [5.5, 55.5]],
+      [[5.5, 88.5], [5.5, 96], [5.5, 103.5]],
+      [[138.5, 40.5], [138.5, 48], [138.5, 55.5]],
+      [[138.5, 88.5], [138.5, 96], [138.5, 103.5]]
+    ].forEach(pts => {
+      pts.forEach((pt, idx) => {
+        if (idx === 1) {
+          const gid = 'grp_' + (grpIdx++);
+          pieces.push(makeCup('opaque-up', { x: pt[0], y: pt[1], groupId: gid }));
+          pieces.push(makePin('yellow', 'yellow', { x: pt[0], y: pt[1], groupId: gid }));
+        } else {
+          pieces.push(makeCup('opaque-up', { x: pt[0], y: pt[1] }));
+        }
+      });
+    });
+
+    // 4 BL-TR Diagonal clear-up Cup + Y/Y Pin
+    [[24, 120], [48, 96], [96, 48], [120, 24]].forEach(([x, y]) => {
+      const gid = 'grp_' + (grpIdx++);
+      pieces.push(makeCup('clear-up', { x, y, groupId: gid }));
+      pieces.push(makePin('yellow', 'yellow', { x, y, groupId: gid }));
+    });
+
+    // 4 Midfield Vertex clear-up Cup + R/B Pin
+    [
+      { x: 72, y: 48, bottom: 'red',  top: 'blue' },
+      { x: 96, y: 72, bottom: 'red',  top: 'blue' },
+      { x: 72, y: 96, bottom: 'blue', top: 'red'  },
+      { x: 48, y: 72, bottom: 'blue', top: 'red'  }
+    ].forEach(v => {
+      const gid = 'grp_' + (grpIdx++);
+      pieces.push(makeCup('clear-up', { x: v.x, y: v.y, groupId: gid }));
+      pieces.push(makePin(v.bottom, v.top, { x: v.x, y: v.y, groupId: gid }));
+    });
+
+    // 4 Autonomous Line Cross-Clusters
+    [[24, 24], [48, 48], [96, 96], [120, 120]].forEach(([cx, cy]) => {
+      pieces.push(makeCup('clear-up', { x: cx, y: cy }));
+      pieces.push(makePin('yellow', 'blue', { x: cx,     y: cy - 8, horiz: true, horizAngle: -90 }));
+      pieces.push(makePin('yellow', 'blue', { x: cx + 8, y: cy,     horiz: true, horizAngle: 0   }));
+      pieces.push(makePin('yellow', 'red',  { x: cx,     y: cy + 8, horiz: true, horizAngle: 90  }));
+      pieces.push(makePin('yellow', 'red',  { x: cx - 8, y: cy,     horiz: true, horizAngle: 180 }));
+    });
+
+    // 4 Preload Pins beside the 4 Robots
+    pieces.push(makePin('yellow', 'red',  { x: 14,  y: 109, preloadFor: 'R1', source: 'preload' }));
+    pieces.push(makePin('yellow', 'red',  { x: 35,  y: 122, preloadFor: 'R2', source: 'preload' }));
+    pieces.push(makePin('yellow', 'blue', { x: 109, y: 22,  preloadFor: 'B1', source: 'preload' }));
+    pieces.push(makePin('yellow', 'blue', { x: 130, y: 35,  preloadFor: 'B2', source: 'preload' }));
+
+    const supply = { redCup: 10, redRY: 10, redYY: 1, blueCup: 10, blueBY: 10, blueYY: 1 };
+    return { robots, toggles, goals, pieces, supply, eventWarnings: [] };
+  }
+
+  // ===== Stacking Eligibility (Strict Alternating Pin <-> Cup, Pin at Bottom!) =====
+  function getGoalTop(goalId) {
+    const st = state.goals[goalId];
+    return st && st.length > 0 ? st[st.length - 1] : null;
+  }
+  function canPlacePinOnGoal(goalId) { const t = getGoalTop(goalId); return !t || t.kind === 'cup'; }
+  function canPlaceCupOnGoal(goalId) { const t = getGoalTop(goalId); return !!t && t.kind === 'pin'; }
+
+  function pinTypeKey(p) {
+    const pair = [p.bottomColor, p.topColor].sort().join('+');
+    if (pair === 'red+yellow') return 'RY';
+    if (pair === 'blue+yellow') return 'BY';
+    if (pair === 'yellow+yellow') return 'YY';
+    if (pair === 'blue+red') return 'RB';
+    return 'YY';
+  }
+  function countAvailableCups() { return state.pieces.filter(p => p.kind === 'cup').length + state.supply.redCup + state.supply.blueCup; }
+  function countAvailablePins(type) {
+    const f = state.pieces.filter(p => p.kind === 'pin' && pinTypeKey(p) === type).length;
+    if (type === 'RY') return f + state.supply.redRY;
+    if (type === 'BY') return f + state.supply.blueBY;
+    if (type === 'YY') return f + state.supply.redYY + state.supply.blueYY;
+    return f;
+  }
+  function countInventory() {
+    let cups = state.supply.redCup + state.supply.blueCup;
+    let pins = state.supply.redRY + state.supply.redYY + state.supply.blueBY + state.supply.blueYY;
+    state.pieces.forEach(p => { if (p.kind === 'cup') cups++; else pins++; });
+    GOAL_DEFS.forEach(g => state.goals[g.id].forEach(it => { if (it.kind === 'cup') cups++; else pins++; }));
+    return { cups, pins };
+  }
+
+  function showTempToast(msg, isReject) {
+    ui.tempToast = { text: msg, isReject: !!isReject };
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { ui.tempToast = null; renderToast(computeFullScoring().warnings); }, 3400);
+    renderToast(computeFullScoring().warnings);
+  }
+
+  function showRejectToast(msg) {
+    showTempToast(msg, true);
+  }
+
+  // ===== Geometry Helpers (Exact SAT for Robot vs Midfield & Perimeter) =====
+  function getRobotCorners(r) {
+    const h = ROBOT_SIZE_IN / 2, rad = (r.angle * Math.PI) / 180;
+    const c = Math.cos(rad), s = Math.sin(rad);
+    return [{ x: -h, y: -h }, { x: h, y: -h }, { x: h, y: h }, { x: -h, y: h }]
+      .map(p => ({ x: r.x + p.x * c - p.y * s, y: r.y + p.x * s + p.y * c }));
+  }
+  const MIDFIELD_POLY = [{ x: 72, y: 48 }, { x: 96, y: 72 }, { x: 72, y: 96 }, { x: 48, y: 72 }];
+  function polygonsIntersect(polyA, polyB) {
+    for (const poly of [polyA, polyB]) {
+      for (let i = 0; i < poly.length; i++) {
+        const a = poly[i], b = poly[(i + 1) % poly.length];
+        const nx = -(b.y - a.y), ny = b.x - a.x;
+        let minA = Infinity, maxA = -Infinity, minB = Infinity, maxB = -Infinity;
+        for (const v of polyA) { const p = v.x * nx + v.y * ny; if (p < minA) minA = p; if (p > maxA) maxA = p; }
+        for (const v of polyB) { const p = v.x * nx + v.y * ny; if (p < minB) minB = p; if (p > maxB) maxB = p; }
+        if (maxA < minB - 1e-6 || maxB < minA - 1e-6) return false;
+      }
+    }
+    return true;
+  }
+  function isRobotInMidfield(r) { return polygonsIntersect(getRobotCorners(r), MIDFIELD_POLY); }
+  function isRobotTouchingPerimeter(r) {
+    return getRobotCorners(r).some(c => c.x <= 0.4 || c.x >= FIELD_IN - 0.4 || c.y <= 0.4 || c.y >= FIELD_IN - 0.4);
+  }
+  function pointInRobot(px, py, r) {
+    const dx = px - r.x, dy = py - r.y, rad = (-r.angle * Math.PI) / 180;
+    const lx = dx * Math.cos(rad) - dy * Math.sin(rad), ly = dx * Math.sin(rad) + dy * Math.cos(rad);
+    return Math.abs(lx) <= ROBOT_SIZE_IN / 2 + 1.5 && Math.abs(ly) <= ROBOT_SIZE_IN / 2 + 1.5;
+  }
+
+  // ===== Scoring Engine (Strict Override 2.2) =====
+  function evaluateGoalStack(stack, yellowOwner) {
+    let redPts = 0, bluePts = 0, redHalves = 0, blueHalves = 0;
+    const itemDetails = [];
+    for (let i = 0; i < stack.length; i++) {
+      const item = stack[i];
+      let placed = i === 0 ? (item.kind === 'pin') : (itemDetails[i - 1].placed && ((item.kind === 'cup' && stack[i - 1].kind === 'pin') || (item.kind === 'pin' && stack[i - 1].kind === 'cup')));
+      if (item.kind === 'cup') {
+        itemDetails.push({ placed, label: item.orientation === 'clear-up' ? 'Cup 透明向上' : 'Cup 不透明向上' });
+        continue;
+      }
+      let bottomVisible = false, topVisible = false;
+      if (placed) {
+        bottomVisible = i === 0 ? false : (stack[i - 1].orientation === 'clear-up');
+        topVisible = i === stack.length - 1 ? true : (stack[i + 1].kind === 'cup' ? (stack[i + 1].orientation === 'opaque-up') : true);
+      }
+      function sc(color, vis) {
+        if (!vis) return { side: null, pts: 0 };
+        if (color === 'red') return { side: 'red', pts: 5 };
+        if (color === 'blue') return { side: 'blue', pts: 5 };
+        if (color === 'yellow' && yellowOwner) return { side: yellowOwner, pts: 10 };
+        return { side: null, pts: 0 };
+      }
+      const bRes = sc(item.bottomColor, bottomVisible), tRes = sc(item.topColor, topVisible);
+      if (bRes.side === 'red') { redPts += bRes.pts; redHalves++; }
+      if (bRes.side === 'blue') { bluePts += bRes.pts; blueHalves++; }
+      if (tRes.side === 'red') { redPts += tRes.pts; redHalves++; }
+      if (tRes.side === 'blue') { bluePts += tRes.pts; blueHalves++; }
+      itemDetails.push({ placed, bottomVisible, topVisible, bottomScore: bRes, topScore: tRes });
+    }
+    return { redPts, bluePts, redHalves, blueHalves, itemDetails, yellowOwner };
+  }
+
+  function computeRuleWarnings() {
+    const list = [];
+    Object.values(state.robots).forEach(r => {
+      let pinCnt = 0, cupCnt = 0;
+      state.pieces.forEach(p => { if (pointInRobot(p.x, p.y, r)) { if (p.kind === 'pin') pinCnt++; else cupCnt++; } });
+      if (pinCnt > 1 || cupCnt > 1) list.push({ code: 'SG6-' + r.id, text: `SG6（${r.name}）：接觸 ${pinCnt} Pin、${cupCnt} Cup（最多 1 Pin + 1 Cup）` });
+    });
+    if (ui.phase === 'auto') {
+      Object.values(state.robots).forEach(r => {
+        const cs = getRobotCorners(r);
+        if (r.alliance === 'red' && cs.some(c => c.x - c.y > 1)) list.push({ code: 'SG7-R', text: `SG7（${r.name}）：自動階段越過 Autonomous Line` });
+        if (r.alliance === 'blue' && cs.some(c => c.y - c.x > 1)) list.push({ code: 'SG7-B', text: `SG7（${r.name}）：自動階段越過 Autonomous Line` });
+      });
+    }
+    GOAL_DEFS.filter(g => g.type === 'alliance').forEach(g => {
+      Object.values(state.robots).forEach(r => {
+        if (r.alliance !== g.alliance && pointInRobot(g.x, g.y, r)) list.push({ code: 'SG9-' + r.id + '-' + g.id, text: `SG9（${r.name}）：接觸對方受保護 ${g.name} Goal` });
+      });
+    });
+    QUADRANTS.forEach(q => {
+      if (state.toggles[q.id] === 'yellow') return;
+      Object.values(state.robots).forEach(r => {
+        if (pointInRobot(q.togglePos.x, q.togglePos.y, r)) list.push({ code: 'TOG-' + q.id + '-' + r.id, text: `規則 7.3：${r.name} 接觸 ${q.name} Toggle` });
+      });
+    });
+    state.eventWarnings.forEach(w => list.push(w));
+    return list;
+  }
+
+  function pushEventWarning(code, text) {
+    if (!state.eventWarnings.some(w => w.code === code && w.text === text)) {
+      state.eventWarnings.unshift({ code, text });
+      if (state.eventWarnings.length > 8) state.eventWarnings.pop();
+    }
+    ui.warnDismissed = false;
+  }
+
+  function computeFullScoring() {
+    let redInMid = 0, blueInMid = 0;
+    const robotMidStatus = {};
+    Object.values(state.robots).forEach(r => {
+      const inside = isRobotInMidfield(r);
+      robotMidStatus[r.id] = inside;
+      if (inside) { if (r.alliance === 'red') redInMid++; else blueInMid++; }
+    });
+    const midfieldOwner = redInMid > blueInMid ? 'red' : (blueInMid > redInMid ? 'blue' : null);
+
+    let baseRed = redInMid * 8, baseBlue = blueInMid * 8;
+    const goalResults = {};
+    GOAL_DEFS.forEach(g => {
+      const yOwner = g.quadrant === 'MF' ? midfieldOwner
+        : ((state.toggles[g.quadrant] === 'red' || state.toggles[g.quadrant] === 'blue') ? state.toggles[g.quadrant] : null);
+      const res = evaluateGoalStack(state.goals[g.id], yOwner);
+      goalResults[g.id] = res;
+      baseRed += res.redPts; baseBlue += res.bluePts;
+    });
+
+    let autoRedPts = 0, autoBluePts = 0, awpRedH = 0, awpBlueH = 0, awpRedG = 0, awpBlueG = 0;
+    GOAL_DEFS.forEach(g => {
+      const yAuto = g.quadrant === 'MF' ? null
+        : ((state.toggles[g.quadrant] === 'red' || state.toggles[g.quadrant] === 'blue') ? state.toggles[g.quadrant] : null);
+      const res = evaluateGoalStack(state.goals[g.id], yAuto);
+      autoRedPts += res.redPts; autoBluePts += res.bluePts;
+      if (g.quadrant !== 'B1' && g.quadrant !== 'B2') { awpRedH += res.redHalves; if (res.redHalves >= 2) awpRedG++; }
+      if (g.quadrant !== 'R1' && g.quadrant !== 'R2') { awpBlueH += res.blueHalves; if (res.blueHalves >= 2) awpBlueG++; }
+    });
+
+    const autoBonusRed = autoRedPts > autoBluePts ? 12 : (autoRedPts === autoBluePts ? 6 : 0);
+    const autoBonusBlue = autoBluePts > autoRedPts ? 12 : (autoRedPts === autoBluePts ? 6 : 0);
+    const redTouchWall = isRobotTouchingPerimeter(state.robots.R1) || isRobotTouchingPerimeter(state.robots.R2);
+    const blueTouchWall = isRobotTouchingPerimeter(state.robots.B1) || isRobotTouchingPerimeter(state.robots.B2);
+    const needH = ui.awpTier === 'signature' ? 7 : 6;
+    const needG = ui.awpTier === 'signature' ? 3 : 2;
+    const warnings = computeRuleWarnings();
+    const sg7R = warnings.some(w => w.code === 'SG7-R');
+    const sg7B = warnings.some(w => w.code === 'SG7-B');
+
+    return {
+      redInMid, blueInMid, midfieldOwner, robotMidStatus, goalResults,
+      baseRed, baseBlue,
+      displayRed: baseRed + (ui.includeAutoBonus ? autoBonusRed : 0),
+      displayBlue: baseBlue + (ui.includeAutoBonus ? autoBonusBlue : 0),
+      auto: {
+        autoRedPts, autoBluePts, autoBonusRed, autoBonusBlue,
+        needH, needG, awpRedH, awpBlueH, awpRedG, awpBlueG,
+        redTouchWall, blueTouchWall, sg7R, sg7B,
+        awpRed: awpRedH >= needH && awpRedG >= needG && !redTouchWall && !sg7R,
+        awpBlue: awpBlueH >= needH && awpBlueG >= needG && !blueTouchWall && !sg7B
+      },
+      warnings
+    };
+  }
+
+  // ===== Pure 3D Perspective Engine (Offline Canvas 2D) =====
+  const canvas = document.getElementById('fieldCanvas');
+  const ctx = canvas.getContext('2d');
+  let viewW = 600, viewH = 600, dpr = 1;
+  let camBasis = null;
+  let hitTargets = []; // populated every frame for crisp front-to-back hit-testing
+
+  function vSub(a, b) { return { x: a.x - b.x, y: a.y - b.y, z: a.z - b.z }; }
+  function vDot(a, b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+  function vCross(a, b) { return { x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x }; }
+  function vNorm(a) { const l = Math.hypot(a.x, a.y, a.z) || 1; return { x: a.x / l, y: a.y / l, z: a.z / l }; }
+
+  function updateCameraBasis() {
+    const yaw = (cam.yawDeg * Math.PI) / 180;
+    const pitch = (cam.pitchDeg * Math.PI) / 180;
+    const dist = cam.dist;
+    const pos = {
+      x: cam.center.x + Math.sin(yaw) * Math.cos(pitch) * dist,
+      y: cam.center.y + Math.cos(yaw) * Math.cos(pitch) * dist,
+      z: cam.center.z + Math.sin(pitch) * dist
+    };
+    const F = vNorm(vSub(cam.center, pos));
+    // World is left-handed (+X right/Blue, +Y down/South, +Z up):
+    // Z_up x F points +X (screen right = Blue, screen left = Red); F x R points -Y/+Z (screen up = North & Up!)
+    let R = vCross({ x: 0, y: 0, z: 1 }, F);
+    if (Math.hypot(R.x, R.y, R.z) < 1e-4) {
+      R = { x: Math.cos(yaw), y: -Math.sin(yaw), z: 0 };
+    } else {
+      R = vNorm(R);
+    }
+    const U = vNorm(vCross(F, R));
+
+    // Adaptive focal length so the 144x144 field fills the viewport cleanly in any aspect ratio
+    const minDim = Math.min(viewW, viewH);
+    const focal = minDim * (cam.pitchDeg > 80 ? 1.54 : 1.46) * cam.zoom;
+    const shiftY = cam.pitchDeg > 80 ? 0 : minDim * 0.03;
+    camBasis = { pos, F, R, U, focal, cx: viewW / 2, cy: viewH / 2 + shiftY };
+  }
+
+  function project(x, y, z) {
+    const rel = { x: x - camBasis.pos.x, y: y - camBasis.pos.y, z: (z || 0) - camBasis.pos.z };
+    const cz = vDot(rel, camBasis.F);
+    const safeZ = Math.max(10, cz);
+    const scale = camBasis.focal / safeZ;
+    return {
+      x: camBasis.cx + vDot(rel, camBasis.R) * scale,
+      y: camBasis.cy - vDot(rel, camBasis.U) * scale,
+      z: cz,
+      scale
+    };
+  }
+
+  // Exact analytical ray-plane intersection from canvas local (sx, sy) to z = planeZ
+  function screenToField(sx, sy, planeZ) {
+    const pz = planeZ || 0;
+    const u = (sx - camBasis.cx) / camBasis.focal;
+    const v = -(sy - camBasis.cy) / camBasis.focal;
+    const dir = {
+      x: camBasis.F.x + camBasis.R.x * u + camBasis.U.x * v,
+      y: camBasis.F.y + camBasis.R.y * u + camBasis.U.y * v,
+      z: camBasis.F.z + camBasis.R.z * u + camBasis.U.z * v
+    };
+    if (Math.abs(dir.z) < 1e-5) return { x: 72, y: 72 };
+    const t = (pz - camBasis.pos.z) / dir.z;
+    return { x: camBasis.pos.x + dir.x * t, y: camBasis.pos.y + dir.y * t };
+  }
+
+  function drawPoly(pts3, fill, stroke, lineW, alpha) {
+    const p2 = pts3.map(p => project(p.x, p.y, p.z));
+    ctx.save();
+    if (alpha !== undefined) ctx.globalAlpha = alpha;
+    ctx.beginPath();
+    ctx.moveTo(p2[0].x, p2[0].y);
+    for (let i = 1; i < p2.length; i++) ctx.lineTo(p2[i].x, p2[i].y);
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineW || 1; ctx.lineJoin = 'round'; ctx.stroke(); }
+    ctx.restore();
+    return p2;
+  }
+
+  function drawLine3(a, b, stroke, lineW, dash) {
+    const pa = project(a.x, a.y, a.z || 0), pb = project(b.x, b.y, b.z || 0);
+    ctx.save();
+    ctx.beginPath();
+    if (dash) ctx.setLineDash(dash);
+    ctx.moveTo(pa.x, pa.y);
+    ctx.lineTo(pb.x, pb.y);
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = lineW || 2;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Draw a 3D frustum (cylinder / cone / octagonal Goal / Cup half / Pin half)
+  function drawFrustum(cx, cy, z0, z1, r0, r1, sides, sideColor, topColor, strokeColor, alpha, drawTop) {
+    const botPts = [], topPts = [];
+    for (let i = 0; i < sides; i++) {
+      const a = (i / sides) * Math.PI * 2 + (sides === 8 ? Math.PI / 8 : 0);
+      const ca = Math.cos(a), sa = Math.sin(a);
+      botPts.push({ x: cx + r0 * ca, y: cy + r0 * sa, z: z0 });
+      topPts.push({ x: cx + r1 * ca, y: cy + r1 * sa, z: z1 });
+    }
+    const pBot = botPts.map(p => project(p.x, p.y, p.z));
+    const pTop = topPts.map(p => project(p.x, p.y, p.z));
+
+    // Side faces sorted back-to-front by face center depth
+    const faces = [];
+    for (let i = 0; i < sides; i++) {
+      const j = (i + 1) % sides;
+      const mx = (botPts[i].x + botPts[j].x + topPts[i].x + topPts[j].x) / 4;
+      const my = (botPts[i].y + botPts[j].y + topPts[i].y + topPts[j].y) / 4;
+      const mz = (z0 + z1) / 2;
+      const depth = vDot({ x: mx - camBasis.pos.x, y: my - camBasis.pos.y, z: mz - camBasis.pos.z }, camBasis.F);
+      // Simple directional lighting from top-left-front
+      const nx = Math.cos(((i + 0.5) / sides) * Math.PI * 2);
+      const ny = Math.sin(((i + 0.5) / sides) * Math.PI * 2);
+      const shade = 0.82 + 0.18 * (-nx * 0.5 - ny * 0.6);
+      faces.push({ i, j, depth, shade });
+    }
+    faces.sort((a, b) => b.depth - a.depth);
+
+    ctx.save();
+    if (alpha !== undefined) ctx.globalAlpha = alpha;
+    for (const f of faces) {
+      ctx.beginPath();
+      ctx.moveTo(pBot[f.i].x, pBot[f.i].y);
+      ctx.lineTo(pBot[f.j].x, pBot[f.j].y);
+      ctx.lineTo(pTop[f.j].x, pTop[f.j].y);
+      ctx.lineTo(pTop[f.i].x, pTop[f.i].y);
+      ctx.closePath();
+      ctx.fillStyle = sideColor;
+      ctx.fill();
+      if (f.shade < 0.85) {
+        ctx.fillStyle = `rgba(0,0,0,${((0.88 - f.shade) * 0.55).toFixed(2)})`;
+        ctx.fill();
+      } else if (f.shade > 0.92) {
+        ctx.fillStyle = `rgba(255,255,255,${((f.shade - 0.90) * 0.55).toFixed(2)})`;
+        ctx.fill();
+      }
+      if (strokeColor && sides <= 8) {
+        ctx.strokeStyle = strokeColor;
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+      }
+    }
+
+    if (drawTop !== false) {
+      ctx.beginPath();
+      ctx.moveTo(pTop[0].x, pTop[0].y);
+      for (let i = 1; i < sides; i++) ctx.lineTo(pTop[i].x, pTop[i].y);
+      ctx.closePath();
+      if (topColor) { ctx.fillStyle = topColor; ctx.fill(); }
+      if (strokeColor) { ctx.strokeStyle = strokeColor; ctx.lineWidth = 1.1; ctx.stroke(); }
+    }
+    ctx.restore();
+  }
+
+  function colorPairShades(c) {
+    if (c === 'red') return { side: '#dc2626', top: '#ef4444' };
+    if (c === 'blue') return { side: '#0284c7', top: '#38bdf8' };
+    return { side: '#eab308', top: '#fde047' };
+  }
+
+  const PIECE_HALF_H = 4.6; // Pin & Cup half-height (total 9.2" tall, matching Override Iso proportions)
+  const PIN_R_TIP = 1.25;
+  const PIN_R_WAIST = 2.35;
+  const CUP_R_RIM = 2.85;
+  const CUP_R_WAIST = 1.9;
+
+  // Draw a true 3D Vertical Pin from zBase to zBase + 9.2"
+  function drawPin3D(cx, cy, zBase, bottomColor, topColor) {
+    const hHalf = PIECE_HALF_H;
+    const bs = colorPairShades(bottomColor);
+    const ts = colorPairShades(topColor);
+    // Bottom tapered half (narrower at bottom, wider at waist)
+    drawFrustum(cx, cy, zBase, zBase + hHalf, PIN_R_TIP, PIN_R_WAIST, 6, bs.side, bs.top, 'rgba(15,23,42,0.75)', 1, false);
+    // Top tapered half (wider at waist, narrower at top tip)
+    drawFrustum(cx, cy, zBase + hHalf, zBase + hHalf * 2, PIN_R_WAIST, PIN_R_TIP, 6, ts.side, ts.top, 'rgba(15,23,42,0.8)', 1, true);
+  }
+
+  // Draw a true 3D Horizontal Pin lying on floor (z ~ 1.6")
+  function drawHorizPin3D(cx, cy, bottomColor, topColor, angleDeg) {
+    const rad = (angleDeg * Math.PI) / 180;
+    const ca = Math.cos(rad), sa = Math.sin(rad);
+    const px = -sa, py = ca;
+    const z = 1.6;
+    const bs = colorPairShades(bottomColor), ts = colorPairShades(topColor);
+    // Inner half (-4.4 to 0)
+    const inPts = [
+      { x: cx - ca * 4.4 + px * 0.95, y: cy - sa * 4.4 + py * 0.95, z },
+      { x: cx + px * 1.75,            y: cy + py * 1.75,            z: z + 0.6 },
+      { x: cx - px * 1.75,            y: cy - py * 1.75,            z: z + 0.6 },
+      { x: cx - ca * 4.4 - px * 0.95, y: cy - sa * 4.4 - py * 0.95, z }
+    ];
+    // Outer half (0 to +4.5)
+    const outPts = [
+      { x: cx + px * 1.75,            y: cy + py * 1.75,            z: z + 0.6 },
+      { x: cx + ca * 4.5 + px * 0.9,  y: cy + sa * 4.5 + py * 0.9,  z },
+      { x: cx + ca * 4.5 - px * 0.9,  y: cy + sa * 4.5 - py * 0.9,  z },
+      { x: cx - px * 1.75,            y: cy - py * 1.75,            z: z + 0.6 }
+    ];
+    drawPoly(inPts, bs.top, '#0f172a', 1.1);
+    drawPoly(outPts, ts.top, '#0f172a', 1.1);
+  }
+
+  // Draw a true 3D Cup (hourglass double-cup) from zBase to zBase + 9.2"
+  // Opaque half is dark solid charcoal; Clear half is translucent glass revealing any nested Pin inside!
+  function drawCupHalf3D(cx, cy, z0, z1, r0, r1, isOpaque, drawTop) {
+    if (isOpaque) {
+      drawFrustum(cx, cy, z0, z1, r0, r1, 12, '#3b434f', '#4b5563', '#0f172a', 0.96, drawTop);
+    } else {
+      drawFrustum(cx, cy, z0, z1, r0, r1, 12, 'rgba(226, 232, 240, 0.34)', 'rgba(255, 255, 255, 0.28)', 'rgba(15, 23, 42, 0.55)', 1, drawTop);
+      // Crisp bright glass rim ring at open end
+      const rimZ = drawTop ? z1 : z0;
+      const rimR = drawTop ? r1 : r0;
+      const rimPts = [];
+      for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * Math.PI * 2;
+        rimPts.push({ x: cx + rimR * Math.cos(a), y: cy + rimR * Math.sin(a), z: rimZ });
+      }
+      drawPoly(rimPts, null, 'rgba(255,255,255,0.9)', 1.5);
+    }
+  }
+
+  function drawCup3D(cx, cy, zBase, orientation) {
+    const hHalf = PIECE_HALF_H;
+    const botOpaque = (orientation === 'clear-up');
+    const topOpaque = (orientation === 'opaque-up');
+    drawCupHalf3D(cx, cy, zBase, zBase + hHalf, CUP_R_RIM, CUP_R_WAIST, botOpaque, false);
+    drawCupHalf3D(cx, cy, zBase + hHalf, zBase + hHalf * 2, CUP_R_WAIST, CUP_R_RIM, topOpaque, true);
+  }
+
+  // Draw a 3D oriented box (Robot, Toggle, Loader)
+  function drawBox3D(corners2D, z0, z1, topFill, sideFill, stroke, alpha) {
+    const b = corners2D.map(c => ({ x: c.x, y: c.y, z: z0 }));
+    const t = corners2D.map(c => ({ x: c.x, y: c.y, z: z1 }));
+    const faces = [];
+    for (let i = 0; i < 4; i++) {
+      const j = (i + 1) % 4;
+      const mx = (b[i].x + b[j].x) / 2, my = (b[i].y + b[j].y) / 2, mz = (z0 + z1) / 2;
+      const depth = vDot({ x: mx - camBasis.pos.x, y: my - camBasis.pos.y, z: mz - camBasis.pos.z }, camBasis.F);
+      faces.push({ pts: [b[i], b[j], t[j], t[i]], depth, shade: i % 2 === 0 ? 0.08 : 0.22 });
+    }
+    faces.sort((a, b) => b.depth - a.depth);
+    for (const f of faces) {
+      drawPoly(f.pts, sideFill, stroke, 1.1, alpha);
+      if (f.shade > 0) drawPoly(f.pts, `rgba(0,0,0,${f.shade})`, null, 0, alpha);
+    }
+    return drawPoly(t, topFill, stroke, 1.5, alpha);
+  }
+
+  // Draw Goal + entire vertical 3D stack (strictly layered bottom -> top so clear Cups reveal nested Pins!)
+  function drawGoalWithStack3D(g, stack, res, isSelected, isHover, isValidHover) {
+    const hGoal = g.tall ? 10.5 : 6.0;
+    const rBot = g.tall ? 5.2 : 4.4;
+    const rTop = g.tall ? 4.0 : 3.4;
+
+    // Ground selection / drop halo ring
+    if (isSelected || isHover) {
+      const ringPts = [];
+      const rr = g.tall ? 7.6 : 6.6;
+      for (let i = 0; i < 24; i++) {
+        const a = (i / 24) * Math.PI * 2;
+        ringPts.push({ x: g.x + rr * Math.cos(a), y: g.y + rr * Math.sin(a), z: 0.15 });
+      }
+      const stroke = isHover ? (isValidHover ? '#16a34a' : '#dc2626') : '#2563eb';
+      const fill = isHover ? (isValidHover ? 'rgba(22,163,74,0.25)' : 'rgba(220,38,38,0.25)') : 'rgba(37,99,235,0.20)';
+      drawPoly(ringPts, fill, stroke, 2.5);
+    }
+
+    // Goal octagonal frustum
+    const sideC = g.type === 'alliance' ? (g.alliance === 'red' ? '#b91c1c' : '#0369a1') : (g.tall ? '#111827' : '#1e293b');
+    const topC = g.type === 'alliance' ? (g.alliance === 'red' ? '#dc2626' : '#0284c7') : (g.tall ? '#1f2937' : '#334155');
+    const rimC = g.tall ? '#facc15' : '#cbd5e1';
+    drawFrustum(g.x, g.y, 0, hGoal, rBot, rTop, 8, sideC, topC, rimC, 1, true);
+
+    // Dark socket recess on top of Goal
+    const sockPts = [];
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      sockPts.push({ x: g.x + rTop * 0.52 * Math.cos(a), y: g.y + rTop * 0.52 * Math.sin(a), z: hGoal + 0.05 });
+    }
+    drawPoly(sockPts, 'rgba(0,0,0,0.45)', null);
+
+    // Draw vertical stack rising in Z (each Pin/Cup is 2*PIECE_HALF_H tall and nests by PIECE_HALF_H into the piece below)
+    let topZ = hGoal;
+    const layerBaseZ = [];
+    for (let i = 0; i < stack.length; i++) {
+      if (i === 0) {
+        layerBaseZ.push(hGoal - PIECE_HALF_H);
+      } else {
+        layerBaseZ.push(layerBaseZ[i - 1] + PIECE_HALF_H);
+      }
+      topZ = Math.max(topZ, layerBaseZ[i] + PIECE_HALF_H * 2);
+    }
+
+    // Draw stack pieces with real occlusion:
+    // Step A: draw all Pins at their z positions AND opaque Cup halves in bottom-to-top order,
+    //         keeping clear Cup halves drawn right AFTER the nested Pin half inside them so glass sheen overlays cleanly!
+    for (let i = 0; i < stack.length; i++) {
+      const item = stack[i];
+      const zb = layerBaseZ[i];
+      if (item.kind === 'pin') {
+        // For Pin at i=0, only draw top exposed half above Goal rim so Goal wall cleanly hides bottom half!
+        if (i === 0) {
+          const ts = colorPairShades(item.topColor);
+          drawFrustum(g.x, g.y, hGoal, hGoal + PIECE_HALF_H, PIN_R_WAIST, PIN_R_TIP, 6, ts.side, ts.top, 'rgba(15,23,42,0.85)', 1, true);
+        } else {
+          drawPin3D(g.x, g.y, zb, item.bottomColor, item.topColor);
+        }
+      } else {
+        // Cup: bottom half wraps item[i-1]'s top half; top half wraps item[i+1]'s bottom half
+        const botOpaque = (item.orientation === 'clear-up');
+        drawCupHalf3D(g.x, g.y, zb, zb + PIECE_HALF_H, CUP_R_RIM, CUP_R_WAIST, botOpaque, false);
+        // If no Pin above, draw top half right now; if Pin above, draw top half right after Pin[i+1] so glass/opaque wraps it!
+        if (i === stack.length - 1 || stack[i + 1].kind !== 'pin') {
+          drawCupHalf3D(g.x, g.y, zb + PIECE_HALF_H, zb + PIECE_HALF_H * 2, CUP_R_WAIST, CUP_R_RIM, !botOpaque, true);
+        }
+      }
+      // If previous item was a Cup whose top half was deferred to wrap this Pin's bottom half, draw it now!
+      if (i > 0 && item.kind === 'pin' && stack[i - 1].kind === 'cup') {
+        const cup = stack[i - 1];
+        const czb = layerBaseZ[i - 1];
+        const topOpaque = (cup.orientation === 'opaque-up');
+        drawCupHalf3D(g.x, g.y, czb + PIECE_HALF_H, czb + PIECE_HALF_H * 2, CUP_R_WAIST, CUP_R_RIM, topOpaque, true);
+        // Re-draw this Pin's upper half cleanly on top of the Cup rim
+        const ts = colorPairShades(item.topColor);
+        drawFrustum(g.x, g.y, zb + PIECE_HALF_H, zb + PIECE_HALF_H * 2, PIN_R_WAIST, PIN_R_TIP, 6, ts.side, ts.top, 'rgba(15,23,42,0.85)', 1, true);
+      }
+    }
+
+    // Floating stack count & points badge above Goal
+    const pTop = project(g.x, g.y, topZ + 2.2);
+    if (stack.length > 0) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(pTop.x + 14, pTop.y - 6, 8.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 10px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(stack.length), pTop.x + 14, pTop.y - 5.5);
+      ctx.restore();
+    }
+
+    if (res.redPts > 0 || res.bluePts > 0) {
+      const txt = (res.redPts > 0 ? `紅+${res.redPts}` : '') + (res.redPts && res.bluePts ? ' ' : '') + (res.bluePts > 0 ? `藍+${res.bluePts}` : '');
+      ctx.save();
+      ctx.font = '800 10.5px sans-serif';
+      const w = Math.max(38, ctx.measureText(txt).width + 12);
+      const bx = pTop.x - w / 2, by = pTop.y - 24;
+      ctx.fillStyle = 'rgba(15,23,42,0.88)';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, w, 17, 8);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fef08a';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(txt, pTop.x, by + 9);
+      ctx.restore();
+    }
+
+    // Register hit target for Goal
+    const pBase = project(g.x, g.y, hGoal * 0.5);
+    hitTargets.push({
+      kind: 'goal', id: g.id,
+      sx: pBase.x, sy: pBase.y, r: Math.max(18, rBot * pBase.scale * 1.25),
+      depth: pBase.z
+    });
+  }
+
+  // Draw a 3D Robot (18" x 18" x 10.5")
+  function drawRobot3D(r, isSelected, inMidfield) {
+    const corners = getRobotCorners(r);
+    // Selection glow on floor
+    if (isSelected) {
+      const h = ROBOT_SIZE_IN / 2 + 1.6, rad = (r.angle * Math.PI) / 180;
+      const c = Math.cos(rad), s = Math.sin(rad);
+      const pad = [{ x: -h, y: -h }, { x: h, y: -h }, { x: h, y: h }, { x: -h, y: h }]
+        .map(p => ({ x: r.x + p.x * c - p.y * s, y: r.y + p.x * s + p.y * c, z: 0.25 }));
+      drawPoly(pad, 'rgba(250,204,21,0.28)', '#facc15', 3);
+    }
+
+    // Ground drop shadow
+    drawPoly(corners.map(c => ({ x: c.x + 1.2, y: c.y + 1.4, z: 0.1 })), 'rgba(15,23,42,0.25)', null);
+
+    // 3D Chassis
+    const topC = r.alliance === 'red' ? '#dc2626' : '#0284c7';
+    const sideC = r.alliance === 'red' ? '#991b1b' : '#075985';
+    const strokeC = isSelected ? '#fef08a' : '#0f172a';
+    const topScreen = drawBox3D(corners, 0.4, ROBOT_H_IN, topC, sideC, strokeC, 0.94);
+
+    // Heading chevron on top face
+    const rad = (r.angle * Math.PI) / 180, c = Math.cos(rad), s = Math.sin(rad);
+    const toWorld = (lx, ly) => ({ x: r.x + lx * c - ly * s, y: r.y + lx * s + ly * c, z: ROBOT_H_IN + 0.15 });
+    drawPoly([toWorld(7.2, 0), toWorld(2.2, -3.6), toWorld(2.2, 3.6)], '#fef08a', '#0f172a', 1.2);
+
+    // Wheel strips on top edges
+    drawPoly([toWorld(-6.8, -8.2), toWorld(6.8, -8.2), toWorld(6.8, -6.2), toWorld(-6.8, -6.2)], 'rgba(15,23,42,0.75)', null);
+    drawPoly([toWorld(-6.8, 6.2), toWorld(6.8, 6.2), toWorld(6.8, 8.2), toWorld(-6.8, 8.2)], 'rgba(15,23,42,0.75)', null);
+
+    // Label pill centered on top of robot
+    const pCenter = project(r.x, r.y, ROBOT_H_IN + 0.5);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(pCenter.x, pCenter.y, 13, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(15,23,42,0.82)';
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 11.5px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(r.name, pCenter.x, pCenter.y + 0.5);
+
+    if (inMidfield) {
+      ctx.fillStyle = '#16a34a';
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(pCenter.x - 15, pCenter.y - 28, 30, 15, 7);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.font = '800 10px sans-serif';
+      ctx.fillText('+8', pCenter.x, pCenter.y - 20);
+    }
+    ctx.restore();
+
+    // Hit target (screen bounding circle + polygon)
+    hitTargets.push({
+      kind: 'robot', id: r.id,
+      sx: pCenter.x, sy: pCenter.y, r: Math.max(22, (ROBOT_SIZE_IN * 0.62) * pCenter.scale),
+      poly: topScreen, depth: pCenter.z
+    });
+  }
+
+  // Draw the 4 Perimeter Walls with smart front-wall translucency so you always see inside!
+  function drawPerimeterWalls(phase) {
+    // phase: 'back' (walls farther than field center) or 'front' (walls closer than field center)
+    const walls = [
+      { id: 'top',    a: { x: 0, y: 0 },     b: { x: 144, y: 0 },   mid: { x: 72, y: 0 } },
+      { id: 'bottom', a: { x: 0, y: 144 },   b: { x: 144, y: 144 }, mid: { x: 72, y: 144 } },
+      { id: 'left',   a: { x: 0, y: 0 },     b: { x: 0, y: 144 },   mid: { x: 0, y: 72 } },
+      { id: 'right',  a: { x: 144, y: 0 },   b: { x: 144, y: 144 }, mid: { x: 144, y: 72 } }
+    ];
+    const centerDepth = vDot({ x: 72 - camBasis.pos.x, y: 72 - camBasis.pos.y, z: 0 - camBasis.pos.z }, camBasis.F);
+
+    const list = walls.map(w => ({
+      w,
+      depth: vDot({ x: w.mid.x - camBasis.pos.x, y: w.mid.y - camBasis.pos.y, z: WALL_H_IN / 2 - camBasis.pos.z }, camBasis.F)
+    })).filter(it => phase === 'back' ? it.depth >= centerDepth : it.depth < centerDepth);
+
+    list.sort((a, b) => b.depth - a.depth);
+    const isTopDown = cam.pitchDeg > 82;
+
+    for (const { w } of list) {
+      const alpha = phase === 'front' && !isTopDown ? 0.24 : 0.92;
+      const pts = [
+        { x: w.a.x, y: w.a.y, z: 0 },
+        { x: w.b.x, y: w.b.y, z: 0 },
+        { x: w.b.x, y: w.b.y, z: WALL_H_IN },
+        { x: w.a.x, y: w.a.y, z: WALL_H_IN }
+      ];
+      drawPoly(pts, phase === 'back' ? '#cbd5e1' : '#94a3b8', '#475569', 1.4, alpha);
+      // Top dark rim rail
+      drawLine3({ x: w.a.x, y: w.a.y, z: WALL_H_IN }, { x: w.b.x, y: w.b.y, z: WALL_H_IN }, '#334155', 2.4);
+    }
+  }
+
+  function drawToggles3D() {
+    // Draw the 4 Triangular Prism Toggles mounted on top of the perimeter walls (depth-sorted far-to-near)
+    const sortedQ = QUADRANTS.map(q => ({
+      q,
+      depth: vDot({ x: q.togglePos.x - camBasis.pos.x, y: q.togglePos.y - camBasis.pos.y, z: WALL_H_IN + 2.2 - camBasis.pos.z }, camBasis.F)
+    })).sort((a, b) => b.depth - a.depth);
+
+    sortedQ.forEach(({ q }) => {
+      const tState = state.toggles[q.id];
+      const tx = q.togglePos.x, ty = q.togglePos.y;
+      const isH = q.togglePos.orient === 'h';
+      const halfLen = 12.2;
+      const halfBase = 2.6;
+      const triH = 4.6;
+      const z0 = WALL_H_IN;
+      const zTop = z0 + triH;
+
+      const makeTriEnd = (offset) => isH
+        ? [
+            { x: tx + offset, y: ty - halfBase, z: z0 },
+            { x: tx + offset, y: ty + halfBase, z: z0 },
+            { x: tx + offset, y: ty,            z: zTop }
+          ]
+        : [
+            { x: tx - halfBase, y: ty + offset, z: z0 },
+            { x: tx + halfBase, y: ty + offset, z: z0 },
+            { x: tx,            y: ty + offset, z: zTop }
+          ];
+
+      const A = makeTriEnd(-halfLen);
+      const B = makeTriEnd(halfLen);
+      const sh = colorPairShades(tState);
+      const faceDepth = pts => {
+        let sx = 0, sy = 0, sz = 0;
+        for (const pt of pts) { sx += pt.x; sy += pt.y; sz += pt.z; }
+        const n = pts.length;
+        return vDot({ x: sx / n - camBasis.pos.x, y: sy / n - camBasis.pos.y, z: sz / n - camBasis.pos.z }, camBasis.F);
+      };
+
+      // Low dark wall-mount clips under both ends so the colored triangular end-caps stay 100% visible
+      const makeClip = (offset) => isH
+        ? [
+            { x: tx + offset, y: ty - halfBase * 0.9, z: z0 - 0.6 },
+            { x: tx + offset, y: ty + halfBase * 0.9, z: z0 - 0.6 },
+            { x: tx + offset, y: ty + halfBase * 0.55, z: z0 + 1.5 },
+            { x: tx + offset, y: ty - halfBase * 0.55, z: z0 + 1.5 }
+          ]
+        : [
+            { x: tx - halfBase * 0.9, y: ty + offset, z: z0 - 0.6 },
+            { x: tx + halfBase * 0.9, y: ty + offset, z: z0 - 0.6 },
+            { x: tx + halfBase * 0.55, y: ty + offset, z: z0 + 1.5 },
+            { x: tx - halfBase * 0.55, y: ty + offset, z: z0 + 1.5 }
+          ];
+
+      const faces = [
+        { pts: [A[0], B[0], B[2], A[2]], fill: sh.top,  stroke: '#0f172a', lw: 1.3 },
+        { pts: [A[1], B[1], B[2], A[2]], fill: sh.side, stroke: '#0f172a', lw: 1.3 },
+        { pts: [A[0], A[1], A[2]],       fill: sh.side, stroke: '#0f172a', lw: 1.5, isEnd: true },
+        { pts: [B[0], B[1], B[2]],       fill: sh.side, stroke: '#0f172a', lw: 1.5, isEnd: true },
+        { pts: makeClip(-halfLen - 0.55), fill: '#1e293b', stroke: '#0f172a', lw: 1.1 },
+        { pts: makeClip(halfLen + 0.55),  fill: '#1e293b', stroke: '#0f172a', lw: 1.1 }
+      ].map(f => Object.assign(f, { depth: faceDepth(f.pts) }));
+
+      faces.sort((a, b) => b.depth - a.depth);
+      for (const f of faces) {
+        drawPoly(f.pts, f.fill, f.stroke, f.lw, 0.98);
+        if (f.isEnd) drawPoly(f.pts, 'rgba(0,0,0,0.14)', null, 0, 0.98);
+      }
+
+      // Crisp top ridge highlight along the triangular apex
+      drawLine3(A[2], B[2], 'rgba(255,255,255,0.72)', 1.6);
+
+      const p = project(tx, ty, zTop + 2.8);
+      ctx.save();
+      ctx.fillStyle = tState === 'yellow' ? '#422006' : '#ffffff';
+      ctx.strokeStyle = tState === 'yellow' ? 'rgba(255,255,255,0.9)' : 'rgba(15,23,42,0.88)';
+      ctx.lineWidth = 2.6;
+      ctx.font = '800 10.5px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const lbl = `▲ ${q.id}·${COLOR_ZH[tState]}`;
+      ctx.strokeText(lbl, p.x, p.y);
+      ctx.fillText(lbl, p.x, p.y);
+      ctx.restore();
+
+      const pMid = project(tx, ty, z0 + triH * 0.55);
+      hitTargets.push({ kind: 'toggle', id: q.id, sx: pMid.x, sy: pMid.y, r: 24, depth: pMid.z - 8 });
+    });
+  }
+
+  function renderField3D(scoring) {
+    updateCameraBasis();
+    hitTargets = [];
+
+    ctx.save();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, viewW, viewH);
+
+    // 1. Floor Base & 6x6 Foam Tiles (z = 0)
+    // Outer base shadow
+    drawPoly([{ x: -2, y: -2, z: -0.5 }, { x: 146, y: -2, z: -0.5 }, { x: 146, y: 146, z: -0.5 }, { x: -2, y: 146, z: -0.5 }], '#334155', '#1e293b', 2);
+
+    for (let gx = 0; gx < 6; gx++) {
+      for (let gy = 0; gy < 6; gy++) {
+        const x0 = gx * 24, y0 = gy * 24;
+        const fill = (gx + gy) % 2 === 0 ? '#8c939c' : '#808891';
+        drawPoly([
+          { x: x0, y: y0, z: 0 }, { x: x0 + 24, y: y0, z: 0 },
+          { x: x0 + 24, y: y0 + 24, z: 0 }, { x: x0, y: y0 + 24, z: 0 }
+        ], fill, 'rgba(255,255,255,0.12)', 0.7);
+      }
+    }
+
+    // Subtle Quadrant Tints
+    drawPoly([{ x: 0, y: 0, z: 0.02 }, { x: 72, y: 72, z: 0.02 }, { x: 0, y: 144, z: 0.02 }], 'rgba(220,38,38,0.055)');
+    drawPoly([{ x: 0, y: 144, z: 0.02 }, { x: 72, y: 72, z: 0.02 }, { x: 144, y: 144, z: 0.02 }], 'rgba(220,38,38,0.03)');
+    drawPoly([{ x: 0, y: 0, z: 0.02 }, { x: 144, y: 0, z: 0.02 }, { x: 72, y: 72, z: 0.02 }], 'rgba(2,132,199,0.03)');
+    drawPoly([{ x: 144, y: 0, z: 0.02 }, { x: 144, y: 144, z: 0.02 }, { x: 72, y: 72, z: 0.02 }], 'rgba(2,132,199,0.055)');
+
+    // Single white diagonal (BL-TR)
+    drawLine3({ x: 0, y: 144, z: 0.05 }, { x: 60, y: 84, z: 0.05 }, '#ffffff', 3);
+    drawLine3({ x: 84, y: 60, z: 0.05 }, { x: 144, y: 0, z: 0.05 }, '#ffffff', 3);
+
+    // Double white Autonomous Line (TL-BR)
+    const dOff = 1.0;
+    drawLine3({ x: dOff, y: 0, z: 0.05 }, { x: 60 + dOff, y: 60 - dOff, z: 0.05 }, '#ffffff', 2.4);
+    drawLine3({ x: 0, y: dOff, z: 0.05 }, { x: 60 - dOff, y: 60 + dOff, z: 0.05 }, '#ffffff', 2.4);
+    drawLine3({ x: 84 + dOff, y: 84 - dOff, z: 0.05 }, { x: 144, y: 144 - dOff, z: 0.05 }, '#ffffff', 2.4);
+    drawLine3({ x: 84 - dOff, y: 84 + dOff, z: 0.05 }, { x: 144 - dOff, y: 144, z: 0.05 }, '#ffffff', 2.4);
+
+    // Central Midfield Diamond
+    drawPoly([
+      { x: 72, y: 48, z: 0.06 }, { x: 96, y: 72, z: 0.06 },
+      { x: 72, y: 96, z: 0.06 }, { x: 48, y: 72, z: 0.06 }
+    ], 'rgba(255,255,255,0.16)', '#ffffff', 3.2);
+
+    // Corner starting / load zone tape
+    drawLine3({ x: 0, y: 24, z: 0.06 }, { x: 14, y: 24, z: 0.06 }, COLORS.red, 2.5);
+    drawLine3({ x: 14, y: 24, z: 0.06 }, { x: 14, y: 0, z: 0.06 }, COLORS.red, 2.5);
+    drawLine3({ x: 0, y: 120, z: 0.06 }, { x: 14, y: 120, z: 0.06 }, COLORS.red, 2.5);
+    drawLine3({ x: 14, y: 120, z: 0.06 }, { x: 14, y: 144, z: 0.06 }, COLORS.red, 2.5);
+    drawLine3({ x: 144, y: 24, z: 0.06 }, { x: 130, y: 24, z: 0.06 }, COLORS.blue, 2.5);
+    drawLine3({ x: 130, y: 24, z: 0.06 }, { x: 130, y: 0, z: 0.06 }, COLORS.blue, 2.5);
+    drawLine3({ x: 144, y: 120, z: 0.06 }, { x: 130, y: 120, z: 0.06 }, COLORS.blue, 2.5);
+    drawLine3({ x: 130, y: 120, z: 0.06 }, { x: 130, y: 144, z: 0.06 }, COLORS.blue, 2.5);
+
+    // Floor Quadrant & Midfield Labels
+    [
+      { x: 30,  y: 72,  t: 'RED 1',    c: 'rgba(153,27,27,0.52)' },
+      { x: 72,  y: 130, t: 'RED 2',    c: 'rgba(153,27,27,0.52)' },
+      { x: 72,  y: 15,  t: 'BLUE 1',   c: 'rgba(7,89,133,0.52)' },
+      { x: 114, y: 72,  t: 'BLUE 2',   c: 'rgba(7,89,133,0.52)' },
+      { x: 72,  y: 86,  t: 'MIDFIELD', c: 'rgba(255,255,255,0.88)' }
+    ].forEach(lb => {
+      const p = project(lb.x, lb.y, 0.1);
+      ctx.save();
+      ctx.fillStyle = lb.c;
+      ctx.font = '800 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(lb.t, p.x, p.y);
+      ctx.restore();
+    });
+
+    // 2. Back Perimeter Walls
+    drawPerimeterWalls('back');
+
+    // 3. Robot Movement Trails on Floor
+    if (ui.showTrails) {
+      Object.values(state.robots).forEach(r => {
+        if (r.trail.length < 2) return;
+        const col = r.alliance === 'red' ? 'rgba(220,38,38,0.72)' : 'rgba(2,132,199,0.75)';
+        for (let i = 1; i < r.trail.length; i++) {
+          drawLine3({ x: r.trail[i - 1].x, y: r.trail[i - 1].y, z: 0.2 }, { x: r.trail[i].x, y: r.trail[i].y, z: 0.2 }, col, 2.6, [6, 4]);
+        }
+      });
+    }
+
+    // 4. Depth-Sorted 3D Renderables (Loaders, Goals+Stacks, Loose Pieces/Groups, Robots)
+    const drawList = [];
+
+    // Loaders
+    LOADERS.forEach(ld => {
+      const depth = vDot({ x: ld.x - camBasis.pos.x, y: ld.y - camBasis.pos.y, z: 6 - camBasis.pos.z }, camBasis.F);
+      drawList.push({
+        depth,
+        draw: () => {
+          const c = [{ x: ld.x - 2, y: ld.y - 2.6 }, { x: ld.x + 2, y: ld.y - 2.6 }, { x: ld.x + 2, y: ld.y + 2.6 }, { x: ld.x - 2, y: ld.y + 2.6 }];
+          drawBox3D(c, 0, 14, ld.alliance === 'red' ? '#dc2626' : '#0284c7', ld.alliance === 'red' ? '#7f1d1d' : '#0c4a6e', '#ffffff', 0.95);
+        }
+      });
+    });
+
+    // Goals + Vertical Stacks
+    GOAL_DEFS.forEach(g => {
+      const depth = vDot({ x: g.x - camBasis.pos.x, y: g.y - camBasis.pos.y, z: 4 - camBasis.pos.z }, camBasis.F);
+      drawList.push({
+        depth,
+        draw: () => drawGoalWithStack3D(
+          g, state.goals[g.id], scoring.goalResults[g.id],
+          ui.selectedGoalId === g.id, ui.dragGoalHoverId === g.id, ui.dragGoalValid
+        )
+      });
+    });
+
+    // Loose Field Pieces (group paired Cup+Pin into single depth-sorted draw unit so Pin visibly nests in Cup!)
+    const drawnGroups = new Set();
+    state.pieces.forEach(p => {
+      if (p.groupId) {
+        if (drawnGroups.has(p.groupId)) return;
+        drawnGroups.add(p.groupId);
+        const members = state.pieces.filter(m => m.groupId === p.groupId);
+        const cup = members.find(m => m.kind === 'cup');
+        const pin = members.find(m => m.kind === 'pin');
+        const gx = (cup || pin).x, gy = (cup || pin).y;
+        const depth = vDot({ x: gx - camBasis.pos.x, y: gy - camBasis.pos.y, z: 4 - camBasis.pos.z }, camBasis.F);
+        const isSel = members.some(m => m.id === ui.selectedPieceId);
+        drawList.push({
+          depth,
+          draw: () => {
+            if (isSel) {
+              const rp = [];
+              for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; rp.push({ x: gx + 4.4 * Math.cos(a), y: gy + 4.4 * Math.sin(a), z: 0.2 }); }
+              drawPoly(rp, 'rgba(37,99,235,0.22)', '#2563eb', 2.2);
+            }
+            if (cup && pin) {
+              const botOpaque = cup.orientation === 'clear-up';
+              drawCupHalf3D(gx, gy, 0, PIECE_HALF_H, CUP_R_RIM, CUP_R_WAIST, botOpaque, false);
+              drawPin3D(gx, gy, PIECE_HALF_H, pin.bottomColor, pin.topColor);
+              drawCupHalf3D(gx, gy, PIECE_HALF_H, PIECE_HALF_H * 2, CUP_R_WAIST, CUP_R_RIM, !botOpaque, true);
+              // Re-draw exposed upper half of Pin above Cup rim
+              const ts = colorPairShades(pin.topColor);
+              drawFrustum(gx, gy, PIECE_HALF_H * 2, PIECE_HALF_H * 3, PIN_R_WAIST, PIN_R_TIP, 6, ts.side, ts.top, 'rgba(15,23,42,0.85)', 1, true);
+              const pr = project(gx, gy, PIECE_HALF_H * 1.4);
+              hitTargets.push({ kind: 'piece', id: pin.id, sx: pr.x, sy: pr.y, r: Math.max(14, 4.0 * pr.scale), depth: pr.z });
+            } else if (cup) {
+              drawCup3D(gx, gy, 0, cup.orientation);
+              const pr = project(gx, gy, PIECE_HALF_H);
+              hitTargets.push({ kind: 'piece', id: cup.id, sx: pr.x, sy: pr.y, r: Math.max(13, 3.6 * pr.scale), depth: pr.z });
+            } else if (pin) {
+              drawPin3D(gx, gy, 0, pin.bottomColor, pin.topColor);
+              const pr = project(gx, gy, PIECE_HALF_H);
+              hitTargets.push({ kind: 'piece', id: pin.id, sx: pr.x, sy: pr.y, r: Math.max(13, 3.4 * pr.scale), depth: pr.z });
+            }
+          }
+        });
+        return;
+      }
+
+      const depth = vDot({ x: p.x - camBasis.pos.x, y: p.y - camBasis.pos.y, z: 2.5 - camBasis.pos.z }, camBasis.F);
+      const isSel = ui.selectedPieceId === p.id;
+      drawList.push({
+        depth,
+        draw: () => {
+          if (isSel) {
+            const rp = [];
+            for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; rp.push({ x: p.x + 4.4 * Math.cos(a), y: p.y + 4.4 * Math.sin(a), z: 0.2 }); }
+            drawPoly(rp, 'rgba(37,99,235,0.22)', '#2563eb', 2.2);
+          }
+          if (p.kind === 'cup') {
+            drawCup3D(p.x, p.y, 0, p.orientation);
+            const pr = project(p.x, p.y, PIECE_HALF_H);
+            hitTargets.push({ kind: 'piece', id: p.id, sx: pr.x, sy: pr.y, r: Math.max(13, 3.6 * pr.scale), depth: pr.z });
+          } else if (p.horiz) {
+            drawHorizPin3D(p.x, p.y, p.bottomColor, p.topColor, p.horizAngle);
+            const pr = project(p.x, p.y, 1.6);
+            hitTargets.push({ kind: 'piece', id: p.id, sx: pr.x, sy: pr.y, r: Math.max(12, 3.4 * pr.scale), depth: pr.z });
+          } else {
+            drawPin3D(p.x, p.y, 0, p.bottomColor, p.topColor);
+            const pr = project(p.x, p.y, PIECE_HALF_H);
+            if (p.preloadFor) {
+              ctx.save();
+              ctx.fillStyle = '#0f172a';
+              ctx.font = '800 9px sans-serif';
+              ctx.textAlign = 'center';
+              ctx.fillText('PL', pr.x, pr.y + 18);
+              ctx.restore();
+            }
+            hitTargets.push({ kind: 'piece', id: p.id, sx: pr.x, sy: pr.y, r: Math.max(13, 3.4 * pr.scale), depth: pr.z });
+          }
+        }
+      });
+    });
+
+    // Robots
+    Object.values(state.robots).forEach(r => {
+      const depth = vDot({ x: r.x - camBasis.pos.x, y: r.y - camBasis.pos.y, z: ROBOT_H_IN * 0.45 - camBasis.pos.z }, camBasis.F);
+      drawList.push({
+        depth,
+        draw: () => drawRobot3D(r, ui.selectedRobotId === r.id, scoring.robotMidStatus[r.id])
+      });
+    });
+
+    // Sort far-to-near (larger depth first)
+    drawList.sort((a, b) => b.depth - a.depth);
+    for (const item of drawList) item.draw();
+
+    // 5. Front Perimeter Walls (translucent in 3D so nothing is hidden) + 4 Wall-Top Toggles
+    drawPerimeterWalls('front');
+    drawToggles3D();
+
+    ctx.restore();
+  }
+
+  function updateZoomButtons() {
+    const zIn = document.getElementById('btnZoomIn');
+    const zOut = document.getElementById('btnZoomOut');
+    if (zIn) zIn.disabled = cam.targetZoom >= CAM_MAX_ZOOM - 0.01;
+    if (zOut) zOut.disabled = cam.targetZoom <= CAM_MIN_ZOOM + 0.01;
+  }
+
+  // Smooth Camera Animation (3D <-> 2D, Orbit, Zoom, Reset)
+  function animateCameraTo(targetYaw, targetPitch, targetZoom, targetCenter) {
+    cam.targetYaw = targetYaw;
+    cam.targetPitch = clamp(targetPitch, 26, 89.8);
+    if (typeof targetZoom === 'number') cam.targetZoom = clamp(targetZoom, CAM_MIN_ZOOM, CAM_MAX_ZOOM);
+    if (targetCenter) cam.targetCenter = { x: targetCenter.x, y: targetCenter.y, z: targetCenter.z || 3 };
+    updateZoomButtons();
+    if (cam.animRaf) cancelAnimationFrame(cam.animRaf);
+    function step() {
+      const dy = cam.targetYaw - cam.yawDeg;
+      const dp = cam.targetPitch - cam.pitchDeg;
+      const dz = cam.targetZoom - cam.zoom;
+      const dcx = cam.targetCenter.x - cam.center.x;
+      const dcy = cam.targetCenter.y - cam.center.y;
+      if (Math.abs(dy) < 0.25 && Math.abs(dp) < 0.25 && Math.abs(dz) < 0.005 && Math.abs(dcx) < 0.15 && Math.abs(dcy) < 0.15) {
+        cam.yawDeg = cam.targetYaw;
+        cam.pitchDeg = cam.targetPitch;
+        cam.zoom = cam.targetZoom;
+        cam.center.x = cam.targetCenter.x;
+        cam.center.y = cam.targetCenter.y;
+        cam.animRaf = null;
+        renderField3D(computeFullScoring());
+        return;
+      }
+      cam.yawDeg += dy * 0.24;
+      cam.pitchDeg += dp * 0.24;
+      cam.zoom += dz * 0.24;
+      cam.center.x += dcx * 0.24;
+      cam.center.y += dcy * 0.24;
+      renderField3D(computeFullScoring());
+      cam.animRaf = requestAnimationFrame(step);
+    }
+    cam.animRaf = requestAnimationFrame(step);
+  }
+
+  function zoomCameraBy(factor, animate) {
+    const base = animate ? cam.targetZoom : cam.zoom;
+    const next = clamp(base * factor, CAM_MIN_ZOOM, CAM_MAX_ZOOM);
+    if (animate) {
+      animateCameraTo(cam.targetYaw, cam.targetPitch, next, cam.targetCenter);
+    } else {
+      if (cam.animRaf) { cancelAnimationFrame(cam.animRaf); cam.animRaf = null; }
+      cam.zoom = next;
+      cam.targetZoom = next;
+      updateZoomButtons();
+      renderField3D(computeFullScoring());
+    }
+  }
+
+  function setViewMode(mode, resetView) {
+    cam.mode = mode;
+    document.getElementById('btnView3D').classList.toggle('active', mode === '3d');
+    document.getElementById('btnView2D').classList.toggle('active', mode === '2d');
+    cam.yawDeg = ((((cam.yawDeg + 180) % 360) + 360) % 360) - 180;
+    const zTarget = resetView ? 1 : cam.targetZoom;
+    const cTarget = resetView ? { x: 72, y: 72, z: 3 } : cam.targetCenter;
+    if (mode === '2d') animateCameraTo(0, 89.8, zTarget, cTarget);
+    else animateCameraTo(14, 48, zTarget, cTarget);
+  }
+
+  function resizeCanvas() {
+    const rect = document.getElementById('fieldStage').getBoundingClientRect();
+    viewW = Math.max(200, Math.floor(rect.width));
+    viewH = Math.max(200, Math.floor(rect.height));
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.floor(viewW * dpr);
+    canvas.height = Math.floor(viewH * dpr);
+    if (state) renderField3D(computeFullScoring());
+  }
+  window.addEventListener('resize', resizeCanvas);
+
+  // ===== UI Rendering =====
+  function pieceIconHtml(item) {
+    if (item.kind === 'cup') {
+      const top = item.orientation === 'opaque-up' ? COLORS.opaque : '#f8fafc';
+      const bot = item.orientation === 'opaque-up' ? '#f8fafc' : COLORS.opaque;
+      return `<svg class="stack-icon" viewBox="-15 -15 30 30"><path d="M-12 0 A12 12 0 0 1 12 0 Z" fill="${top}" stroke="#0f172a" stroke-width="2"/><path d="M-12 0 A12 12 0 0 0 12 0 Z" fill="${bot}" stroke="#0f172a" stroke-width="2"/></svg>`;
+    }
+    return `<svg class="stack-icon" viewBox="-15 -15 30 30"><polygon points="-11,0 -11,-6 0,-12 11,-6 11,0" fill="${COLORS[item.topColor]}" stroke="#0f172a" stroke-width="2"/><polygon points="-11,0 11,0 11,6 0,12 -11,6" fill="${COLORS[item.bottomColor]}" stroke="#0f172a" stroke-width="2"/></svg>`;
+  }
+
+  function renderToast(warnings) {
+    const bar = document.getElementById('toastBar');
+    const msg = document.getElementById('toastMsg');
+    if (ui.tempToast) {
+      bar.classList.add('show');
+      bar.classList.toggle('toast-reject', !!ui.tempToast.isReject);
+      msg.textContent = ui.tempToast.text;
+      return;
+    }
+    bar.classList.remove('toast-reject');
+    if (warnings.length > 0 && !ui.warnDismissed) {
+      bar.classList.add('show');
+      msg.textContent = `此擺法在比賽中可能違規：${warnings[0].text}` + (warnings.length > 1 ? `（共 ${warnings.length} 項）` : '');
+    } else {
+      bar.classList.remove('show');
+    }
+  }
+
+  function renderAll() {
+    const scoring = computeFullScoring();
+    const inv = countInventory();
+
+    document.getElementById('scoreRed').textContent = scoring.displayRed;
+    document.getElementById('scoreBlue').textContent = scoring.displayBlue;
+    document.getElementById('invChip').textContent = `${inv.cups} Cup · ${inv.pins} Pin`;
+    const mfZh = scoring.midfieldOwner === 'red' ? '紅擁有' : (scoring.midfieldOwner === 'blue' ? '藍擁有' : '平手');
+    document.getElementById('midfieldChip').textContent = `Midfield：${scoring.redInMid}紅 vs ${scoring.blueInMid}藍（${mfZh}）`;
+    document.getElementById('phaseSelect').value = ui.phase;
+
+    const sr = state.robots[ui.selectedRobotId];
+    document.getElementById('selRobotChip').textContent = `${sr.name} · ${((sr.angle % 360) + 360) % 360}°`;
+    const stStart = robotStarts[ui.selectedRobotId] || sr;
+    const spName = document.getElementById('startPosName');
+    const spBadge = document.getElementById('startPosBadge');
+    if (spName) spName.textContent = sr.name;
+    if (spBadge) spBadge.textContent = isCustomStart(ui.selectedRobotId) ? '自訂' : '預設';
+    const inpX = document.getElementById('inpStartX');
+    const inpY = document.getElementById('inpStartY');
+    const inpA = document.getElementById('inpStartAng');
+    if (inpX && document.activeElement !== inpX) inpX.value = Math.round(stStart.x * 10) / 10;
+    if (inpY && document.activeElement !== inpY) inpY.value = Math.round(stStart.y * 10) / 10;
+    if (inpA && document.activeElement !== inpA) inpA.value = normAngle(stStart.angle);
+    document.querySelectorAll('#robotGrid .robot-btn').forEach(b => {
+      const id = b.dataset.robot;
+      b.classList.toggle('active', id === ui.selectedRobotId);
+      const r = state.robots[id];
+      document.getElementById('rAng' + id).textContent = `${((r.angle % 360) + 360) % 360}°${scoring.robotMidStatus[id] ? '·中場' : ''}`;
+    });
+
+    const goalGrid = document.getElementById('goalGrid');
+    goalGrid.innerHTML = '';
+    GOAL_DEFS.forEach(g => {
+      const cnt = state.goals[g.id].length;
+      const res = scoring.goalResults[g.id];
+      const cls = g.type === 'alliance' ? (g.alliance === 'red' ? 'g-red' : 'g-blue')
+        : (g.type === 'midfield' ? 'g-midfield' : 'g-neutral');
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `goal-btn ${cls}${g.id === ui.selectedGoalId ? ' active' : ''}`;
+      b.dataset.goal = g.id;
+      const sub = (res.redPts || res.bluePts) ? `紅${res.redPts}/藍${res.bluePts}` : `${cnt} 件`;
+      b.innerHTML = `<span>${g.name}</span><small>${sub}</small>`;
+      b.addEventListener('click', () => { ui.selectedGoalId = g.id; renderAll(); });
+      goalGrid.appendChild(b);
+    });
+
+    const goalDef = GOAL_DEFS.find(g => g.id === ui.selectedGoalId);
+    const curStack = state.goals[ui.selectedGoalId];
+    const curRes = scoring.goalResults[ui.selectedGoalId];
+    document.getElementById('selGoalTitle').textContent = goalDef.name;
+    const ownerChip = document.getElementById('goalOwnerChip');
+    ownerChip.className = 'chip ' + (curRes.yellowOwner === 'red' ? 'chip-red' : (curRes.yellowOwner === 'blue' ? 'chip-blue' : ''));
+    ownerChip.textContent = curRes.yellowOwner === 'red' ? '黃歸紅 (+10)' : (curRes.yellowOwner === 'blue' ? '黃歸藍 (+10)' : '黃無擁有');
+    document.getElementById('btnPopTop').disabled = curStack.length === 0;
+
+    const stackList = document.getElementById('stackList');
+    stackList.innerHTML = '';
+    if (curStack.length === 0) {
+      stackList.innerHTML = '<div class="stack-empty">目前為空，請先加入 Pin（無 Pin 不能放 Cup）</div>';
+    } else {
+      curStack.forEach((item, idx) => {
+        const det = curRes.itemDetails[idx];
+        const row = document.createElement('div');
+        row.className = 'stack-item';
+        const idxLbl = idx === 0 ? '底1' : (idx === curStack.length - 1 ? `頂${idx + 1}` : `#${idx + 1}`);
+        let name = '', badgeTxt = '0分', badgeCls = 'pts-muted';
+        if (item.kind === 'cup') {
+          name = det.label;
+        } else {
+          name = `上${COLOR_ZH[item.topColor]}/下${COLOR_ZH[item.bottomColor]} Pin`;
+          const rPts = (det.bottomScore.side === 'red' ? det.bottomScore.pts : 0) + (det.topScore.side === 'red' ? det.topScore.pts : 0);
+          const bPts = (det.bottomScore.side === 'blue' ? det.bottomScore.pts : 0) + (det.topScore.side === 'blue' ? det.topScore.pts : 0);
+          if (rPts > 0 && bPts > 0) { badgeTxt = `紅+${rPts} 藍+${bPts}`; badgeCls = 'pts-red'; }
+          else if (rPts > 0) { badgeTxt = `+${rPts} 紅`; badgeCls = 'pts-red'; }
+          else if (bPts > 0) { badgeTxt = `+${bPts} 藍`; badgeCls = 'pts-blue'; }
+          else if (!det.bottomVisible && !det.topVisible) badgeTxt = '不可見';
+        }
+        row.innerHTML = `
+          <span class="stack-idx">${idxLbl}</span>
+          ${pieceIconHtml(item)}
+          <span class="stack-name">${name}</span>
+          <span class="stack-pts ${badgeCls}">${badgeTxt}</span>
+          <button type="button" class="btn btn-sm" data-flip-idx="${idx}">翻轉</button>
+        `;
+        row.querySelector('[data-flip-idx]').addEventListener('click', () => flipStackItem(ui.selectedGoalId, idx));
+        stackList.appendChild(row);
+      });
+    }
+
+    const allowPin = canPlacePinOnGoal(ui.selectedGoalId);
+    const allowCup = canPlaceCupOnGoal(ui.selectedGoalId);
+    document.getElementById('pinRuleHint').style.display = allowPin ? 'none' : '';
+    document.getElementById('cupRuleHint').style.display = allowCup ? 'none' : '';
+
+    ['RY', 'BY', 'YY', 'RB'].forEach(t => {
+      const rem = countAvailablePins(t);
+      document.getElementById('cntPin' + t).textContent = rem;
+      document.getElementById('btnAddPin' + t).disabled = !allowPin || rem <= 0;
+    });
+    const availCups = countAvailableCups();
+    document.getElementById('cntCupClear').textContent = availCups;
+    document.getElementById('cntCupOpaque').textContent = availCups;
+    document.getElementById('btnAddCupClear').disabled = !allowCup || availCups <= 0;
+    document.getElementById('btnAddCupOpaque').disabled = !allowCup || availCups <= 0;
+
+    // Floating Selected Field Piece Bar
+    const selPiece = ui.selectedPieceId ? state.pieces.find(p => p.id === ui.selectedPieceId) : null;
+    if (!selPiece) ui.selectedPieceId = null;
+    const selBar = document.getElementById('selBar');
+    if (selPiece) {
+      const members = selPiece.groupId ? state.pieces.filter(p => p.groupId === selPiece.groupId) : [selPiece];
+      const isGrp = ui.groupMove && members.length > 1;
+      const grpHasCup = isGrp && members.some(m => m.kind === 'cup');
+      const placeBtn = document.getElementById('btnPlaceSel');
+      const cupOnlyBtn = document.getElementById('btnPlaceCupOnly');
+      const ungroupBtn = document.getElementById('btnUngroupSel');
+
+      if (isGrp) {
+        document.getElementById('selBarLabel').textContent = '整組 Cup＋Pin';
+        placeBtn.disabled = false;
+        placeBtn.textContent = `放整組 → ${goalDef.name}`;
+        cupOnlyBtn.style.display = grpHasCup ? '' : 'none';
+        cupOnlyBtn.disabled = !allowCup;
+        cupOnlyBtn.textContent = allowCup ? '只放 Cup' : '只放 Cup（須先放 Pin）';
+      } else {
+        const desc = selPiece.kind === 'cup'
+          ? (selPiece.orientation === 'clear-up' ? 'Cup 透明向上' : 'Cup 不透明向上')
+          : `${COLOR_ZH[selPiece.topColor]}/${COLOR_ZH[selPiece.bottomColor]} Pin`;
+        document.getElementById('selBarLabel').textContent = desc;
+        cupOnlyBtn.style.display = 'none';
+        if (selPiece.kind === 'cup') {
+          placeBtn.disabled = !allowCup;
+          placeBtn.textContent = allowCup ? `放到 ${goalDef.name}` : '須先放 Pin';
+        } else {
+          placeBtn.disabled = !allowPin;
+          placeBtn.textContent = allowPin ? `放到 ${goalDef.name}` : '須先放 Cup';
+        }
+      }
+      ungroupBtn.style.display = members.length > 1 ? '' : 'none';
+      selBar.classList.add('show');
+    } else {
+      selBar.classList.remove('show');
+    }
+
+    // Toggle Tab
+    const toggleList = document.getElementById('toggleList');
+    toggleList.innerHTML = '';
+    QUADRANTS.forEach(q => {
+      const cur = state.toggles[q.id];
+      const row = document.createElement('div');
+      row.className = 'toggle-row';
+      row.innerHTML = `
+        <div class="toggle-name">${q.name}<small>${q.wall} Toggle</small></div>
+        <div class="tri-btns">
+          <button type="button" class="tri-btn s-red${cur === 'red' ? ' active' : ''}" data-q="${q.id}" data-c="red">紅</button>
+          <button type="button" class="tri-btn s-yellow${cur === 'yellow' ? ' active' : ''}" data-q="${q.id}" data-c="yellow">黃</button>
+          <button type="button" class="tri-btn s-blue${cur === 'blue' ? ' active' : ''}" data-q="${q.id}" data-c="blue">藍</button>
+        </div>
+      `;
+      row.querySelectorAll('.tri-btn').forEach(b => b.addEventListener('click', () => { state.toggles[b.dataset.q] = b.dataset.c; renderAll(); }));
+      toggleList.appendChild(row);
+    });
+
+    // Breakdown Table
+    const tbody = document.getElementById('breakdownBody');
+    tbody.innerHTML = '';
+    GOAL_DEFS.forEach(g => {
+      const res = scoring.goalResults[g.id];
+      const own = res.yellowOwner ? `黃:${COLOR_ZH[res.yellowOwner]}` : '黃:無';
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td><strong>${g.name}</strong></td><td>${state.goals[g.id].length}件 · ${own}</td><td class="num txt-red">${res.redPts}</td><td class="num txt-blue">${res.bluePts}</td>`;
+      tbody.appendChild(tr);
+    });
+    const mfTr = document.createElement('tr');
+    mfTr.innerHTML = `<td><strong>Midfield 機械人</strong></td><td>紅 ${scoring.redInMid} / 藍 ${scoring.blueInMid}</td><td class="num txt-red">${scoring.redInMid * 8}</td><td class="num txt-blue">${scoring.blueInMid * 8}</td>`;
+    tbody.appendChild(mfTr);
+    if (ui.includeAutoBonus) {
+      const abTr = document.createElement('tr');
+      abTr.innerHTML = `<td><strong>Auto Bonus</strong></td><td>自動 ${scoring.auto.autoRedPts}:${scoring.auto.autoBluePts}</td><td class="num txt-red">${scoring.auto.autoBonusRed}</td><td class="num txt-blue">${scoring.auto.autoBonusBlue}</td>`;
+      tbody.appendChild(abTr);
+    }
+    const totTr = document.createElement('tr');
+    totTr.style.background = '#f1f5f9';
+    totTr.innerHTML = `<td colspan="2"><strong>總分（${ui.includeAutoBonus ? '含 Auto Bonus' : '完場計分'}）</strong></td><td class="num txt-red" style="font-size:14px;">${scoring.displayRed}</td><td class="num txt-blue" style="font-size:14px;">${scoring.displayBlue}</td>`;
+    tbody.appendChild(totTr);
+
+    const a = scoring.auto;
+    document.getElementById('autoBonusText').textContent =
+      a.autoRedPts > a.autoBluePts ? `紅方領先（${a.autoRedPts}:${a.autoBluePts}）→ 紅 +12`
+      : (a.autoBluePts > a.autoRedPts ? `藍方領先（${a.autoRedPts}:${a.autoBluePts}）→ 藍 +12`
+      : `打和（${a.autoRedPts}:${a.autoBluePts}）→ 各 +6`);
+    document.getElementById('awpGrid').innerHTML = `
+      <div class="awp-card">
+        <div><strong>紅 AWP：</strong><span class="${a.awpRed ? 'awp-pass' : 'awp-fail'}">${a.awpRed ? '達成' : '未達成'}</span></div>
+        <div>半支 ${a.awpRedH}/${a.needH} · Goal ${a.awpRedG}/${a.needG}</div>
+        <div>離牆 ${!a.redTouchWall ? '✓' : '✗'} · 無違規 ${!a.sg7R ? '✓' : '✗'}</div>
+      </div>
+      <div class="awp-card">
+        <div><strong>藍 AWP：</strong><span class="${a.awpBlue ? 'awp-pass' : 'awp-fail'}">${a.awpBlue ? '達成' : '未達成'}</span></div>
+        <div>半支 ${a.awpBlueH}/${a.needH} · Goal ${a.awpBlueG}/${a.needG}</div>
+        <div>離牆 ${!a.blueTouchWall ? '✓' : '✗'} · 無違規 ${!a.sg7B ? '✓' : '✗'}</div>
+      </div>
+    `;
+
+    const warnRow = document.getElementById('warnLogRow');
+    if (scoring.warnings.length > 0) {
+      warnRow.style.display = '';
+      document.getElementById('warnLogCount').textContent = `${scoring.warnings.length} 項規則提示`;
+    } else warnRow.style.display = 'none';
+
+    renderToast(scoring.warnings);
+    renderField3D(scoring);
+  }
+
+  // ===== Actions =====
+  function pushItemRaw(item, goalId) {
+    const goalDef = GOAL_DEFS.find(g => g.id === goalId);
+    if (ui.phase === 'endgame' && goalDef.type === 'midfield') pushEventWarning('SG12', 'SG12：Endgame 不可再放物件到 Midfield Goal');
+    if (goalDef.type === 'alliance' && item.kind === 'pin') {
+      const opp = goalDef.alliance === 'red' ? 'blue' : 'red';
+      if (item.topColor === opp || item.bottomColor === opp) pushEventWarning('SG9-' + goalId, `SG9：將對方顏色 Pin 放到 ${goalDef.name} Goal`);
+    }
+    item.horiz = false; item.groupId = null; item.x = goalDef.x; item.y = goalDef.y;
+    state.goals[goalId].push(item);
+  }
+
+  function addPinToCurrentGoal(type) {
+    const goalId = ui.selectedGoalId;
+    if (!canPlacePinOnGoal(goalId)) { showRejectToast('兩支 Pin 之間須先放 Cup'); return; }
+    const goalDef = GOAL_DEFS.find(g => g.id === goalId);
+    let chosen = null;
+
+    const freePins = state.pieces.filter(p => p.kind === 'pin' && !p.groupId && pinTypeKey(p) === type);
+    if (freePins.length > 0) {
+      chosen = freePins.find(p => !p.preloadFor) || freePins[0];
+      state.pieces = state.pieces.filter(p => p.id !== chosen.id);
+    }
+    if (!chosen) {
+      const grpPins = state.pieces.filter(p => p.kind === 'pin' && p.groupId && pinTypeKey(p) === type);
+      if (grpPins.length > 0) {
+        chosen = grpPins[0];
+        const gid = chosen.groupId;
+        state.pieces.forEach(m => { if (m.groupId === gid) m.groupId = null; });
+        state.pieces = state.pieces.filter(p => p.id !== chosen.id);
+      }
+    }
+    if (!chosen) {
+      let poolKey = null;
+      if (type === 'RY' && state.supply.redRY > 0) poolKey = 'redRY';
+      else if (type === 'BY' && state.supply.blueBY > 0) poolKey = 'blueBY';
+      else if (type === 'YY') {
+        const pb = goalDef && (goalDef.alliance === 'blue' || goalDef.quadrant === 'B1' || goalDef.quadrant === 'B2');
+        poolKey = (pb ? ['blueYY', 'redYY'] : ['redYY', 'blueYY']).find(k => state.supply[k] > 0) || null;
+      }
+      if (!poolKey) return;
+      state.supply[poolKey]--;
+      if (ui.phase === 'auto') pushEventWarning('SG11-auto', 'SG11：自動階段不可使用 Match Load');
+      const pair = type === 'RY' ? ['yellow', 'red'] : (type === 'BY' ? ['yellow', 'blue'] : ['yellow', 'yellow']);
+      chosen = makePin(pair[0], pair[1], { source: 'match-load' });
+    }
+    if (type === 'RY') { chosen.bottomColor = 'yellow'; chosen.topColor = 'red'; }
+    else if (type === 'BY') { chosen.bottomColor = 'yellow'; chosen.topColor = 'blue'; }
+    else if (type === 'YY') { chosen.bottomColor = 'yellow'; chosen.topColor = 'yellow'; }
+    else if (type === 'RB') { chosen.bottomColor = 'blue'; chosen.topColor = 'red'; }
+
+    if (ui.selectedPieceId === chosen.id) ui.selectedPieceId = null;
+    pushItemRaw(chosen, goalId);
+    renderAll();
+  }
+
+  function addCupToCurrentGoal(targetOrient) {
+    const goalId = ui.selectedGoalId;
+    if (!canPlaceCupOnGoal(goalId)) {
+      showRejectToast(state.goals[goalId].length === 0 ? '此 Goal 沒有 Pin，不能直接放 Cup（須先放 Pin）' : '頂部已有 Cup，不能連疊 Cup（須先放 Pin）');
+      return;
+    }
+    const goalDef = GOAL_DEFS.find(g => g.id === goalId);
+    let chosen = null;
+
+    const freeCups = state.pieces.filter(p => p.kind === 'cup' && !p.groupId);
+    if (freeCups.length > 0) {
+      chosen = freeCups.find(p => p.orientation === targetOrient) || freeCups[0];
+      chosen.orientation = targetOrient;
+      state.pieces = state.pieces.filter(p => p.id !== chosen.id);
+    }
+    if (!chosen) {
+      const grpCups = state.pieces.filter(p => p.kind === 'cup' && p.groupId);
+      if (grpCups.length > 0) {
+        chosen = grpCups.find(p => p.orientation === targetOrient) || grpCups[0];
+        const gid = chosen.groupId;
+        state.pieces.forEach(m => { if (m.groupId === gid) m.groupId = null; });
+        chosen.orientation = targetOrient;
+        state.pieces = state.pieces.filter(p => p.id !== chosen.id);
+      }
+    }
+    if (!chosen) {
+      const pb = goalDef && (goalDef.alliance === 'blue' || goalDef.quadrant === 'B1' || goalDef.quadrant === 'B2');
+      const poolKey = (pb ? ['blueCup', 'redCup'] : ['redCup', 'blueCup']).find(k => state.supply[k] > 0);
+      if (!poolKey) return;
+      state.supply[poolKey]--;
+      if (ui.phase === 'auto') pushEventWarning('SG11-auto', 'SG11：自動階段不可使用 Match Load');
+      chosen = makeCup(targetOrient, { source: 'match-load' });
+    }
+    if (ui.selectedPieceId === chosen.id) ui.selectedPieceId = null;
+    pushItemRaw(chosen, goalId);
+    renderAll();
+  }
+
+  function tryPlacePieceOrGroupOnGoal(pieceId, goalId) {
+    const piece = state.pieces.find(p => p.id === pieceId);
+    if (!piece) return false;
+    const members = (ui.groupMove && piece.groupId) ? state.pieces.filter(p => p.groupId === piece.groupId) : [piece];
+
+    if (members.length === 1) {
+      const single = members[0];
+      if (single.kind === 'cup' && !canPlaceCupOnGoal(goalId)) {
+        showRejectToast(state.goals[goalId].length === 0 ? '此 Goal 沒有 Pin，不能直接放 Cup（須先放 Pin）' : '頂部已有 Cup，不能連疊 Cup（須先放 Pin）');
+        return false;
+      }
+      if (single.kind === 'pin' && !canPlacePinOnGoal(goalId)) {
+        showRejectToast('兩支 Pin 之間須先放 Cup');
+        return false;
+      }
+      state.pieces = state.pieces.filter(p => p.id !== single.id);
+      pushItemRaw(single, goalId);
+      ui.selectedPieceId = null; ui.selectedGoalId = goalId;
+      renderAll();
+      return true;
+    }
+
+    const top = getGoalTop(goalId);
+    const ordered = members.slice();
+    if (top && top.kind === 'pin') ordered.sort((a, b) => (a.kind === 'cup' ? 0 : 1) - (b.kind === 'cup' ? 0 : 1));
+    else ordered.sort((a, b) => (a.kind === 'pin' ? 0 : 1) - (b.kind === 'pin' ? 0 : 1));
+
+    const ids = new Set(ordered.map(m => m.id));
+    state.pieces = state.pieces.filter(p => !ids.has(p.id));
+    ordered.forEach(m => pushItemRaw(m, goalId));
+    ui.selectedPieceId = null; ui.selectedGoalId = goalId;
+    renderAll();
+    return true;
+  }
+
+  function placeOnlyCupFromSelectedGroup(goalId) {
+    if (!canPlaceCupOnGoal(goalId)) {
+      showRejectToast(state.goals[goalId].length === 0 ? '此 Goal 沒有 Pin，不能直接放 Cup（須先放 Pin）' : '頂部已有 Cup，不能連疊 Cup（須先放 Pin）');
+      return;
+    }
+    const piece = ui.selectedPieceId ? state.pieces.find(p => p.id === ui.selectedPieceId) : null;
+    if (!piece || !piece.groupId) return;
+    const members = state.pieces.filter(p => p.groupId === piece.groupId);
+    const cup = members.find(m => m.kind === 'cup');
+    if (!cup) return;
+    members.forEach(m => { m.groupId = null; });
+    state.pieces = state.pieces.filter(p => p.id !== cup.id);
+    pushItemRaw(cup, goalId);
+    ui.selectedPieceId = null; ui.selectedGoalId = goalId;
+    renderAll();
+  }
+
+  function flipStackItem(goalId, idx) {
+    const item = state.goals[goalId][idx];
+    if (!item) return;
+    if (item.kind === 'cup') item.orientation = item.orientation === 'clear-up' ? 'opaque-up' : 'clear-up';
+    else { const t = item.topColor; item.topColor = item.bottomColor; item.bottomColor = t; }
+    renderAll();
+  }
+
+  function popTopFromGoal(goalId) {
+    const st = state.goals[goalId];
+    if (!st || st.length === 0) return;
+    const goalDef = GOAL_DEFS.find(g => g.id === goalId);
+    const popped = st.pop();
+    if (goalDef.type === 'neutral' || goalDef.type === 'midfield') pushEventWarning('SG10-' + goalId, `SG10：不可從中性 Goal（${goalDef.name}）移除已 Placed 物件`);
+    const ang = (state.pieces.length * 1.1) % (Math.PI * 2);
+    popped.x = clamp(goalDef.x + Math.cos(ang) * 11, 6, FIELD_IN - 6);
+    popped.y = clamp(goalDef.y + Math.sin(ang) * 11, 6, FIELD_IN - 6);
+    popped.groupId = null;
+    state.pieces.push(popped);
+    ui.selectedPieceId = popped.id;
+    renderAll();
+  }
+
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+  function moveRobot(rid, dx, dy) {
+    const r = state.robots[rid];
+    if (!r) return;
+    const m = ROBOT_SIZE_IN / 2;
+    const nx = clamp(r.x + dx, m, FIELD_IN - m), ny = clamp(r.y + dy, m, FIELD_IN - m);
+    if (Math.abs(nx - r.x) < 1e-4 && Math.abs(ny - r.y) < 1e-4) return;
+    r.x = nx; r.y = ny;
+    const last = r.trail[r.trail.length - 1];
+    if (!last || Math.hypot(nx - last.x, ny - last.y) >= 2.5) {
+      r.trail.push({ x: nx, y: ny });
+      if (r.trail.length > 260) r.trail.shift();
+    }
+    ui.warnDismissed = false;
+    renderAll();
+  }
+
+  function setRobotPos(rid, x, y) {
+    const r = state.robots[rid];
+    if (!r) return;
+    const m = ROBOT_SIZE_IN / 2;
+    r.x = clamp(x, m, FIELD_IN - m); r.y = clamp(y, m, FIELD_IN - m);
+    const last = r.trail[r.trail.length - 1];
+    if (!last || Math.hypot(r.x - last.x, r.y - last.y) >= 2.5) {
+      r.trail.push({ x: r.x, y: r.y });
+      if (r.trail.length > 260) r.trail.shift();
+    }
+    renderAll();
+  }
+
+  function rotateRobot(rid, delta) {
+    const r = state.robots[rid];
+    if (!r) return;
+    r.angle = (r.angle + delta) % 360;
+    renderAll();
+  }
+
+  function runDemoScoring() {
+    state = buildInitialState(true);
+    ui.phase = 'driver';
+    ui.includeAutoBonus = false;
+    document.getElementById('chkIncludeAutoBonus').checked = false;
+    ui.selectedGoalId = 'g_r1_neutral';
+    ui.selectedRobotId = 'R1';
+    ui.selectedPieceId = null;
+    ui.tempToast = null;
+    ui.warnDismissed = false;
+
+    state.toggles.R1 = 'red';
+    state.supply.redCup--;
+    state.goals.g_r1_neutral.push(makeCup('clear-up', { x: 24, y: 48, source: 'match-load' }));
+    state.supply.redRY--;
+    state.goals.g_r1_neutral.push(makePin('yellow', 'red', { x: 24, y: 48, source: 'match-load' }));
+    state.robots.R1.x = 60; state.robots.R1.y = 72; state.robots.R1.angle = 0;
+    state.robots.R1.trail = [{ x: 9, y: 123 }, { x: 36, y: 94 }, { x: 60, y: 72 }];
+    renderAll();
+  }
+
+  function resetAll() {
+    state = buildInitialState();
+    ui.selectedRobotId = 'R1';
+    ui.selectedGoalId = 'g_r1_neutral';
+    ui.selectedPieceId = null;
+    ui.phase = 'driver';
+    ui.includeAutoBonus = false;
+    document.getElementById('chkIncludeAutoBonus').checked = false;
+    ui.tempToast = null;
+    ui.warnDismissed = false;
+    renderAll();
+  }
+
+  // ===== 3D Canvas Pointer Handling (Objects Drag, Goal/Toggle Click, Empty Space Orbit!) =====
+  let drag = null;
+
+  function pointInPoly2D(px, py, poly) {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const xi = poly[i].x, yi = poly[i].y, xj = poly[j].x, yj = poly[j].y;
+      if (((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / (yj - yi + 1e-9) + xi)) inside = !inside;
+    }
+    return inside;
+  }
+
+  function hitTest3D(sx, sy) {
+    // Priority: toggles -> nearest hit across robots / pieces / goals (front-to-back by depth)
+    const prioOrder = { toggle: 0, robot: 1, piece: 2, goal: 3 };
+    const hits = hitTargets.filter(h => {
+      if (h.poly && pointInPoly2D(sx, sy, h.poly)) return true;
+      return Math.hypot(sx - h.sx, sy - h.sy) <= h.r;
+    });
+    if (hits.length === 0) return null;
+    hits.sort((a, b) => {
+      if (a.kind === 'toggle' && b.kind !== 'toggle') return -1;
+      if (b.kind === 'toggle' && a.kind !== 'toggle') return 1;
+      if (Math.abs(a.depth - b.depth) > 12) return a.depth - b.depth; // closer to camera first
+      return prioOrder[a.kind] - prioOrder[b.kind];
+    });
+    return hits[0];
+  }
+
+  function findNearestGoal(x, y, maxD) {
+    let best = null, bestD = maxD;
+    for (const g of GOAL_DEFS) {
+      const d = Math.hypot(g.x - x, g.y - y);
+      if (d <= bestD) { bestD = d; best = g; }
+    }
+    return best;
+  }
+
+  function isDragValidForGoal(dragObj, goalId) {
+    if (dragObj.members.length > 1) return true;
+    const single = dragObj.members[0].ref;
+    return single.kind === 'cup' ? canPlaceCupOnGoal(goalId) : canPlacePinOnGoal(goalId);
+  }
+
+  const activePointers = new Map();
+
+  function panCameraByScreenDelta(x0, y0, x1, y1) {
+    const p0 = screenToField(x0, y0, 0);
+    const p1 = screenToField(x1, y1, 0);
+    cam.center.x = clamp(cam.center.x - (p1.x - p0.x), 12, FIELD_IN - 12);
+    cam.center.y = clamp(cam.center.y - (p1.y - p0.y), 12, FIELD_IN - 12);
+    cam.targetCenter.x = cam.center.x;
+    cam.targetCenter.y = cam.center.y;
+  }
+
+  canvas.addEventListener('touchmove', e => { e.preventDefault(); }, { passive: false });
+  canvas.addEventListener('contextmenu', e => { e.preventDefault(); });
+
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    if (cam.animRaf) { cancelAnimationFrame(cam.animRaf); cam.animRaf = null; }
+    const step = clamp(e.deltaY, -120, 120);
+    const factor = Math.exp(-step * (e.ctrlKey ? 0.008 : 0.0018));
+    cam.zoom = clamp(cam.zoom * factor, CAM_MIN_ZOOM, CAM_MAX_ZOOM);
+    cam.targetZoom = cam.zoom;
+    updateZoomButtons();
+    renderField3D(computeFullScoring());
+  }, { passive: false });
+
+  canvas.addEventListener('pointerdown', e => {
+    const rect = canvas.getBoundingClientRect();
+    const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+    activePointers.set(e.pointerId, { x: sx, y: sy });
+    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+
+    // Two-finger pinch-to-zoom + pan
+    if (activePointers.size === 2) {
+      if (drag && drag.type === 'piece' && drag.moved) {
+        drag.members.forEach(m => { m.ref.x = m.origX; m.ref.y = m.origY; });
+        ui.dragGoalHoverId = null;
+        ui.dragGoalValid = true;
+        renderAll();
+      }
+      if (cam.animRaf) { cancelAnimationFrame(cam.animRaf); cam.animRaf = null; }
+      const pts = Array.from(activePointers.values());
+      drag = {
+        type: 'pinch',
+        startDist: Math.max(10, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y)),
+        startZoom: cam.zoom,
+        lastMidX: (pts[0].x + pts[1].x) / 2,
+        lastMidY: (pts[0].y + pts[1].y) / 2
+      };
+      return;
+    }
+    if (activePointers.size > 2) return;
+
+    // Right-click / middle-click / Shift+drag pans the view
+    if (e.button === 1 || e.button === 2 || e.shiftKey) {
+      if (cam.animRaf) { cancelAnimationFrame(cam.animRaf); cam.animRaf = null; }
+      drag = { type: 'pan', pointerId: e.pointerId, lastX: sx, lastY: sy };
+      return;
+    }
+
+    const hit = hitTest3D(sx, sy);
+
+    if (!hit) {
+      if (ui.selectedPieceId) { ui.selectedPieceId = null; renderAll(); }
+      // Start 3D camera orbit when dragging empty space (automatically switches out of locked 2D if moved)
+      drag = {
+        type: 'orbit', pointerId: e.pointerId,
+        startX: sx, startY: sy, startYaw: cam.yawDeg, startPitch: cam.pitchDeg, moved: false
+      };
+      return;
+    }
+
+    if (hit.kind === 'toggle') {
+      const ord = ['yellow', 'red', 'blue'];
+      state.toggles[hit.id] = ord[(ord.indexOf(state.toggles[hit.id]) + 1) % 3];
+      renderAll();
+      return;
+    }
+
+    if (hit.kind === 'goal') {
+      ui.selectedGoalId = hit.id;
+      renderAll();
+      return;
+    }
+
+    const ground = screenToField(sx, sy, 0);
+
+    if (hit.kind === 'robot') {
+      ui.selectedRobotId = hit.id;
+      const r = state.robots[hit.id];
+      drag = { type: 'robot', id: hit.id, pointerId: e.pointerId, offX: r.x - ground.x, offY: r.y - ground.y };
+      renderAll();
+      return;
+    }
+
+    if (hit.kind === 'piece') {
+      const p = state.pieces.find(o => o.id === hit.id);
+      if (!p) return;
+      ui.selectedPieceId = hit.id;
+      const members = (ui.groupMove && p.groupId) ? state.pieces.filter(o => o.groupId === p.groupId) : [p];
+      drag = {
+        type: 'piece', id: hit.id, pointerId: e.pointerId,
+        offX: p.x - ground.x, offY: p.y - ground.y,
+        members: members.map(m => ({ ref: m, relX: m.x - p.x, relY: m.y - p.y, origX: m.x, origY: m.y })),
+        moved: false
+      };
+      renderAll();
+    }
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    const rect = canvas.getBoundingClientRect();
+    const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+    if (activePointers.has(e.pointerId)) activePointers.set(e.pointerId, { x: sx, y: sy });
+
+    if (!drag) return;
+    if (drag.type === 'pinch') {
+      if (activePointers.size < 2) return;
+      e.preventDefault();
+      const pts = Array.from(activePointers.values());
+      const curDist = Math.max(10, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
+      const midX = (pts[0].x + pts[1].x) / 2, midY = (pts[0].y + pts[1].y) / 2;
+      cam.zoom = clamp(drag.startZoom * (curDist / drag.startDist), CAM_MIN_ZOOM, CAM_MAX_ZOOM);
+      cam.targetZoom = cam.zoom;
+      updateCameraBasis();
+      panCameraByScreenDelta(drag.lastMidX, drag.lastMidY, midX, midY);
+      drag.lastMidX = midX;
+      drag.lastMidY = midY;
+      updateZoomButtons();
+      renderField3D(computeFullScoring());
+      return;
+    }
+
+    if (e.pointerId !== drag.pointerId) return;
+    e.preventDefault();
+
+    if (drag.type === 'pan') {
+      panCameraByScreenDelta(drag.lastX, drag.lastY, sx, sy);
+      drag.lastX = sx;
+      drag.lastY = sy;
+      renderField3D(computeFullScoring());
+      return;
+    }
+
+    if (drag.type === 'orbit') {
+      const dx = sx - drag.startX, dy = sy - drag.startY;
+      if (Math.hypot(dx, dy) > 4) {
+        drag.moved = true;
+        if (cam.animRaf) { cancelAnimationFrame(cam.animRaf); cam.animRaf = null; }
+        cam.yawDeg = drag.startYaw - dx * 0.45;
+        cam.pitchDeg = clamp(drag.startPitch + dy * 0.35, 26, 89.8);
+        cam.targetYaw = cam.yawDeg;
+        cam.targetPitch = cam.pitchDeg;
+        cam.mode = cam.pitchDeg > 84 ? '2d' : '3d';
+        document.getElementById('btnView3D').classList.toggle('active', cam.mode === '3d');
+        document.getElementById('btnView2D').classList.toggle('active', cam.mode === '2d');
+        renderField3D(computeFullScoring());
+      }
+      return;
+    }
+
+    const ground = screenToField(sx, sy, 0);
+    if (drag.type === 'robot') {
+      setRobotPos(drag.id, ground.x + drag.offX, ground.y + drag.offY);
+    } else if (drag.type === 'piece') {
+      drag.moved = true;
+      const nx = clamp(ground.x + drag.offX, 4, FIELD_IN - 4);
+      const ny = clamp(ground.y + drag.offY, 4, FIELD_IN - 4);
+      drag.members.forEach(m => {
+        m.ref.x = clamp(nx + m.relX, 4, FIELD_IN - 4);
+        m.ref.y = clamp(ny + m.relY, 4, FIELD_IN - 4);
+      });
+      const near = findNearestGoal(nx, ny, 9.5);
+      ui.dragGoalHoverId = near ? near.id : null;
+      ui.dragGoalValid = near ? isDragValidForGoal(drag, near.id) : true;
+      renderAll();
+    }
+  });
+
+  function finishDrag(e) {
+    activePointers.delete(e.pointerId);
+    try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+    if (!drag) return;
+    if (drag.type === 'pinch') {
+      if (activePointers.size < 2) drag = null;
+      return;
+    }
+    if (e.pointerId !== drag.pointerId) return;
+    const fin = drag;
+    drag = null;
+
+    if (fin.type === 'piece') {
+      const targetId = ui.dragGoalHoverId;
+      ui.dragGoalHoverId = null;
+      ui.dragGoalValid = true;
+      if (fin.moved && targetId) {
+        const ok = tryPlacePieceOrGroupOnGoal(fin.id, targetId);
+        if (!ok) {
+          fin.members.forEach(m => { m.ref.x = m.origX; m.ref.y = m.origY; });
+          renderAll();
+        }
+        return;
+      }
+      renderAll();
+    }
+  }
+  canvas.addEventListener('pointerup', finishDrag);
+  canvas.addEventListener('pointercancel', finishDrag);
+
+  // ===== Hold-to-Move D-Pad (Field-Relative) =====
+  const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+  let dpadRaf = null, dpadDir = null, dpadTs = 0;
+  function stopDpad() {
+    dpadDir = null;
+    if (dpadRaf) { cancelAnimationFrame(dpadRaf); dpadRaf = null; }
+    document.querySelectorAll('.dpad-btn.pressed').forEach(b => b.classList.remove('pressed'));
+  }
+  function stepDpad(ts) {
+    if (!dpadDir) return;
+    const dt = Math.min(0.06, (ts - dpadTs) / 1000);
+    dpadTs = ts;
+    const [dx, dy] = DIRS[dpadDir];
+    moveRobot(ui.selectedRobotId, dx * 42 * dt, dy * 42 * dt);
+    dpadRaf = requestAnimationFrame(stepDpad);
+  }
+  document.querySelectorAll('.dpad-btn').forEach(btn => {
+    btn.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      stopDpad();
+      btn.classList.add('pressed');
+      dpadDir = btn.dataset.dir;
+      const [dx, dy] = DIRS[dpadDir];
+      moveRobot(ui.selectedRobotId, dx * 3, dy * 3);
+      dpadTs = performance.now();
+      dpadRaf = requestAnimationFrame(stepDpad);
+    });
+    btn.addEventListener('pointerup', stopDpad);
+    btn.addEventListener('pointerleave', stopDpad);
+    btn.addEventListener('pointercancel', stopDpad);
+  });
+  window.addEventListener('pointerup', stopDpad);
+
+  // ===== Wire Controls =====
+  document.getElementById('btnView3D').addEventListener('click', () => setViewMode('3d', false));
+  document.getElementById('btnView2D').addEventListener('click', () => setViewMode('2d', false));
+  document.getElementById('btnZoomIn').addEventListener('click', () => zoomCameraBy(1.22, true));
+  document.getElementById('btnZoomOut').addEventListener('click', () => zoomCameraBy(1 / 1.22, true));
+  document.getElementById('btnCamLeft').addEventListener('click', () => {
+    cam.mode = '3d';
+    document.getElementById('btnView3D').classList.add('active');
+    document.getElementById('btnView2D').classList.remove('active');
+    animateCameraTo(cam.targetYaw - 30, Math.min(cam.pitchDeg, 56));
+  });
+  document.getElementById('btnCamRight').addEventListener('click', () => {
+    cam.mode = '3d';
+    document.getElementById('btnView3D').classList.add('active');
+    document.getElementById('btnView2D').classList.remove('active');
+    animateCameraTo(cam.targetYaw + 30, Math.min(cam.pitchDeg, 56));
+  });
+  document.getElementById('btnCamReset').addEventListener('click', () => setViewMode('3d', true));
+
+  document.getElementById('tabBar').addEventListener('click', e => {
+    const b = e.target.closest('[data-tab]');
+    if (!b) return;
+    ui.activeTab = b.dataset.tab;
+    document.querySelectorAll('#tabBar .tab-btn').forEach(x => {
+      const act = x.dataset.tab === ui.activeTab;
+      x.classList.toggle('active', act);
+      x.setAttribute('aria-selected', act ? 'true' : 'false');
+    });
+    document.querySelectorAll('.tab-section').forEach(s => s.classList.toggle('active', s.dataset.section === ui.activeTab));
+    document.getElementById('panelBody').scrollTop = 0;
+  });
+
+  document.getElementById('robotGrid').addEventListener('click', e => {
+    const b = e.target.closest('[data-robot]');
+    if (!b) return;
+    ui.selectedRobotId = b.dataset.robot;
+    renderAll();
+  });
+  document.getElementById('btnRotLeft').addEventListener('click', () => rotateRobot(ui.selectedRobotId, -15));
+  document.getElementById('btnRotRight').addEventListener('click', () => rotateRobot(ui.selectedRobotId, 15));
+  document.getElementById('chkTrails').addEventListener('change', e => { ui.showTrails = e.target.checked; renderAll(); });
+  document.getElementById('chkGroupMove').addEventListener('change', e => { ui.groupMove = e.target.checked; renderAll(); });
+  document.getElementById('btnResetRobot').addEventListener('click', () => {
+    const st = robotStarts[ui.selectedRobotId] || ROBOT_INIT_DEFAULT.find(r => r.id === ui.selectedRobotId);
+    if (!st) return;
+    const r = state.robots[ui.selectedRobotId];
+    r.x = st.x; r.y = st.y; r.angle = st.angle; r.trail = [{ x: st.x, y: st.y }];
+    renderAll();
+  });
+  document.getElementById('btnSetCurAsStart').addEventListener('click', () => {
+    const r = state.robots[ui.selectedRobotId];
+    if (!r) return;
+    setRobotStart(ui.selectedRobotId, r.x, r.y, r.angle, true);
+    showTempToast(`已將 ${r.name} 目前位置 (${r.x.toFixed(1)}", ${r.y.toFixed(1)}", ${normAngle(r.angle)}°) 設為起始位`, false);
+    renderAll();
+  });
+  document.getElementById('btnApplyStart').addEventListener('click', () => {
+    const x = parseFloat(document.getElementById('inpStartX').value);
+    const y = parseFloat(document.getElementById('inpStartY').value);
+    const a = parseFloat(document.getElementById('inpStartAng').value);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) {
+      showTempToast('請輸入有效 X／Y 數值（9–135 吋）', true);
+      return;
+    }
+    setRobotStart(ui.selectedRobotId, x, y, Number.isFinite(a) ? a : 0, true);
+    const st = robotStarts[ui.selectedRobotId];
+    const r = state.robots[ui.selectedRobotId];
+    showTempToast(`已更新 ${r.name} 起始位至 (${st.x}", ${st.y}", ${st.angle}°)`, false);
+    renderAll();
+  });
+  document.getElementById('btnDefaultOneStart').addEventListener('click', () => {
+    const r = state.robots[ui.selectedRobotId];
+    resetRobotStarts(ui.selectedRobotId);
+    if (r) showTempToast(`已還原 ${r.name} 為官方預設起始位`, false);
+    renderAll();
+  });
+  document.getElementById('btnResetAllStarts').addEventListener('click', () => {
+    resetRobotStarts(null);
+    showTempToast('已還原全部 4 部機械人為官方預設起始位', false);
+    renderAll();
+  });
+
+  document.getElementById('btnPopTop').addEventListener('click', () => popTopFromGoal(ui.selectedGoalId));
+  document.querySelectorAll('[data-add-pin]').forEach(b => b.addEventListener('click', () => addPinToCurrentGoal(b.dataset.addPin)));
+  document.querySelectorAll('[data-add-cup]').forEach(b => b.addEventListener('click', () => addCupToCurrentGoal(b.dataset.addCup)));
+
+  document.getElementById('btnPlaceSel').addEventListener('click', () => { if (ui.selectedPieceId) tryPlacePieceOrGroupOnGoal(ui.selectedPieceId, ui.selectedGoalId); });
+  document.getElementById('btnPlaceCupOnly').addEventListener('click', () => placeOnlyCupFromSelectedGroup(ui.selectedGoalId));
+  document.getElementById('btnFlipSel').addEventListener('click', () => {
+    const p = state.pieces.find(o => o.id === ui.selectedPieceId);
+    if (!p) return;
+    if (p.kind === 'cup') p.orientation = p.orientation === 'clear-up' ? 'opaque-up' : 'clear-up';
+    else { const t = p.topColor; p.topColor = p.bottomColor; p.bottomColor = t; }
+    renderAll();
+  });
+  document.getElementById('btnUngroupSel').addEventListener('click', () => {
+    const p = state.pieces.find(o => o.id === ui.selectedPieceId);
+    if (!p || !p.groupId) return;
+    const gid = p.groupId;
+    state.pieces.forEach(m => { if (m.groupId === gid) { m.groupId = null; if (m.kind === 'pin') m.x = clamp(m.x + 6, 4, FIELD_IN - 4); } });
+    renderAll();
+  });
+  document.getElementById('btnCancelSel').addEventListener('click', () => { ui.selectedPieceId = null; renderAll(); });
+
+  document.getElementById('phaseSelect').addEventListener('change', e => { ui.phase = e.target.value; ui.warnDismissed = false; renderAll(); });
+  document.getElementById('awpTierSeg').addEventListener('click', e => {
+    const b = e.target.closest('[data-tier]');
+    if (!b) return;
+    ui.awpTier = b.dataset.tier;
+    document.querySelectorAll('#awpTierSeg .seg-btn').forEach(x => x.classList.toggle('active', x === b));
+    renderAll();
+  });
+  document.getElementById('chkIncludeAutoBonus').addEventListener('change', e => { ui.includeAutoBonus = e.target.checked; renderAll(); });
+  document.getElementById('btnClearWarns').addEventListener('click', () => { state.eventWarnings = []; renderAll(); });
+  document.getElementById('btnDismissToast').addEventListener('click', () => { ui.tempToast = null; ui.warnDismissed = true; renderAll(); });
+
+  document.getElementById('btnDemo').addEventListener('click', runDemoScoring);
+  document.getElementById('btnReset').addEventListener('click', resetAll);
+
+  const infoModal = document.getElementById('infoModal');
+  document.getElementById('btnInfo').addEventListener('click', () => infoModal.classList.add('open'));
+  document.getElementById('btnCloseInfo').addEventListener('click', () => infoModal.classList.remove('open'));
+  infoModal.addEventListener('click', e => { if (e.target === infoModal) infoModal.classList.remove('open'); });
+
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { infoModal.classList.remove('open'); return; }
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+    if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { e.preventDefault(); moveRobot(ui.selectedRobotId, 0, -3); }
+    else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { e.preventDefault(); moveRobot(ui.selectedRobotId, 0, 3); }
+    else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); moveRobot(ui.selectedRobotId, -3, 0); }
+    else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); moveRobot(ui.selectedRobotId, 3, 0); }
+    else if (e.key === 'q' || e.key === 'Q') rotateRobot(ui.selectedRobotId, -15);
+    else if (e.key === 'e' || e.key === 'E') rotateRobot(ui.selectedRobotId, 15);
+    else if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomCameraBy(1.18, true); }
+    else if (e.key === '-' || e.key === '_') { e.preventDefault(); zoomCameraBy(1 / 1.18, true); }
+    else if (e.key === '0') { e.preventDefault(); setViewMode('3d', true); }
+  });
+
+  // QA hook
+  window.__OVERRIDE_SIM__ = {
+    getState: () => state,
+    getUI: () => ui,
+    getCamera: () => ({ mode: cam.mode, yawDeg: cam.yawDeg, pitchDeg: cam.pitchDeg, zoom: cam.zoom, center: { x: cam.center.x, y: cam.center.y } }),
+    setViewMode,
+    zoomBy: (f) => zoomCameraBy(f, false),
+    projectToClient: (x, y, z) => {
+      const p = project(x, y, z || 0);
+      const rect = canvas.getBoundingClientRect();
+      return { x: rect.left + p.x, y: rect.top + p.y };
+    },
+    getScoring: () => computeFullScoring(),
+    getInventory: () => countInventory(),
+    canPlaceCupOnGoal,
+    canPlacePinOnGoal,
+    tryPlacePieceOrGroupOnGoal,
+    getRobotStarts: () => JSON.parse(JSON.stringify(robotStarts)),
+    setRobotStart: (rid, x, y, angle) => { setRobotStart(rid, x, y, angle, true); renderAll(); },
+    resetRobotStarts: (rid) => { resetRobotStarts(rid || null); renderAll(); },
+    runDemoScoring,
+    resetAll
+  };
+
+  state = buildInitialState();
+  updateZoomButtons();
+  resizeCanvas();
+  renderAll();
+})();
+</script>
+</body>
+</html>

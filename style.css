@@ -209,6 +209,45 @@ a:hover { text-decoration: underline; }
     background: var(--archive-bg);
     color: var(--text-strong);
 }
+.top-link.dummy-pill {
+    border: 1px solid rgba(217, 119, 6, 0.38);
+    background: var(--warn-bg);
+    color: #b45309;
+    font-weight: 700;
+}
+html.dark .top-link.dummy-pill {
+    border-color: rgba(245, 158, 11, 0.45);
+    color: #fbbf24;
+}
+.top-link.dummy-pill:hover,
+.top-link.dummy-pill.active {
+    border-color: var(--warn-border);
+    background: rgba(217, 119, 6, 0.18);
+    color: #92400e;
+}
+html.dark .top-link.dummy-pill:hover,
+html.dark .top-link.dummy-pill.active {
+    background: rgba(245, 158, 11, 0.22);
+    color: #fde68a;
+}
+.step-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    background: var(--warn-bg);
+    color: #b45309;
+    border: 1px solid rgba(217, 119, 6, 0.35);
+    margin-right: 8px;
+    vertical-align: middle;
+}
+html.dark .step-badge {
+    color: #fbbf24;
+    border-color: rgba(245, 158, 11, 0.4);
+}
 
 .topbar-right {
     display: flex;
