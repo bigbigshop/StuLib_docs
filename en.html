@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Noto+Sans+HK:wght@400;500;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=20261229a">
+    <link rel="stylesheet" href="style.css?v=20261229b">
 </head>
 <body>
 
@@ -21,6 +21,7 @@
         <span class="version-bar-label">Version</span>
         <select id="docs-version" aria-label="Select EzLib docs version">
             <option value="stable" selected>stable</option>
+            <option value="2.4.0">beta (2.4.0)</option>
             <option value="2.3.3">beta (2.3.3)</option>
             <option value="2.3.1">beta (2.3.1)</option>
             <option value="beta">beta (2.3.0)</option>
@@ -59,6 +60,7 @@
             <a href="#beta-split-pid" class="nav-link only-beta">🧪 beta · Split PID</a>
             <a href="#beta-231-motions" class="nav-link only-v231">🧪 2.3.1 · moveTo upgrades</a>
             <a href="#beta-233-updates" class="nav-link only-v233">🧪 2.3.3 · Heading / Swing / Reset</a>
+            <a href="#beta-240-reset" class="nav-link only-v240">🧪 2.4.0 · Auto-side distance reset</a>
             <a href="#preface" class="nav-link">⚠️ Preface: Read before use</a>
             <a href="#ch0-start" class="nav-link">🚀 Start here (recommended)</a>
         </div>
@@ -182,7 +184,7 @@
                     <div class="callout-icon">🏷️</div>
                     <div class="callout-content">
                         <h4>Docs channel</h4>
-                        <p>You are on the <strong>stable</strong> tutorial. See the <a href="#changelog">Changelog</a>; top-right also has <strong>beta (2.3.3)</strong> (heading / swing / distance reset), <strong>beta (2.3.1)</strong> (moveTo upgrades), <strong>beta (2.3.0)</strong> (early exit / split PID), and archives <strong>2.0.1</strong> / <strong>2.0.0</strong>.</p>
+                        <p>You are on the <strong>stable</strong> tutorial. See the <a href="#changelog">Changelog</a>; top-right also has <strong>beta (2.4.0)</strong> (auto-side distance reset), <strong>beta (2.3.3)</strong> (heading / swing / distance reset), <strong>beta (2.3.1)</strong> (moveTo upgrades), <strong>beta (2.3.0)</strong> (early exit / split PID), and archives <strong>2.0.1</strong> / <strong>2.0.0</strong>.</p>
                     </div>
                 </div>
                 <div class="callout warning only-beta">
@@ -204,6 +206,13 @@
                     <div class="callout-content">
                         <h4>beta view (EzLib 2.3.3 · includes 2.3.2)</h4>
                         <p>On top of 2.3.1: <code>ezPID.drive</code> holds start heading by default, adds <code>set_target_heading()</code> to lock a heading, and ramps forward slew evenly; <code>ezPID.swing</code> gets dedicated PID (<code>set_swing_constants</code>) + <code>HOLD</code> brake on the locked side; <code>moveToPose</code> finishes faster near target and respects <code>maxSpeed</code>; <code>waitUntilDone()</code> tracks the running motion's own timeout; <code>getRealPose</code> uses a fresh 5-sample median and rejects large jumps (<code>setMaxModDistance</code> / <code>distResetOk</code>); single-task LVGL Brain UI + async <code>boot_debug.log</code>. Branch <code>Ezlib_2.3.3</code>.</p>
+                    </div>
+                </div>
+                <div class="callout warning only-v240">
+                    <div class="callout-icon">🧪</div>
+                    <div class="callout-content">
+                        <h4>beta view (EzLib 2.4.0 · distance reset updated)</h4>
+                        <p>On top of 2.3.3: <code>getRealPose(expected, golden, sensor)</code> makes the 4th argument <code>side</code> optional (default <code>0</code> auto-infers <code>+1</code> N/E or <code>-1</code> S/W from <code>chassis.getPose().theta</code> + sensor mount; legacy 4-arg calls with <code>+1</code>/<code>-1</code> still override). <code>boot_debug.log</code> also records the effective <code>side</code>. Branch <code>Ezlib_2.4.0</code>.</p>
                     </div>
                 </div>
                 <div class="callout success only-v200">
@@ -1005,7 +1014,8 @@ chassis.<span class="c-fn">setPose</span>(
                 <tr><td><code>golden</code></td><td>When the robot is <strong>truly at expected</strong> (measure as square to the wall as possible), the distance the sensor should read (inches). Measure once on practice field and hard-code—<strong>includes mount offset</strong>.</td></tr>
                 <tr class="hide-on-v233"><td><code>sensor</code></td><td><code>dist_front</code> / <code>back</code> / <code>left</code> / <code>right</code>. Internally filtered via <code>get_kf_dist</code> (bad reads → <code>999</code> or previous).</td></tr>
                 <tr class="only-v233"><td><code>sensor</code></td><td><code>dist_front</code> / <code>back</code> / <code>left</code> / <code>right</code>. In 2.3.3, reads 5 fresh samples on the spot (20 ms apart, up to 8 tries, min 3 valid) and takes their median—no longer uses the slow Dash filter.</td></tr>
-                <tr><td><code>side</code></td><td><code>+1</code>: sensor faces the <strong>increasing</strong> axis (north/east); <code>-1</code>: south/west.</td></tr>
+                <tr class="hide-on-v240"><td><code>side</code></td><td><code>+1</code>: sensor faces the <strong>increasing</strong> axis (north/east); <code>-1</code>: south/west.</td></tr>
+                <tr class="only-v240"><td><code>side</code></td><td><strong>Optional in 2.4.0</strong> (default <code>0</code> = auto-infer <code>+1</code> N/E or <code>-1</code> S/W from <code>chassis.getPose().theta</code> + sensor mount); pass <code>+1</code>/<code>-1</code> to override (backward compatible with 4-arg calls).</td></tr>
             </table>
 
             <div class="callout success hide-on-v233">
@@ -1032,7 +1042,29 @@ chassis.<span class="c-fn">setPose</span>(
                 </div>
             </div>
 
-            <div class="code-block-wrapper only-v233">
+            <div class="callout info only-v240" id="beta-240-reset">
+                <div class="callout-icon">🧪</div>
+                <div class="callout-content">
+                    <h4>2.4.0: distance reset updated (auto-inferred <code>side</code>)</h4>
+                    <p>Because each sensor faces a different wall as the robot rotates, 2.4.0 computes <code>+1</code> (N/E) or <code>-1</code> (S/W) automatically from <strong><code>chassis.getPose().theta</code> + sensor mount angle</strong>:</p>
+                    <ul>
+                        <li><strong>Keeping current <code>theta</code> (0° / 90° / 180° / −90°):</strong> just call the 3-arg form <code>getRealPose(expected, golden, sensor)</code>.</li>
+                        <li><strong>Right after <code>wallReset</code>:</strong> <code>wallReset</code> already sets <code>theta</code> to your chosen heading, so call 3-arg <code>getRealPose</code> immediately—even if you started angled at the beginning of auton.</li>
+                        <li><strong>Switching to a fresh <code>theta = 0</code> frame:</strong> update <code>theta</code> first (e.g. <code>chassis.setPose(0, 0, chassis.getPose().theta - (-90));</code> or <code>wallReset(..., 0)</code>), then call 3-arg <code>getRealPose</code>; or keep passing explicit <code>side</code> on the 4-arg call.</li>
+                        <li><strong><code>distResetOk(sensor)</code> is optional:</strong> after <code>wallReset</code> when resetting to <code>0</code>, a one-line <code>chassis.setPose(getRealPose(...), 0, ...)</code> is fine; use <code>if (distResetOk(...))</code> mid-auton when you want failures to preserve current odom instead of writing <code>expected</code>.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <table class="notion-table only-v240">
+                <tr><th>Robot heading <code>θ</code></th><th><code>dist_front</code></th><th><code>dist_right</code></th><th><code>dist_back</code></th><th><code>dist_left</code></th></tr>
+                <tr><td><strong>0° (North +Y)</strong></td><td>North (<code>+1</code>)</td><td>East (<code>+1</code>)</td><td>South (<code>-1</code>)</td><td>West (<code>-1</code>)</td></tr>
+                <tr><td><strong>90° (East +X)</strong></td><td>East (<code>+1</code>)</td><td>South (<code>-1</code>)</td><td>West (<code>-1</code>)</td><td>North (<code>+1</code>)</td></tr>
+                <tr><td><strong>180° (South −Y)</strong></td><td>South (<code>-1</code>)</td><td>West (<code>-1</code>)</td><td>North (<code>+1</code>)</td><td>East (<code>+1</code>)</td></tr>
+                <tr><td><strong>−90° / 270° (West −X)</strong></td><td>West (<code>-1</code>)</td><td>North (<code>+1</code>)</td><td>East (<code>+1</code>)</td><td>South (<code>-1</code>)</td></tr>
+            </table>
+
+            <div class="code-block-wrapper only-v233 hide-on-v240">
                 <div class="code-header">📁 2.3.3: custom limit &amp; failure check</div>
                 <div class="code-block">
 <span class="c-co">// Optional: widen limit for a big-drift segment, then restore 6 (or put in initialize() globally)</span>
@@ -1043,6 +1075,25 @@ chassis.<span class="c-fn">setPose</span>(
 <span class="c-kw">if</span> (<span class="c-fn">distResetOk</span>(dist_right)) chassis.<span class="c-fn">setPose</span>(chassis.<span class="c-fn">getPose</span>().x, y, chassis.<span class="c-fn">getPose</span>().theta);
 
 <span class="c-fn">setMaxModDistance</span>(<span class="c-st">6</span>);
+                </div>
+            </div>
+
+            <div class="code-block-wrapper only-v240">
+                <div class="code-header">📁 2.4.0: 3-arg auto side (keep theta / wallReset / re-zero)</div>
+                <div class="code-block">
+<span class="c-co">// 1. Keep current theta (e.g. 90°): right sensor auto-infers South (-1)</span>
+<span class="c-fn">setMaxModDistance</span>(<span class="c-st">12</span>); <span class="c-co">// optional: default is 6"</span>
+<span class="c-kw">const</span> <span class="c-ty">double</span> y = <span class="c-fn">getRealPose</span>(<span class="c-st">24</span>, <span class="c-st">18.7</span>, dist_right);
+<span class="c-kw">if</span> (<span class="c-fn">distResetOk</span>(dist_right)) chassis.<span class="c-fn">setPose</span>(chassis.<span class="c-fn">getPose</span>().x, y, chassis.<span class="c-fn">getPose</span>().theta);
+<span class="c-fn">setMaxModDistance</span>(<span class="c-st">6</span>);
+
+<span class="c-co">// 2. After wallReset: theta is already 0, one-liner is fine (distResetOk optional)</span>
+<span class="c-fn">wallReset</span>(<span class="c-st">'x'</span>, -<span class="c-st">30</span>, <span class="c-st">0</span>, <span class="c-st">800</span>);
+chassis.<span class="c-fn">setPose</span>(<span class="c-fn">getRealPose</span>(<span class="c-st">0</span>, <span class="c-st">17.6</span>, dist_left), <span class="c-st">0</span>, chassis.<span class="c-fn">getPose</span>().theta);
+
+<span class="c-co">// 3. Re-zeroing from -90° to a new 0° frame: update theta first, then 3-arg getRealPose</span>
+chassis.<span class="c-fn">setPose</span>(<span class="c-st">0</span>, <span class="c-st">0</span>, chassis.<span class="c-fn">getPose</span>().theta - (-<span class="c-st">90</span>));
+chassis.<span class="c-fn">setPose</span>(<span class="c-fn">getRealPose</span>(<span class="c-st">0</span>, <span class="c-st">16.92</span>, dist_left), <span class="c-fn">getRealPose</span>(<span class="c-st">0</span>, <span class="c-st">9.21</span>, dist_back), chassis.<span class="c-fn">getPose</span>().theta);
                 </div>
             </div>
 
@@ -1781,7 +1832,15 @@ armLift.<span class="c-fn">moveTo</span>(<span class="c-st">"mid"</span>, <span 
                 <h2>Changelog</h2>
                 <p style="color: var(--text-muted); margin-bottom: 16px;">Version differences live here. Tutorials default to <strong>stable</strong>; use top-right for <strong>beta</strong> or archives 2.0.1 / 2.0.0.</p>
 
-                <h3 style="margin-top: 8px;">beta (EzLib 2.3.3)</h3>
+                <h3 style="margin-top: 8px;">beta (EzLib 2.4.0)</h3>
+                <p style="color: var(--text-muted);">Branch <code>Ezlib_2.4.0</code> — distance reset updated. On top of 2.3.3.</p>
+                <ul>
+                    <li><code>getRealPose(expected, golden, sensor)</code> makes the 4th argument <code>side</code> optional (default <code>0</code>): auto-infers <code>+1</code> (N/E) or <code>-1</code> (S/W) from <code>chassis.getPose().theta</code> + sensor mount direction so rotations no longer cause sign mix-ups.</li>
+                    <li>Legacy 4-arg <code>getRealPose(expected, golden, sensor, side)</code> remains compatible (explicit <code>+1</code>/<code>-1</code> overrides). When re-zeroing to a fresh <code>0°</code> frame, update <code>theta</code> first (or run <code>wallReset(..., 0)</code>), then call 3-arg <code>getRealPose</code>.</li>
+                    <li><code>/usd/boot_debug.log</code> <code>dist_reset</code> entries now include the effective <code>side=%+d</code>.</li>
+                </ul>
+
+                <h3 style="margin-top: 24px;">beta (EzLib 2.3.3)</h3>
                 <p style="color: var(--text-muted);">Branch <code>Ezlib_2.3.3</code>. On top of 2.3.2 (includes all 2.3.2 updates below).</p>
                 <ul>
                     <li><code>ezPID.drive</code> holds the <strong>actual start heading</strong> by default (e.g. <code>turn(90)</code> settles at 88° → next <code>drive</code> holds ~88°). Call <code>ezPID.set_target_heading(angle)</code> to lock a heading across consecutive drives; auto-cleared by <code>turn</code> / <code>swing</code> / LemLib motion / <code>setPose</code> heading change / <code>reset_pid()</code> / cancel. Falls back to start heading if &gt;10° off or turned &gt;5° externally.</li>
@@ -1892,6 +1951,6 @@ armLift.<span class="c-fn">moveTo</span>(<span class="c-st">"mid"</span>, <span 
     <button id="back-to-top" class="back-to-top"><i class="fas fa-arrow-up"></i></button>
 
     <!-- JavaScript Logic -->
-    <script src="script.js?v=20261229a"></script>
+    <script src="script.js?v=20261229b"></script>
 </body>
 </html>

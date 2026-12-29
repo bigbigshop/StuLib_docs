@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Noto+Sans+HK:wght@400;500;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=20261229a">
+    <link rel="stylesheet" href="style.css?v=20261229b">
 </head>
 <body>
 
@@ -21,6 +21,7 @@
         <span class="version-bar-label">Version</span>
         <select id="docs-version" aria-label="Select EzLib docs version">
             <option value="stable" selected>stable</option>
+            <option value="2.4.0">beta (2.4.0)</option>
             <option value="2.3.3">beta (2.3.3)</option>
             <option value="2.3.1">beta (2.3.1)</option>
             <option value="beta">beta (2.3.0)</option>
@@ -182,7 +183,8 @@
                 <tr><th>API</th><th>Notes</th></tr>
                 <tr><td><code>wallReset(...)</code></td><td>Reset after wall square-up</td></tr>
                 <tr class="hide-on-v233"><td><code>getRealPose(sensor, offset)</code></td><td>Distance sensor + mount offset</td></tr>
-                <tr class="only-v233"><td><code>getRealPose(expected, golden, sensor, side)</code></td><td>2.3.3: stop first; takes 5 fresh readings (~80 ms) and uses their median; rejects corrections beyond limit or on bad signal (returns <code>expected</code>)</td></tr>
+                <tr class="only-v233 hide-on-v240"><td><code>getRealPose(expected, golden, sensor, side)</code></td><td>2.3.3: stop first; takes 5 fresh readings (~80 ms) and uses their median; rejects corrections beyond limit or on bad signal (returns <code>expected</code>)</td></tr>
+                <tr class="only-v240"><td><code>getRealPose(expected, golden, sensor[, side=0])</code></td><td>2.4.0: <code>side</code> is optional (default <code>0</code> auto-infers <code>+1</code> N/E or <code>-1</code> S/W from <code>chassis.getPose().theta</code> + sensor mount; pass <code>+1</code>/<code>-1</code> to override); stop first, 5-sample fresh median (~80 ms), rejects jumps beyond limit</td></tr>
                 <tr class="only-v233"><td><code>setMaxModDistance(inches)</code></td><td>2.3.3: max accepted offset for <code>getRealPose</code> (default 6″), shared by all 4 sensors until changed or restart; ignores ≤0 / NaN</td></tr>
                 <tr class="only-v233"><td><code>distResetOk(sensor)</code> / <code>distResetText(sensor)</code></td><td>2.3.3: check whether the last <code>getRealPose</code> succeeded and its short Dash status (<code>OK</code> / <code>N/A</code> / <code>CONF</code> / <code>IMU</code> / <code>SKEW</code> / <code>FAR</code>)</td></tr>
             </table>
@@ -216,6 +218,6 @@
     </main>
 
     <button id="back-to-top" class="back-to-top"><i class="fas fa-arrow-up"></i></button>
-    <script src="script.js?v=20261229a"></script>
+    <script src="script.js?v=20261229b"></script>
 </body>
 </html>

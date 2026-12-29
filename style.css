@@ -585,10 +585,11 @@ html[data-docs-version="stable"] .only-v201,
 html[data-docs-version="2.0.2"] .only-v200,
 html[data-docs-version="2.0.2"] .only-v201 { display: none !important; }
 
-/* beta / 2.3.1 / 2.3.3 = stable panes + only-beta; hide shared-bind docs */
+/* beta / 2.3.1 / 2.3.3 / 2.4.0 = stable panes + only-beta; hide shared-bind docs */
 .only-beta,
 .only-v231,
-.only-v233 { display: none !important; }
+.only-v233,
+.only-v240 { display: none !important; }
 html[data-docs-version="beta"] .only-v200,
 html[data-docs-version="beta"] .only-v201,
 html[data-docs-version="beta"] .hide-on-beta,
@@ -598,67 +599,115 @@ html[data-docs-version="2.3.1"] .hide-on-beta,
 html[data-docs-version="2.3.3"] .only-v200,
 html[data-docs-version="2.3.3"] .only-v201,
 html[data-docs-version="2.3.3"] .hide-on-beta,
-html[data-docs-version="2.3.3"] .hide-on-v233 { display: none !important; }
+html[data-docs-version="2.3.3"] .hide-on-v233,
+html[data-docs-version="2.4.0"] .only-v200,
+html[data-docs-version="2.4.0"] .only-v201,
+html[data-docs-version="2.4.0"] .hide-on-beta,
+html[data-docs-version="2.4.0"] .hide-on-v233,
+html[data-docs-version="2.4.0"] .hide-on-v240 { display: none !important; }
 html[data-docs-version="beta"] .only-beta,
 html[data-docs-version="2.3.1"] .only-beta,
-html[data-docs-version="2.3.3"] .only-beta { display: revert !important; }
+html[data-docs-version="2.3.3"] .only-beta,
+html[data-docs-version="2.4.0"] .only-beta { display: revert !important; }
 html[data-docs-version="beta"] a.nav-link.only-beta,
 html[data-docs-version="2.3.1"] a.nav-link.only-beta,
-html[data-docs-version="2.3.3"] a.nav-link.only-beta { display: block !important; }
+html[data-docs-version="2.3.3"] a.nav-link.only-beta,
+html[data-docs-version="2.4.0"] a.nav-link.only-beta { display: block !important; }
 html[data-docs-version="beta"] .callout.only-beta,
 html[data-docs-version="2.3.1"] .callout.only-beta,
-html[data-docs-version="2.3.3"] .callout.only-beta { display: flex !important; }
+html[data-docs-version="2.3.3"] .callout.only-beta,
+html[data-docs-version="2.4.0"] .callout.only-beta { display: flex !important; }
 html[data-docs-version="beta"] table.only-beta,
 html[data-docs-version="2.3.1"] table.only-beta,
-html[data-docs-version="2.3.3"] table.only-beta { display: table !important; }
+html[data-docs-version="2.3.3"] table.only-beta,
+html[data-docs-version="2.4.0"] table.only-beta { display: table !important; }
 html[data-docs-version="beta"] div.only-beta,
 html[data-docs-version="2.3.1"] div.only-beta,
-html[data-docs-version="2.3.3"] div.only-beta { display: block !important; }
+html[data-docs-version="2.3.3"] div.only-beta,
+html[data-docs-version="2.4.0"] div.only-beta { display: block !important; }
 html[data-docs-version="beta"] li.only-beta,
 html[data-docs-version="2.3.1"] li.only-beta,
-html[data-docs-version="2.3.3"] li.only-beta { display: list-item !important; }
+html[data-docs-version="2.3.3"] li.only-beta,
+html[data-docs-version="2.4.0"] li.only-beta { display: list-item !important; }
 html[data-docs-version="beta"] tr.only-beta,
 html[data-docs-version="2.3.1"] tr.only-beta,
-html[data-docs-version="2.3.3"] tr.only-beta { display: table-row !important; }
+html[data-docs-version="2.3.3"] tr.only-beta,
+html[data-docs-version="2.4.0"] tr.only-beta { display: table-row !important; }
 html[data-docs-version="beta"] span.only-beta,
 html[data-docs-version="2.3.1"] span.only-beta,
-html[data-docs-version="2.3.3"] span.only-beta { display: inline !important; }
+html[data-docs-version="2.3.3"] span.only-beta,
+html[data-docs-version="2.4.0"] span.only-beta { display: inline !important; }
 html[data-docs-version="beta"] p.only-beta,
 html[data-docs-version="2.3.1"] p.only-beta,
-html[data-docs-version="2.3.3"] p.only-beta { display: block !important; }
+html[data-docs-version="2.3.3"] p.only-beta,
+html[data-docs-version="2.4.0"] p.only-beta { display: block !important; }
 
 /* 2.3.1+ panes (motion params / stall exit) */
 html[data-docs-version="2.3.1"] .only-v231,
-html[data-docs-version="2.3.3"] .only-v231 { display: revert !important; }
+html[data-docs-version="2.3.3"] .only-v231,
+html[data-docs-version="2.4.0"] .only-v231 { display: revert !important; }
 html[data-docs-version="2.3.1"] a.nav-link.only-v231,
-html[data-docs-version="2.3.3"] a.nav-link.only-v231 { display: block !important; }
+html[data-docs-version="2.3.3"] a.nav-link.only-v231,
+html[data-docs-version="2.4.0"] a.nav-link.only-v231 { display: block !important; }
 html[data-docs-version="2.3.1"] .callout.only-v231,
-html[data-docs-version="2.3.3"] .callout.only-v231 { display: flex !important; }
+html[data-docs-version="2.3.3"] .callout.only-v231,
+html[data-docs-version="2.4.0"] .callout.only-v231 { display: flex !important; }
 html[data-docs-version="2.3.1"] table.only-v231,
-html[data-docs-version="2.3.3"] table.only-v231 { display: table !important; }
+html[data-docs-version="2.3.3"] table.only-v231,
+html[data-docs-version="2.4.0"] table.only-v231 { display: table !important; }
 html[data-docs-version="2.3.1"] div.only-v231,
-html[data-docs-version="2.3.3"] div.only-v231 { display: block !important; }
+html[data-docs-version="2.3.3"] div.only-v231,
+html[data-docs-version="2.4.0"] div.only-v231 { display: block !important; }
 html[data-docs-version="2.3.1"] li.only-v231,
-html[data-docs-version="2.3.3"] li.only-v231 { display: list-item !important; }
+html[data-docs-version="2.3.3"] li.only-v231,
+html[data-docs-version="2.4.0"] li.only-v231 { display: list-item !important; }
 html[data-docs-version="2.3.1"] tr.only-v231,
-html[data-docs-version="2.3.3"] tr.only-v231 { display: table-row !important; }
+html[data-docs-version="2.3.3"] tr.only-v231,
+html[data-docs-version="2.4.0"] tr.only-v231 { display: table-row !important; }
 html[data-docs-version="2.3.1"] span.only-v231,
-html[data-docs-version="2.3.3"] span.only-v231 { display: inline !important; }
+html[data-docs-version="2.3.3"] span.only-v231,
+html[data-docs-version="2.4.0"] span.only-v231 { display: inline !important; }
 html[data-docs-version="2.3.1"] p.only-v231,
-html[data-docs-version="2.3.3"] p.only-v231 { display: block !important; }
+html[data-docs-version="2.3.3"] p.only-v231,
+html[data-docs-version="2.4.0"] p.only-v231 { display: block !important; }
 
-/* 2.3.3-only panes (heading lock / swing PID & HOLD / distance reset / single-task UI) */
-html[data-docs-version="2.3.3"] .only-v233 { display: revert !important; }
-html[data-docs-version="2.3.3"] a.nav-link.only-v233 { display: block !important; }
-html[data-docs-version="2.3.3"] .callout.only-v233 { display: flex !important; }
-html[data-docs-version="2.3.3"] table.only-v233 { display: table !important; }
-html[data-docs-version="2.3.3"] div.only-v233 { display: block !important; }
-html[data-docs-version="2.3.3"] li.only-v233 { display: list-item !important; }
-html[data-docs-version="2.3.3"] tr.only-v233 { display: table-row !important; }
-html[data-docs-version="2.3.3"] span.only-v233 { display: inline !important; }
-html[data-docs-version="2.3.3"] p.only-v233 { display: block !important; }
-html[data-docs-version="2.3.3"] .only-v231.hide-on-v233 { display: none !important; }
-html[data-docs-version="2.3.3"] .only-beta.hide-on-v233 { display: none !important; }
+/* 2.3.3+ panes (heading lock / swing PID & HOLD / distance reset / single-task UI) */
+html[data-docs-version="2.3.3"] .only-v233,
+html[data-docs-version="2.4.0"] .only-v233 { display: revert !important; }
+html[data-docs-version="2.3.3"] a.nav-link.only-v233,
+html[data-docs-version="2.4.0"] a.nav-link.only-v233 { display: block !important; }
+html[data-docs-version="2.3.3"] .callout.only-v233,
+html[data-docs-version="2.4.0"] .callout.only-v233 { display: flex !important; }
+html[data-docs-version="2.3.3"] table.only-v233,
+html[data-docs-version="2.4.0"] table.only-v233 { display: table !important; }
+html[data-docs-version="2.3.3"] div.only-v233,
+html[data-docs-version="2.4.0"] div.only-v233 { display: block !important; }
+html[data-docs-version="2.3.3"] li.only-v233,
+html[data-docs-version="2.4.0"] li.only-v233 { display: list-item !important; }
+html[data-docs-version="2.3.3"] tr.only-v233,
+html[data-docs-version="2.4.0"] tr.only-v233 { display: table-row !important; }
+html[data-docs-version="2.3.3"] span.only-v233,
+html[data-docs-version="2.4.0"] span.only-v233 { display: inline !important; }
+html[data-docs-version="2.3.3"] p.only-v233,
+html[data-docs-version="2.4.0"] p.only-v233 { display: block !important; }
+html[data-docs-version="2.3.3"] .only-v231.hide-on-v233,
+html[data-docs-version="2.3.3"] .only-beta.hide-on-v233,
+html[data-docs-version="2.4.0"] .only-v231.hide-on-v233,
+html[data-docs-version="2.4.0"] .only-beta.hide-on-v233 { display: none !important; }
+
+/* 2.4.0-only panes (distance reset auto-side) */
+html[data-docs-version="2.4.0"] .only-v240 { display: revert !important; }
+html[data-docs-version="2.4.0"] a.nav-link.only-v240 { display: block !important; }
+html[data-docs-version="2.4.0"] .callout.only-v240 { display: flex !important; }
+html[data-docs-version="2.4.0"] table.only-v240 { display: table !important; }
+html[data-docs-version="2.4.0"] div.only-v240 { display: block !important; }
+html[data-docs-version="2.4.0"] li.only-v240 { display: list-item !important; }
+html[data-docs-version="2.4.0"] tr.only-v240 { display: table-row !important; }
+html[data-docs-version="2.4.0"] span.only-v240 { display: inline !important; }
+html[data-docs-version="2.4.0"] p.only-v240 { display: block !important; }
+html[data-docs-version="2.4.0"] .only-v233.hide-on-v240,
+html[data-docs-version="2.4.0"] .only-v231.hide-on-v240,
+html[data-docs-version="2.4.0"] .only-beta.hide-on-v240 { display: none !important; }
 
 /* --- Docs version switcher (top-right) --- */
 .version-bar {

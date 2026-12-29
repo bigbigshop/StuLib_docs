@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Noto+Sans+HK:wght@400;500;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=20261229a">
+    <link rel="stylesheet" href="style.css?v=20261229b">
 </head>
 <body>
 
@@ -21,6 +21,7 @@
         <span class="version-bar-label">Version</span>
         <select id="docs-version" aria-label="Select EzLib docs version">
             <option value="stable" selected>stable</option>
+            <option value="2.4.0">beta (2.4.0)</option>
             <option value="2.3.3">beta (2.3.3)</option>
             <option value="2.3.1">beta (2.3.1)</option>
             <option value="beta">beta (2.3.0)</option>
@@ -59,6 +60,7 @@
             <a href="#beta-split-pid" class="nav-link only-beta">🧪 beta · 分拆 PID</a>
             <a href="#beta-231-motions" class="nav-link only-v231">🧪 2.3.1 · moveTo 改善</a>
             <a href="#beta-233-updates" class="nav-link only-v233">🧪 2.3.3 · 鎖向／Swing／Reset</a>
+            <a href="#beta-240-reset" class="nav-link only-v240">🧪 2.4.0 · 自動 side 距離重置</a>
             <a href="#preface" class="nav-link">⚠️ 序章：使用前必讀警告</a>
             <a href="#ch0-start" class="nav-link">🚀 由零開始（推薦路徑）</a>
         </div>
@@ -182,7 +184,7 @@
                     <div class="callout-icon">🏷️</div>
                     <div class="callout-content">
                         <h4>說明書版本</h4>
-                        <p>而家睇嘅係 <strong>stable</strong> 教學。改動摘要見<a href="#changelog">Changelog</a>；右上角可切 <strong>beta (2.3.3)</strong>（鎖向／Swing／距離重置）、<strong>beta (2.3.1)</strong>（moveTo 改善）、<strong>beta (2.3.0)</strong>（early exit／分拆 PID）或舊檔 <strong>2.0.1</strong>／<strong>2.0.0</strong>。</p>
+                        <p>而家睇嘅係 <strong>stable</strong> 教學。改動摘要見<a href="#changelog">Changelog</a>；右上角可切 <strong>beta (2.4.0)</strong>（距離重置自動 <code>side</code>）、<strong>beta (2.3.3)</strong>（鎖向／Swing／距離重置）、<strong>beta (2.3.1)</strong>（moveTo 改善）、<strong>beta (2.3.0)</strong>（early exit／分拆 PID）或舊檔 <strong>2.0.1</strong>／<strong>2.0.0</strong>。</p>
                     </div>
                 </div>
                 <div class="callout warning only-beta">
@@ -204,6 +206,13 @@
                     <div class="callout-content">
                         <h4>beta 視圖（EzLib 2.3.3 · 含 2.3.2）</h4>
                         <p>喺 2.3.1 之上：<code>ezPID.drive</code> 預設跟實際起步角度、新增 <code>set_target_heading()</code> 鎖死角度、起步左右一齊加速；<code>ezPID.swing</code> 獨立 PID（<code>set_swing_constants</code>）＋鎖定邊用 <code>HOLD</code>；<code>moveToPose</code> 收尾加快、近目標尊重 <code>maxSpeed</code>；<code>waitUntilDone()</code> 改跟當前動作自己嘅 timeout；<code>getRealPose</code> 改即場 5 次中位數＋差太遠拒絕（<code>setMaxModDistance</code>／<code>distResetOk</code>）；Brain UI 單一 LVGL task ＋ <code>boot_debug.log</code> 背景寫卡。Branch <code>Ezlib_2.3.3</code>。</p>
+                    </div>
+                </div>
+                <div class="callout warning only-v240">
+                    <div class="callout-icon">🧪</div>
+                    <div class="callout-content">
+                        <h4>beta 視圖（EzLib 2.4.0 · distance reset updated）</h4>
+                        <p>喺 2.3.3 之上：<code>getRealPose(expected, golden, sensor)</code> 可省略第 4 個參數 <code>side</code>，程式會按當刻 <code>chassis.getPose().theta</code> ＋感應器安裝方向自動判斷北／東 <code>+1</code> 或南／西 <code>-1</code>（舊 4 參數寫法照常兼容，傳 <code>+1</code>／<code>-1</code> 可覆寫）。<code>boot_debug.log</code> 亦會記錄實際使用嘅 <code>side</code>。Branch <code>Ezlib_2.4.0</code>。</p>
                     </div>
                 </div>
                 <div class="callout success only-v200">
@@ -1138,7 +1147,8 @@ chassis.<span class="c-fn">setPose</span>(
                 <tr><td><code>golden</code></td><td>當機器人<strong>真的停在 expected</strong>（量時盡量正對牆）時，感測器應讀到的距離（吋）。練習場量一次寫死即可——<strong>已包含安裝 offset</strong>。</td></tr>
                 <tr class="hide-on-v233"><td><code>sensor</code></td><td><code>dist_front</code>／<code>back</code>／<code>left</code>／<code>right</code>。內部經 <code>get_kf_dist</code> 濾波（壞讀數 → <code>999</code> 或上一格）。</td></tr>
                 <tr class="only-v233"><td><code>sensor</code></td><td><code>dist_front</code>／<code>back</code>／<code>left</code>／<code>right</code>。2.3.3 改為即場連讀 5 次（每次隔 20 ms，最多試 8 次，最少要 3 個有效數）取中位數，唔再用追得慢嘅 Dash filter。</td></tr>
-                <tr><td><code>side</code></td><td><code>+1</code>：感測器朝<strong>座標增大</strong>方向（北／東）；<code>-1</code>：朝南／西。</td></tr>
+                <tr class="hide-on-v240"><td><code>side</code></td><td><code>+1</code>：感測器朝<strong>座標增大</strong>方向（北／東）；<code>-1</code>：朝南／西。</td></tr>
+                <tr class="only-v240"><td><code>side</code></td><td><strong>2.4.0 可省略</strong>（預設 <code>0</code>＝按當刻 <code>chassis.getPose().theta</code>＋感應器安裝方向自動判斷北／東 <code>+1</code>、南／西 <code>-1</code>）；亦可手動傳 <code>+1</code>／<code>-1</code> 覆寫（兼容舊 4 參數寫法）。</td></tr>
             </table>
 
             <div class="callout success hide-on-v233">
@@ -1165,7 +1175,29 @@ chassis.<span class="c-fn">setPose</span>(
                 </div>
             </div>
 
-            <div class="code-block-wrapper only-v233">
+            <div class="callout info only-v240" id="beta-240-reset">
+                <div class="callout-icon">🧪</div>
+                <div class="callout-content">
+                    <h4>2.4.0：distance reset updated（自動判斷 <code>side</code>）</h4>
+                    <p>同一個感應器喺車身轉向後指向嘅牆會變，所以 2.4.0 唔寫死每個感應器嘅正負號，而係用 <strong><code>chassis.getPose().theta</code> ＋ 安裝方向</strong>自動得出北／東 <code>+1</code>、南／西 <code>-1</code>：</p>
+                    <ul>
+                        <li><strong>保留當前 <code>theta</code>（0°／90°／180°／−90° 都得）：</strong>直接寫 3 個參數 <code>getRealPose(expected, golden, sensor)</code>。</li>
+                        <li><strong><code>wallReset</code> 之後：</strong>因為 <code>wallReset</code> 已經將 <code>theta</code> 寫成你指定嘅新角度，直接跟住寫 3 個參數就啱（唔使理開局係咪打斜擺）。</li>
+                        <li><strong>要重設成新 <code>theta = 0</code>：</strong>先改角度（例如 <code>chassis.setPose(0, 0, chassis.getPose().theta - (-90));</code> 或 <code>wallReset(..., 0)</code>），再叫 3 參數 <code>getRealPose</code>；如果堅持同一句寫死 <code>0</code>，就照傳第 4 個參數 <code>side</code>。</li>
+                        <li><strong><code>distResetOk(sensor)</code> 唔係必填：</strong><code>wallReset</code> 完重設做 <code>0</code> 可直接寫 <code>chassis.setPose(getRealPose(...), 0, ...)</code>；行到半路只想微調而唔想失敗時蓋走原本 odom，先加 <code>if (distResetOk(...))</code>。</li>
+                    </ul>
+                </div>
+            </div>
+
+            <table class="notion-table only-v240">
+                <tr><th>車頭角度 <code>θ</code></th><th><code>dist_front</code></th><th><code>dist_right</code></th><th><code>dist_back</code></th><th><code>dist_left</code></th></tr>
+                <tr><td><strong>0°（北 +Y）</strong></td><td>北（<code>+1</code>）</td><td>東（<code>+1</code>）</td><td>南（<code>-1</code>）</td><td>西（<code>-1</code>）</td></tr>
+                <tr><td><strong>90°（東 +X）</strong></td><td>東（<code>+1</code>）</td><td>南（<code>-1</code>）</td><td>西（<code>-1</code>）</td><td>北（<code>+1</code>）</td></tr>
+                <tr><td><strong>180°（南 −Y）</strong></td><td>南（<code>-1</code>）</td><td>西（<code>-1</code>）</td><td>北（<code>+1</code>）</td><td>東（<code>+1</code>）</td></tr>
+                <tr><td><strong>−90° / 270°（西 −X）</strong></td><td>西（<code>-1</code>）</td><td>北（<code>+1</code>）</td><td>東（<code>+1</code>）</td><td>南（<code>-1</code>）</td></tr>
+            </table>
+
+            <div class="code-block-wrapper only-v233 hide-on-v240">
                 <div class="code-header">📁 2.3.3：自訂上限＋失敗保護寫法</div>
                 <div class="code-block">
 <span class="c-co">// 如某段預期偏差較大，可先放寬上限，用完改返 6（想全場通用可放 initialize()）</span>
@@ -1176,6 +1208,25 @@ chassis.<span class="c-fn">setPose</span>(
 <span class="c-kw">if</span> (<span class="c-fn">distResetOk</span>(dist_right)) chassis.<span class="c-fn">setPose</span>(chassis.<span class="c-fn">getPose</span>().x, y, chassis.<span class="c-fn">getPose</span>().theta);
 
 <span class="c-fn">setMaxModDistance</span>(<span class="c-st">6</span>);
+                </div>
+            </div>
+
+            <div class="code-block-wrapper only-v240">
+                <div class="code-header">📁 2.4.0：3 參數自動 side（保留 theta / wallReset / 重設 0）</div>
+                <div class="code-block">
+<span class="c-co">// 1. 保留當前 theta（例如 90°）：自動知右感應器朝南 (-1)</span>
+<span class="c-fn">setMaxModDistance</span>(<span class="c-st">12</span>); <span class="c-co">// 可選：預設 6 吋</span>
+<span class="c-kw">const</span> <span class="c-ty">double</span> y = <span class="c-fn">getRealPose</span>(<span class="c-st">24</span>, <span class="c-st">18.7</span>, dist_right);
+<span class="c-kw">if</span> (<span class="c-fn">distResetOk</span>(dist_right)) chassis.<span class="c-fn">setPose</span>(chassis.<span class="c-fn">getPose</span>().x, y, chassis.<span class="c-fn">getPose</span>().theta);
+<span class="c-fn">setMaxModDistance</span>(<span class="c-st">6</span>);
+
+<span class="c-co">// 2. wallReset 之後：theta 已變 0，直接寫一行（distResetOk 可省略）</span>
+<span class="c-fn">wallReset</span>(<span class="c-st">'x'</span>, -<span class="c-st">30</span>, <span class="c-st">0</span>, <span class="c-st">800</span>);
+chassis.<span class="c-fn">setPose</span>(<span class="c-fn">getRealPose</span>(<span class="c-st">0</span>, <span class="c-st">17.6</span>, dist_left), <span class="c-st">0</span>, chassis.<span class="c-fn">getPose</span>().theta);
+
+<span class="c-co">// 3. 由 -90° 重設成新座標系 0°：先改角度，再叫 3 參數 getRealPose</span>
+chassis.<span class="c-fn">setPose</span>(<span class="c-st">0</span>, <span class="c-st">0</span>, chassis.<span class="c-fn">getPose</span>().theta - (-<span class="c-st">90</span>));
+chassis.<span class="c-fn">setPose</span>(<span class="c-fn">getRealPose</span>(<span class="c-st">0</span>, <span class="c-st">16.92</span>, dist_left), <span class="c-fn">getRealPose</span>(<span class="c-st">0</span>, <span class="c-st">9.21</span>, dist_back), chassis.<span class="c-fn">getPose</span>().theta);
                 </div>
             </div>
 
@@ -1922,7 +1973,15 @@ armLift.<span class="c-fn">moveTo</span>(<span class="c-st">"mid"</span>, <span 
                 <h2>Changelog</h2>
                 <p style="color: var(--text-muted); margin-bottom: 16px;">版本差異集中喺呢度睇。教學正文預設跟 <strong>stable</strong>；右上角可切 <strong>beta</strong> 或舊檔（2.0.1／2.0.0）。</p>
 
-                <h3 style="margin-top: 8px;">beta（EzLib 2.3.3）</h3>
+                <h3 style="margin-top: 8px;">beta（EzLib 2.4.0）</h3>
+                <p style="color: var(--text-muted);">Branch <code>Ezlib_2.4.0</code> — distance reset updated。喺 2.3.3 之上。</p>
+                <ul>
+                    <li><code>getRealPose(expected, golden, sensor)</code> 可省略第 4 個參數 <code>side</code>（預設 <code>0</code>）：按當刻 <code>chassis.getPose().theta</code> ＋感應器安裝方向自動判斷北／東 <code>+1</code> 或南／西 <code>-1</code>，唔怕車身轉向後寫錯正負號。</li>
+                    <li>舊 4 參數寫法 <code>getRealPose(expected, golden, sensor, side)</code> 照常兼容（手動傳 <code>+1</code>／<code>-1</code> 覆寫）。如要將車頭重設成新 <code>0°</code>，先 <code>wallReset(..., 0)</code> 或先改角度，再叫 3 參數 <code>getRealPose</code>。</li>
+                    <li><code>/usd/boot_debug.log</code> 嘅 <code>dist_reset</code> 記錄加上實際使用嘅 <code>side=%+d</code>。</li>
+                </ul>
+
+                <h3 style="margin-top: 24px;">beta（EzLib 2.3.3）</h3>
                 <p style="color: var(--text-muted);">Branch <code>Ezlib_2.3.3</code>。喺 2.3.2 之上（以下改動已包含 2.3.2 全部內容）。</p>
                 <ul>
                     <li><code>ezPID.drive</code> 預設跟<strong>開始嗰刻嘅實際角度</strong>（例：<code>turn(90)</code> 停喺 88°，跟住 <code>drive</code> 保持約 88°）。要鎖死角度，先叫 <code>ezPID.set_target_heading(角度)</code>；之後做 <code>turn</code>／<code>swing</code>／LemLib 動作／<code>setPose</code> 改角度／<code>reset_pid()</code> 或取消即解除。差超過 10° 或外力推偏 &gt;5° 唔會突然大轉。</li>
@@ -2033,6 +2092,6 @@ armLift.<span class="c-fn">moveTo</span>(<span class="c-st">"mid"</span>, <span 
     <button id="back-to-top" class="back-to-top"><i class="fas fa-arrow-up"></i></button>
 
     <!-- JavaScript Logic -->
-    <script src="script.js?v=20261229a"></script>
+    <script src="script.js?v=20261229b"></script>
 </body>
 </html>
