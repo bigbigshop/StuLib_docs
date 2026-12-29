@@ -173,6 +173,10 @@
 <span class="pp">#include</span> <span class="st">"stulib/stu_init.hpp"</span>
 <span class="pp">#include</span> <span class="st">"stulib/pid_tuner.hpp"</span>
 
+<span class="co">// 手動模式（1=Arcade, 2=SplitArcade, 3=Tank, 4=Curvature）與轉向比例</span>
+<span class="kw">constexpr int</span> k_control_mode = <span class="num">1</span>;
+<span class="kw">constexpr double</span> k_steer_scale = <span class="num">0.80</span>;
+
 pros::Controller controller(pros::E_CONTROLLER_MASTER);
 pros::MotorGroup rightMotors({<span class="num">19</span>, <span class="num">20</span>}, pros::MotorGearset::blue);
 pros::MotorGroup leftMotors({-<span class="num">16</span>, -<span class="num">15</span>}, pros::MotorGearset::blue);
@@ -183,19 +187,68 @@ pros::Rotation verticalEnc(<span class="num">17</span>);
 lemlib::TrackingWheel horizontal(&amp;horizontalEnc, lemlib::Omniwheel::NEW_2, -<span class="num">4.2913</span>);
 lemlib::TrackingWheel vertical(&amp;verticalEnc, lemlib::Omniwheel::NEW_2, <span class="num">0.5118</span>);
 
-lemlib::Drivetrain drivetrain(&amp;leftMotors, &amp;rightMotors, <span class="num">10.5</span>, lemlib::Omniwheel::NEW_275, <span class="num">450</span>, <span class="num">2</span>);
+lemlib::Drivetrain drivetrain(
+    &amp;leftMotors, &amp;rightMotors,
+    <span class="num">10.5</span>,                        <span class="co">// trackWidth：左右輪中心距（吋）</span>
+    lemlib::Omniwheel::NEW_275,  <span class="co">// wheelDiameter：輪直徑</span>
+    <span class="num">450</span>,                         <span class="co">// rpm：輪端轉速（RPM）</span>
+    <span class="num">2</span>                            <span class="co">// horizontalDrift：全向輪 2 / 抓地輪 8</span>
+);
 lemlib::OdomSensors sensors(&amp;vertical, <span class="kw">nullptr</span>, &amp;horizontal, <span class="kw">nullptr</span>, &amp;imu);
 
-<span class="co">// LemLib 專屬 PID（moveToPose / moveToPoint / turnTo* / swingTo*）</span>
-lemlib::ControllerSettings lateral_controller(<span class="num">8.9</span>, <span class="num">0</span>, <span class="num">3.2</span>, <span class="num">3</span>, <span class="num">0.5</span>, <span class="num">100</span>, <span class="num">1.5</span>, <span class="num">500</span>, <span class="num">20</span>);
-lemlib::ControllerSettings angular_controller(<span class="num">4.7</span>, <span class="num">0</span>, <span class="num">32</span>, <span class="num">3</span>, <span class="num">0.5</span>, <span class="num">100</span>, <span class="num">1</span>, <span class="num">500</span>, <span class="num">20</span>);
+<span class="co">// 遙控手感曲線（deadband, minOutput, curve）</span>
+lemlib::ExpoDriveCurve throttleCurve(<span class="num">3</span>, <span class="num">8</span>, <span class="num">1</span>);
+lemlib::ExpoDriveCurve steerCurve(<span class="num">3</span>, <span class="num">8</span>, <span class="num">1</span>);
 
-lemlib::Chassis chassis(drivetrain, lateral_controller, angular_controller, sensors);
+<span class="co">// LemLib 專屬 PID（moveToPose / moveToPoint / turnTo* / swingTo*）</span>
+lemlib::ControllerSettings lateral_controller(
+    <span class="num">8.9</span>, <span class="num">0</span>, <span class="num">3.2</span>,   <span class="co">// kP, kI, kD</span>
+    <span class="num">3</span>,             <span class="co">// antiWindup（吋內才積 kI）</span>
+    <span class="num">0.5</span>, <span class="num">100</span>,      <span class="co">// smallError (吋), smallErrorTimeout (ms)</span>
+    <span class="num">1.5</span>, <span class="num">500</span>,      <span class="co">// largeError (吋), largeErrorTimeout (ms)</span>
+    <span class="num">20</span>             <span class="co">// slew（最大加速度；0 = 不限）</span>
+);
+lemlib::ControllerSettings angular_controller(
+    <span class="num">4.7</span>, <span class="num">0</span>, <span class="num">32</span>,    <span class="co">// kP, kI, kD</span>
+    <span class="num">3</span>,             <span class="co">// antiWindup（度內才積 kI）</span>
+    <span class="num">0.5</span>, <span class="num">100</span>,      <span class="co">// smallError (度), smallErrorTimeout (ms)</span>
+    <span class="num">1</span>, <span class="num">500</span>,        <span class="co">// largeError (度), largeErrorTimeout (ms)</span>
+    <span class="num">20</span>             <span class="co">// slew</span>
+);
+
+lemlib::Chassis chassis(drivetrain, lateral_controller, angular_controller, sensors, &amp;throttleCurve, &amp;steerCurve);
 stu_compat::StuDrive stuPID(chassis, drivetrain);
 stu_compat::PidTuner pidTuner(stuPID);</code></pre>
         </div>
 
-        <h3 id="ch1-init">initialize()：開機校準與增益設定</h3>
+        <h4>Drivetrain、TrackingWheel 與 ExpoDriveCurve 參數對照</h4>
+        <div class="table-wrap">
+            <table>
+                <tr><th>函式／物件</th><th>參數（由左至右）</th><th>意思與建議值</th></tr>
+                <tr><td><code>TrackingWheel</code></td><td><code>encoder, wheelDiameter, offset</code></td><td><code>encoder</code>＝Rotation 指標；<code>wheelDiameter</code>＝輪直徑；<code>offset</code>＝距底盤中心吋數（垂直左−右＋；水平後−前＋）。</td></tr>
+                <tr><td><code>Drivetrain</code></td><td><code>left, right, trackWidth, wheelDiameter, rpm, horizontalDrift</code></td><td><code>trackWidth</code>＝左右輪距（吋）；<code>rpm</code>＝實際輪端轉速（如藍馬達 600 × 36/48 = 450）；<code>horizontalDrift</code>＝全向輪填 <code>2</code>、抓地輪填 <code>8</code>（愈大過彎愈快但易甩尾）。</td></tr>
+                <tr><td><code>OdomSensors</code></td><td><code>vert1, vert2, horiz1, horiz2, imu</code></td><td>冇裝嘅追蹤輪位置填 <code>nullptr</code>。</td></tr>
+                <tr><td><code>ExpoDriveCurve</code></td><td><code>deadband, minOutput, curve</code></td><td><code>deadband</code>（<code>3</code>）＝搖桿 ±3 內當 0；<code>minOutput</code>（<code>8</code>）＝出死區即畀最小電壓克服摩擦；<code>curve</code>（<code>1</code>）＝<code>1.0</code> 線性，<code>&gt;1</code> 低速更細膩。</td></tr>
+            </table>
+        </div>
+
+        <h4><code>lemlib::ControllerSettings</code> 9 個參數（由左至右）</h4>
+        <div class="table-wrap">
+            <table>
+                <tr><th>#</th><th>參數名</th><th>單位（lateral / angular）</th><th>用途（調參時睇呢個）</th></tr>
+                <tr><td>1</td><td><code>kP</code></td><td>比例增益</td><td>誤差愈大推力愈大；太細慢／唔到位，太大會震或衝過頭。</td></tr>
+                <tr><td>2</td><td><code>kI</code></td><td>積分增益</td><td>消除最後微細靜差；大部分情況保持 <code>0</code>。</td></tr>
+                <tr><td>3</td><td><code>kD</code></td><td>微分阻尼</td><td>煞車用，壓低衝過頭（overshoot）。</td></tr>
+                <tr><td>4</td><td><code>antiWindup</code></td><td>吋 / 度</td><td>誤差進入此範圍才開始累加 <code>kI</code>，防長距積分爆衝（<code>0</code>＝關）。</td></tr>
+                <tr><td>5</td><td><code>smallError</code></td><td>吋 / 度</td><td>精準到位誤差帶（例如 <code>0.5"</code> 或 <code>0.5°</code>）。</td></tr>
+                <tr><td>6</td><td><code>smallErrorTimeout</code></td><td>ms</td><td>誤差持續留喺 <code>smallError</code> 內咁耐即算完成（例如 <code>100 ms</code>）。</td></tr>
+                <tr><td>7</td><td><code>largeError</code></td><td>吋 / 度</td><td>較寬鬆誤差帶（例如 <code>1.5"</code> 或 <code>1°</code>），防差少少卡死。</td></tr>
+                <tr><td>8</td><td><code>largeErrorTimeout</code></td><td>ms</td><td>停留喺 <code>largeError</code> 內咁耐強制算完成（例如 <code>500 ms</code>）。</td></tr>
+                <tr><td>9</td><td><code>slew</code></td><td>每 10 ms 電壓增量</td><td>限制起步加速度（例如 <code>20</code>）；<code>0</code>＝唔限。</td></tr>
+            </table>
+        </div>
+
+        <h3 id="ch1-init">initialize()：開機校準與 <code>stuPID</code> 參數</h3>
         <div class="code-card">
             <div class="code-card-head"><span>src/main.cpp · initialize()</span></div>
             <pre><code><span class="kw">void</span> <span class="fn">initialize</span>() {
@@ -209,22 +262,35 @@ stu_compat::PidTuner pidTuner(stuPID);</code></pre>
     stu_init::<span class="fn">calibrate</span>(); <span class="co">// 校準 IMU 與追蹤輪（車身須靜止）</span>
 
     stuPID.<span class="fn">set_x_drive</span>(<span class="kw">false</span>);
+    <span class="co">// set_*_constants(kP, kI, kD, startI)</span>
     stuPID.<span class="fn">set_drive_constants</span>(<span class="num">9.95</span>, <span class="num">0</span>, <span class="num">9</span>, <span class="num">0</span>);   <span class="co">// 直行距離</span>
     stuPID.<span class="fn">set_heading_constants</span>(<span class="num">4</span>, <span class="num">0</span>, <span class="num">10</span>, <span class="num">0</span>);    <span class="co">// 直行鎖向</span>
     stuPID.<span class="fn">set_turn_constants</span>(<span class="num">2.2</span>, <span class="num">0</span>, <span class="num">13</span>, <span class="num">15</span>);    <span class="co">// 原地轉向</span>
     stuPID.<span class="fn">set_swing_constants</span>(<span class="num">4.4</span>, <span class="num">0</span>, <span class="num">44</span>, <span class="num">15</span>);   <span class="co">// 單邊 swing（冇設用 turn；需上機調）</span>
 
-    stuPID.<span class="fn">set_drive_slew</span>(<span class="num">12</span>);
-    stuPID.<span class="fn">set_turn_slew</span>(<span class="num">255</span>);
-    stuPID.<span class="fn">set_drive_exit_conditions</span>(<span class="num">0.5</span>, <span class="num">100</span>, <span class="num">2</span>, <span class="num">500</span>, <span class="num">0</span>);
-    stuPID.<span class="fn">set_turn_exit_conditions</span>(<span class="num">1</span>, <span class="num">100</span>, <span class="num">3</span>, <span class="num">250</span>, <span class="num">0</span>);
-    stuPID.<span class="fn">set_drive_velocity_threshold</span>(<span class="num">0.10</span>);
-    stuPID.<span class="fn">set_turn_velocity_threshold</span>(<span class="num">0.25</span>);
-    stuPID.<span class="fn">set_heading_velocity_threshold</span>(<span class="num">0.25</span>);
+    stuPID.<span class="fn">set_drive_slew</span>(<span class="num">12</span>);   <span class="co">// 直行每 10ms 最多加 12 電壓（只限前進力）</span>
+    stuPID.<span class="fn">set_turn_slew</span>(<span class="num">255</span>);   <span class="co">// 轉向不限加速度（≥250 ≈ 關閉）</span>
+
+    <span class="co">// Exit：(small_err, small_t_ms, big_err, big_t_ms, vel_t_ms)</span>
+    stuPID.<span class="fn">set_drive_exit_conditions</span>(<span class="num">0.5</span>, <span class="num">100</span>, <span class="num">2</span>, <span class="num">500</span>, <span class="num">0</span>); <span class="co">// 吋, ms</span>
+    stuPID.<span class="fn">set_turn_exit_conditions</span>(<span class="num">1</span>, <span class="num">100</span>, <span class="num">3</span>, <span class="num">250</span>, <span class="num">0</span>);    <span class="co">// 度, ms</span>
+
+    <span class="co">// 速度門檻：每 10ms 變化慢過此值先當「停定」</span>
+    stuPID.<span class="fn">set_drive_velocity_threshold</span>(<span class="num">0.10</span>);   <span class="co">// 吋 / 10ms</span>
+    stuPID.<span class="fn">set_turn_velocity_threshold</span>(<span class="num">0.25</span>);    <span class="co">// 度 / 10ms</span>
+    stuPID.<span class="fn">set_heading_velocity_threshold</span>(<span class="num">0.25</span>); <span class="co">// 度 / 10ms</span>
 
     armLift.<span class="fn">begin</span>();
     stu_init::<span class="fn">finish</span>(); <span class="co">// 開手掣 uiTask，並轉背景寫 boot_debug.log</span>
 }</code></pre>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <tr><th>函式</th><th>參數意思</th></tr>
+                <tr><td><code>set_*_constants(kP, kI, kD, startI)</code></td><td><code>kP</code> 推力比例、<code>kI</code> 靜差積分、<code>kD</code> 煞車阻尼、<code>startI</code> 誤差細過幾多（吋或度）先開始計 <code>kI</code>。</td></tr>
+                <tr><td><code>set_*_exit_conditions(s, s_ms, b, b_ms, v_ms)</code></td><td><code>s</code>／<code>s_ms</code> 細誤差帶與停留時間；<code>b</code>／<code>b_ms</code> 大誤差帶與保底退出時間；<code>v_ms</code> 額外慢速計時（<code>0</code>＝關閉）。</td></tr>
+                <tr><td><code>set_*_velocity_threshold(v)</code></td><td>每 10 ms 移動慢過 <code>v</code>（吋或度）先開始計 settle 時間，避免衝過目標嗰一瞬間誤判到位。</td></tr>
+            </table>
         </div>
 
         <h2 id="ch2-stupids">第二章：StuDrive (<code>stuPID</code>) 底盤控制</h2>
@@ -247,6 +313,18 @@ stuPID.<span class="fn">drive</span>(<span class="num">12</span>, <span class="n
 <span class="co">// early_exit 銜接：內部瞄 17+5=22"，行到 17" 切走唔刹停</span>
 stuPID.<span class="fn">drive</span>(<span class="num">17</span>, <span class="num">1500</span>, {<span class="num">127</span>, <span class="num">40</span>, <span class="num">5</span>});
 stuPID.<span class="fn">turn</span>(<span class="num">90</span>, <span class="num">800</span>, {<span class="num">110</span>});</code></pre>
+        </div>
+
+        <h4><code>StuPIDMotionParams</code> 大括號 <code>{...}</code> 入面每個參數意思</h4>
+        <div class="table-wrap">
+            <table>
+                <tr><th>順序／名稱</th><th>預設值</th><th>意思</th></tr>
+                <tr><td>1. <code>maxSpeed</code></td><td><code>127</code></td><td>最高輸出電壓（<code>0–127</code>）。短寫 <code>{100}</code> 即只改最高速。</td></tr>
+                <tr><td>2. <code>minSpeed</code></td><td><code>0</code></td><td>最低輸出電壓（<code>0–127</code>）；<strong>只有當 <code>early_exit &gt; 0</code> 先會生效</strong>，確保切出時保持衝力。</td></tr>
+                <tr><td>3. <code>early_exit</code></td><td><code>0</code></td><td>提前切出餘量（<code>drive</code> 係吋；<code>turn</code>／<code>swing</code> 係度）。設 <code>&gt;0</code> 會把內部目標加長，一到所寫距離就切入下一句唔刹停。</td></tr>
+                <tr><td>4. <code>direction</code></td><td><code>TurnDir::shortest</code></td><td>只用於 <code>turn</code>／<code>swing</code>：<code>TurnDir::shortest</code>（最短路）／<code>CW</code>（強制順時針）／<code>CCW</code>（強制逆時針）。</td></tr>
+                <tr><td>具名 <code>.kP .kI .kD .startI</code></td><td>沿用目前設定</td><td><strong>只支援具名寫法</strong>，單次覆寫 PID，該動作結束即自動還原原增益。</td></tr>
+            </table>
         </div>
 
         <h3 id="ch2-heading-swing">直行鎖角度、起步加速同 Swing 專屬 PID</h3>
@@ -282,25 +360,32 @@ stuPID.<span class="fn">waitUntilDone</span>();             <span class="co">// 
         <p><code>stuPID.waitUntilDone()</code> 會睇<strong>正在行嗰個動作自己嘅 timeout + 400 ms</strong>（包括 <code>chassis.moveToPose</code> 等 LemLib 動作），唔會再被上一個短動作 timeout 截停。</p>
 
         <h2 id="ch3-lemlib">第三章：LemLib 移動指令（長距與曲線）</h2>
-        <p>半場長距或弧線走位用 LemLib（<code>async</code> 預設 <code>true</code>，想阻塞傳 <code>false</code>）。所有增益走 <code>lateral_controller</code>／<code>angular_controller</code>。</p>
+        <p>半場長距或弧線走位用 LemLib（<code>async</code> 預設 <code>true</code>，想等行完先繼續就傳 <code>false</code>）。所有增益走 <code>lateral_controller</code>／<code>angular_controller</code>。<strong>建議用具名寫法 <code>{.lead = 0.4, .maxSpeed = 120}</code></strong>，唔使靠背位置順序。</p>
         <div class="code-card">
-            <div class="code-card-head"><span>moveToPose / moveToPoint 常用寫法</span></div>
-            <pre><code><span class="co">// moveToPose：forwards, drift, lead, max, min, earlyExit, maxLeadDist(12), headingLockDist(4), minSlipSpeed(40)</span>
-chassis.<span class="fn">moveToPose</span>(<span class="num">24</span>, <span class="num">24</span>, <span class="num">90</span>, <span class="num">2000</span>, {<span class="kw">true</span>, <span class="num">3</span>, <span class="num">0.4</span>, <span class="num">127</span>}, <span class="kw">false</span>);
+            <div class="code-card-head"><span>moveToPose / moveToPoint 常用寫法（推薦具名欄位）</span></div>
+            <pre><code><span class="co">// 推薦具名寫法：一眼睇明每個參數</span>
+chassis.<span class="fn">moveToPose</span>(<span class="num">24</span>, <span class="num">24</span>, <span class="num">90</span>, <span class="num">2000</span>, {.forwards = <span class="kw">true</span>, .horizontalDrift = <span class="num">3</span>, .lead = <span class="num">0.4</span>, .maxSpeed = <span class="num">127</span>}, <span class="kw">false</span>);
+chassis.<span class="fn">moveToPoint</span>(<span class="num">24</span>, <span class="num">33</span>, <span class="num">1200</span>, {.forwards = <span class="kw">true</span>, .maxSpeed = <span class="num">100</span>}, <span class="kw">false</span>);
 
-<span class="co">// moveToPoint：forwards, max, min, earlyExit, headingLockDist(4)</span>
-chassis.<span class="fn">moveToPoint</span>(<span class="num">24</span>, <span class="num">33</span>, <span class="num">1200</span>, {<span class="kw">true</span>, <span class="num">100</span>}, <span class="kw">false</span>);</code></pre>
+<span class="co">// 舊位置短寫（同等意思；順序見下表）</span>
+chassis.<span class="fn">moveToPose</span>(<span class="num">24</span>, <span class="num">24</span>, <span class="num">90</span>, <span class="num">2000</span>, {<span class="kw">true</span>, <span class="num">3</span>, <span class="num">0.4</span>, <span class="num">127</span>}, <span class="kw">false</span>);</code></pre>
         </div>
+        <h4><code>MoveToPoseParams</code>（9 欄）與 <code>MoveToPointParams</code>（5 欄）完整對照</h4>
         <div class="table-wrap">
             <table>
-                <tr><th>StuLib 內建加強</th><th>行為說明</th></tr>
-                <tr><td><code>maxLeadDist</code>（預設 <code>12</code>）</td><td>carrot 最多落後目標 12″；設 <code>0</code>＝原版 LemLib。調低更直，調高更大弧。</td></tr>
-                <tr><td><code>headingLockDist</code>（預設 <code>4</code>）</td><td>入 7.5″ 後繼續瞄目標點，到 4″ 先轉最終 <code>theta</code>（<code>moveToPoint</code> 到 4″ 先停轉向）。</td></tr>
-                <tr><td><code>minSlipSpeed</code>（預設 <code>40</code>）</td><td>slip clamp 最低速度；太衝可降至 25–30。</td></tr>
-                <tr><td>近目標尊重 <code>maxSpeed</code></td><td>入目標 7.5″ 後唔會再高過呼叫時設嘅 <code>maxSpeed</code>（唔會強制扯上 60）。</td></tr>
-                <tr><td>收尾加快 &amp; Stall Exit</td><td><code>moveToPose</code> 觸發 small exit 後離目標 &lt;0.7″ 兼近乎停定即完成；<code>moveToPose</code>／<code>moveToPoint</code> 目標 3″ 內停 300 ms 自動 stall exit（<code>stuPID.drive</code> 刻意唔加，方便頂牆）。</td></tr>
+                <tr><th>順序（Pose / Point）</th><th>欄位名稱</th><th>預設值</th><th>意思與調校貼士</th></tr>
+                <tr><td>1 / 1</td><td><code>forwards</code></td><td><code>true</code></td><td><code>true</code>＝車頭去；<code>false</code>＝倒車去。</td></tr>
+                <tr><td>2 / —</td><td><code>horizontalDrift</code></td><td><code>0</code>（跟 Drivetrain）</td><td>過彎速度上限控制（建議 <code>2–15</code>；<code>0</code>＝沿用 Drivetrain 數值）。</td></tr>
+                <tr><td>3 / —</td><td><code>lead</code></td><td><code>0.6</code></td><td>弧線彎度（<code>0–1</code>）。數值愈大入終點角度愈彎、愈細越直。</td></tr>
+                <tr><td>4 / 2</td><td><code>maxSpeed</code></td><td><code>127</code></td><td>最高輸出（<code>0–127</code>）。StuLib 喺目標 7.5″ 內亦嚴格尊重此上限。</td></tr>
+                <tr><td>5 / 3</td><td><code>minSpeed</code></td><td><code>0</code></td><td>最低輸出（<code>0–127</code>）；設 <code>&gt;0</code> 用於不刹停銜接下一個點。</td></tr>
+                <tr><td>6 / 4</td><td><code>earlyExitRange</code></td><td><code>0</code></td><td>離目標幾多吋提早切出（<strong>必須配合 <code>minSpeed &gt; 0</code></strong>）。</td></tr>
+                <tr><td>7 / —</td><td><code>maxLeadDist</code> ★</td><td><code>12</code></td><td>StuLib 加強：carrot 最多落後目標 12″（防長距離大兜圈）；<code>0</code>＝原版 LemLib。</td></tr>
+                <tr><td>8 / 5</td><td><code>headingLockDist</code> ★</td><td><code>4</code></td><td>StuLib 加強：入 7.5″ 後繼續瞄目標點，到 4″ 先轉最終 <code>theta</code>（<code>moveToPoint</code> 到 4″ 停轉向）。</td></tr>
+                <tr><td>9 / —</td><td><code>minSlipSpeed</code> ★</td><td><code>40</code></td><td>StuLib 加強：slip clamp 最低速；太衝可降至 25–30；<code>0</code>＝原版 LemLib。</td></tr>
             </table>
         </div>
+        <p><strong>收尾與防卡死：</strong><code>moveToPose</code> 觸發 <code>lateralSmallExit</code> 後離目標 &lt;0.7″ 兼近乎停定即完成；<code>moveToPose</code>／<code>moveToPoint</code> 目標 3″ 內停 300 ms 自動 stall exit（<code>stuPID.drive</code> 刻意唔加，方便頂牆）。</p>
 
         <h3 id="ch3-swingto"><code>turnToHeading</code> / <code>turnToPoint</code> / <code>swingTo*</code></h3>
         <figure class="docs-figure">
@@ -316,14 +401,32 @@ chassis.<span class="fn">swingToPoint</span>(<span class="num">45</span>, -<span
 
         <h2 id="ch4-reset">第四章：座標校正（<code>wallReset</code> &amp; <code>getRealPose</code>）</h2>
         <h3>1. 撞牆重置 <code>wallReset</code></h3>
-        <p>恆功率壓牆至低速高電流（<code>|vel|&lt;2</code> 且 &gt;2000 mA 維持 ~100 ms）後，把指定軸歸零並寫入 <code>theta</code>，最後還原 <code>COAST</code>。<code>axis='x'</code> 寫 <code>Y=0</code>；<code>axis='y'</code> 寫 <code>X=0</code>。</p>
+        <p>恆功率壓牆至低速高電流（<code>|vel|&lt;2</code> 且 &gt;2000 mA 維持 ~100 ms）後，把指定軸歸零並寫入 <code>theta</code>，最後還原 <code>COAST</code>。</p>
         <div class="code-card">
             <div class="code-card-head"><span>wallReset 範例</span></div>
             <pre><code><span class="fn">wallReset</span>(<span class="st">'x'</span>, -<span class="num">30</span>, <span class="num">0</span>, <span class="num">800</span>); <span class="co">// 倒車貼緊 Y=0 牆，並將 theta 寫做 0°</span></code></pre>
         </div>
+        <div class="table-wrap">
+            <table>
+                <tr><th>參數</th><th>類型／預設值</th><th>意思</th></tr>
+                <tr><td><code>axis</code></td><td><code>'x'</code> 或 <code>'y'</code></td><td><code>'x'</code>＝貼住 Y=0 牆，把 <strong>Y 寫 0</strong>；<code>'y'</code>＝貼住 X=0 牆，把 <strong>X 寫 0</strong>。</td></tr>
+                <tr><td><code>velocity</code></td><td><code>-127..127</code></td><td>撞牆固定功率（負數＝倒車，建議 <code>-30</code> 至 <code>-40</code>，唔使太猛）。</td></tr>
+                <tr><td><code>theta</code></td><td>度</td><td>撞實後直接寫入 <code>chassis.setPose</code> 嘅車頭角度。</td></tr>
+                <tr><td><code>timeout_ms</code></td><td>預設 <code>1500</code></td><td>最長撞牆時限（ms），夠鐘未失速亦會停止。</td></tr>
+            </table>
+        </div>
 
         <h3 id="ch4-getrealpose">2. 距離感應器相對校正 <code>getRealPose</code>（自動 <code>side</code>）</h3>
         <p>公式為相對校正：<code>expected − (actual_perp − golden) × side</code>，唔使量度感應器 CAD 安裝偏移（練車時對正牆抄一次 Dash DIST 嘅 <code>golden</code> 就包晒）。<strong>呼叫前必須先停定車</strong>，每次即場連讀 5 次（~80 ms）取中位數，自動剔走爆數並用當刻 <code>chassis.getPose().theta</code> 做 <code>cos(α)</code> 投影。</p>
+        <div class="table-wrap">
+            <table>
+                <tr><th>參數</th><th>類型／預設值</th><th>意思</th></tr>
+                <tr><td><code>expected</code></td><td>吋</td><td>理論上你應該喺呢個軸嘅目標座標（失敗時亦會原樣回傳此值）。</td></tr>
+                <tr><td><code>golden</code></td><td>吋</td><td>練車擺正目標位時，從 Brain Dash DIST 抄落嚟嘅標準距離讀數。</td></tr>
+                <tr><td><code>sensor</code></td><td><code>pros::Distance&amp;</code></td><td>用邊個感應器：<code>dist_front</code> / <code>dist_back</code> / <code>dist_left</code> / <code>dist_right</code>。</td></tr>
+                <tr><td><code>side</code></td><td>預設 <code>0</code>（自動）</td><td><code>0</code>＝按當刻 <code>theta</code>＋感應器朝向自動判斷 <code>+1</code>（北/東）或 <code>-1</code>（南/西）；手動傳 <code>+1</code>／<code>-1</code> 可覆寫。</td></tr>
+            </table>
+        </div>
 
         <div class="callout success">
             <div class="callout-icon">✨</div>
@@ -378,13 +481,25 @@ chassis.<span class="fn">setPose</span>(<span class="fn">getRealPose</span>(<spa
             </table>
         </div>
 
-        <h2 id="ch5-fsm">第五章：乾淨嘅 <code>opcontrol()</code> 與機構狀態機</h2>
+        <h2 id="ch5-fsm">第五章：乾淨嘅 <code>opcontrol()</code>、手動模式與機構狀態機</h2>
         <p>底盤搖桿、PID tuner 同練習快捷鍵已經收晒入 <code>src/stulib/driver.cpp</code>。<code>opcontrol()</code> 只需啟動單一 LVGL UI（<code>driver::begin()</code>）、每圈叫 <code>driver::tick()</code>，所有結構按鍵一律放喺 <code>driver::mechanisms_allowed()</code> 入面，避免開住 tuner 時撞掣。</p>
+        <h3>手動駕駛模式喺邊改？（<code>src/main.cpp</code> 最頂部）</h3>
+        <p>唔使入 <code>driver.cpp</code> 改程式，直接改 <code>src/main.cpp</code> 頂部兩個常數即可（<code>opcontrol()</code> 開頭會自動套用）：</p>
+        <div class="table-wrap">
+            <table>
+                <tr><th>常數／值</th><th>模式</th><th>搖桿分配與備註</th></tr>
+                <tr><td><code>k_control_mode = 1</code></td><td><code>Arcade</code>（預設）</td><td>左搖桿 Y 前進後退、左搖桿 X 左右轉。</td></tr>
+                <tr><td><code>k_control_mode = 2</code></td><td><code>SplitArcade</code></td><td>左搖桿 Y 前進後退、右搖桿 X 左右轉（自動停用練習場右搖桿 X 切選單防誤觸）。</td></tr>
+                <tr><td><code>k_control_mode = 3</code></td><td><code>Tank</code></td><td>左搖桿 Y 控左輪、右搖桿 Y 控右輪（不受 <code>k_steer_scale</code> 影響）。</td></tr>
+                <tr><td><code>k_control_mode = 4</code></td><td><code>Curvature</code></td><td>左搖桿 Y 油門、右搖桿 X 彎曲半徑（自動停用練習場右搖桿 X 切選單）。</td></tr>
+                <tr><td><code>k_steer_scale = 0.80</code></td><td>轉向比例</td><td>Arcade／Split／Curvature 轉向靈敏度（<code>1.0</code>＝滿舵；<code>0.80</code>＝80% 轉向）。</td></tr>
+            </table>
+        </div>
         <div class="code-card">
             <div class="code-card-head"><span>src/main.cpp · opcontrol()</span></div>
             <pre><code><span class="kw">void</span> <span class="fn">opcontrol</span>() {
-    stuPID.<span class="fn">force_idle</span>();
-    driver::<span class="fn">begin</span>(); <span class="co">// 啟動單一 LVGL Brain UI（ui_pages::begin）</span>
+    stuPID.<span class="fn">force_idle</span>(); <span class="co">// 清走 auton 殘留運動，確保接手即滿速</span>
+    driver::<span class="fn">begin</span>();      <span class="co">// 啟動單一 LVGL Brain UI（ui_pages::begin）</span>
     driver::<span class="fn">set_control_mode</span>(<span class="kw">static_cast</span>&lt;driver::ControlMode&gt;(k_control_mode));
     driver::<span class="fn">set_steer_scale</span>(k_steer_scale);
 
@@ -394,7 +509,13 @@ chassis.<span class="fn">setPose</span>(<span class="fn">getRealPose</span>(<spa
         <span class="kw">if</span> (driver::<span class="fn">mechanisms_allowed</span>()) {
             <span class="fn">pneumaticsBtn</span>(); <span class="co">// customs/controls.cpp：R1/R2 roll, A hook, X toggle</span>
             <span class="kw">if</span> (controller.<span class="fn">get_digital_new_press</span>(DIGITAL_Y)) armLift.<span class="fn">moveTo</span>(<span class="st">"max"</span>, <span class="kw">true</span>);
-            armLift.<span class="fn">teleopAnalog</span>(controller.<span class="fn">get_analog</span>(pros::E_CONTROLLER_ANALOG_RIGHT_Y), <span class="num">20.f</span>, <span class="num">100.f</span>/<span class="num">127.f</span>, <span class="num">50.f</span>/<span class="num">127.f</span>, <span class="kw">false</span>);
+            armLift.<span class="fn">teleopAnalog</span>(
+                controller.<span class="fn">get_analog</span>(pros::E_CONTROLLER_ANALOG_RIGHT_Y),
+                <span class="num">20.f</span>,         <span class="co">// deadzone：搖桿 ±20 內當 0</span>
+                <span class="num">100.f</span>/<span class="num">127.f</span>,  <span class="co">// scale_up：推上滿桿輸出 100V</span>
+                <span class="num">50.f</span>/<span class="num">127.f</span>,   <span class="co">// scale_down：拉落滿桿輸出 50V</span>
+                <span class="kw">false</span>         <span class="co">// invert：false = 上升為正；true = 上下反轉</span>
+            );
         }
         pros::<span class="fn">delay</span>(<span class="num">20</span>);
     }
@@ -450,15 +571,20 @@ stuPID.<span class="fn">drive</span>(<span class="num">14</span>, <span class="n
         </ul>
 
         <h2 id="ch8-liftsys">第八章：升降臂（<code>stulib::LiftSys</code>）</h2>
-        <p>單位為輸出端度數（抬起＝角度增加）。Port 只寫 <code>1..21</code>，反轉用 <code>reversed = true</code>；上升同下降可設兩套獨立增益。</p>
+        <p>單位為輸出端度數（抬起＝角度增加）。Port 只寫 <code>1..21</code>，反轉用 <code>reversed = true</code>；上升（<code>error ≥ 0</code>）同下降（<code>error &lt; 0</code>）可設兩套獨立增益。</p>
         <div class="code-card">
-            <div class="code-card-head"><span>stulib::LiftSys 完整寫法</span></div>
-            <pre><code><span class="kw">constexpr float</span> k_arm_gear = <span class="num">12.f</span> / <span class="num">60.f</span>;
+            <div class="code-card-head"><span>stulib::LiftSys 完整寫法（含 C++20 具名增益替代寫法）</span></div>
+            <pre><code><span class="kw">constexpr float</span> k_arm_gear = <span class="num">12.f</span> / <span class="num">60.f</span>; <span class="co">// 12 齒帶 60 齒（1:5 減速）</span>
 stulib::LiftSys armLift(
-    {{<span class="num">9</span>, <span class="kw">false</span>, k_arm_gear}, {<span class="num">3</span>, <span class="kw">false</span>, k_arm_gear}},
-    stulib::<span class="fn">gains</span>(<span class="num">8.f</span>, <span class="num">0</span>, <span class="num">5.f</span>, <span class="num">2.f</span>, <span class="num">100.f</span>, <span class="num">12.f</span>, <span class="num">10.f</span>), <span class="co">// raise</span>
-    stulib::<span class="fn">gains</span>(<span class="num">8.f</span>, <span class="num">0</span>, <span class="num">5.f</span>, <span class="num">2.f</span>, <span class="num">60.f</span>,  <span class="num">12.f</span>, <span class="num">10.f</span>), <span class="co">// lower</span>
-    <span class="num">0.f</span>, <span class="num">85.f</span>);
+    {{<span class="num">9</span>, <span class="kw">false</span>, k_arm_gear}, {<span class="num">3</span>, <span class="kw">false</span>, k_arm_gear}}, <span class="co">// {port, reversed, gear_ratio}</span>
+    <span class="co">// gains(kp,  ki,   kd,  settle, maxV,  kg,   slew)</span>
+    stulib::<span class="fn">gains</span>(<span class="num">8.f</span>, <span class="num">0.f</span>, <span class="num">5.f</span>, <span class="num">2.f</span>, <span class="num">100.f</span>, <span class="num">12.f</span>, <span class="num">10.f</span>), <span class="co">// raise（上升）</span>
+    stulib::<span class="fn">gains</span>(<span class="num">8.f</span>, <span class="num">0.f</span>, <span class="num">5.f</span>, <span class="num">2.f</span>, <span class="num">60.f</span>,  <span class="num">12.f</span>, <span class="num">10.f</span>), <span class="co">// lower（下降限速溫柔啲）</span>
+    <span class="num">0.f</span>, <span class="num">85.f</span>                                            <span class="co">// 軟限位：min_pos = 0°, max_pos = 85°</span>
+);
+
+<span class="co">// 唔想背 7 個數順序？亦可以直接用 C++20 具名寫法（完全等價）：</span>
+<span class="co">// stulib::LiftGains{.kp = 8.f, .kd = 5.f, .settle_deg = 2.f, .max_voltage = 100.f, .kg = 12.f, .slew = 10.f}</span>
 
 <span class="co">// initialize()</span>
 armLift.<span class="fn">begin</span>();
@@ -468,9 +594,35 @@ armLift.<span class="fn">addPosition</span>(<span class="st">"mid"</span>, <span
 armLift.<span class="fn">addPosition</span>(<span class="st">"max"</span>, <span class="num">85</span>);
 armLift.<span class="fn">setPositionSource</span>(arm_rot);
 
-<span class="co">// Auton（含限速 moveTo：speed 0–127 只限今次移動最高電壓）</span>
-armLift.<span class="fn">moveTo</span>(<span class="st">"mid"</span>, <span class="num">60</span>, <span class="kw">true</span>, <span class="num">600</span>);
+<span class="co">// Auton：moveTo(目標/名字, [speed], async=true, timeout_ms=0)</span>
+armLift.<span class="fn">moveTo</span>(<span class="st">"mid"</span>, <span class="num">60</span>, <span class="kw">true</span>, <span class="num">600</span>); <span class="co">// 限速 60V、非同步、時限 600ms</span>
 armLift.<span class="fn">waitUntilDone</span>();</code></pre>
+        </div>
+
+        <h4><code>stulib::gains(kp, ki, kd, settle, max_voltage, kg, slew)</code> 7 個參數逐個解</h4>
+        <div class="table-wrap">
+            <table>
+                <tr><th>#</th><th>參數名（<code>LiftGains</code> 欄位）</th><th>預設值</th><th>範例（升 / 降）</th><th>白話意思（改大改細會點）</th></tr>
+                <tr><td>1</td><td><code>kp</code></td><td><code>1.f</code></td><td><code>8.f</code> / <code>8.f</code></td><td><strong>比例推力：</strong>每差 1° 畀幾多電壓。太細唔夠力到點；太大會衝過頭上下彈。</td></tr>
+                <tr><td>2</td><td><code>ki</code></td><td><code>0.f</code></td><td><code>0.f</code> / <code>0.f</code></td><td><strong>積分補差：</strong>慢慢加上去消最後差少少嘅靜差；有 <code>kg</code> 托住後通常 keep <code>0</code>。</td></tr>
+                <tr><td>3</td><td><code>kd</code></td><td><code>0.f</code></td><td><code>5.f</code> / <code>5.f</code></td><td><strong>微分煞車：</strong>近目標時減速防衝過頭；太大會起震。</td></tr>
+                <tr><td>4</td><td><code>settle</code>（<code>settle_deg</code>）</td><td><code>2.f</code></td><td><code>2.f</code> / <code>2.f</code></td><td><strong>到位容差（度）：</strong>入到目標 ±2° 內穩定就當到位並轉 Hold。</td></tr>
+                <tr><td>5</td><td><code>max_voltage</code></td><td><code>127.f</code></td><td><code>100.f</code> / <code>60.f</code></td><td><strong>最高電壓（0–127）：</strong>限制最快速度。所以<strong>上升 100（有力升）、下降 60（慢慢放唔撞底）</strong>。</td></tr>
+                <tr><td>6</td><td><code>kg</code></td><td><code>0.f</code></td><td><code>12.f</code> / <code>12.f</code></td><td><strong>抗重力前饋（0–127）：</strong>長駐向上托力抵消臂重（上升為正）。如係旋轉臂可改叫 <code>setCosineFf(kg, horizontal_deg)</code> 按角度計 <code>cos</code>。</td></tr>
+                <tr><td>7</td><td><code>slew</code></td><td><code>0.f</code></td><td><code>10.f</code> / <code>10.f</code></td><td><strong>起步柔化（V / tick）：</strong>每控制週期最多加幾多電壓（<code>0</code>＝即時滿力），防起步猛扯齒輪；減速／掉頭唔受此限。</td></tr>
+            </table>
+        </div>
+
+        <h4><code>LiftMotor</code>、<code>moveTo</code> 與手動控制參數對照</h4>
+        <div class="table-wrap">
+            <table>
+                <tr><th>項目</th><th>參數（由左至右）</th><th>意思</th></tr>
+                <tr><td><code>LiftMotor</code></td><td><code>{port, reversed=false, gear_ratio=1.f, gearset=green, brake=HOLD}</code></td><td><code>port</code> 寫 <code>1..21</code>（唔好用負數）；<code>gear_ratio</code>＝輸出角度 ÷ 馬達角度（如 <code>12.f/60.f</code>）；<code>gearset</code> 預設綠盒 200 RPM。</td></tr>
+                <tr><td>軟限位</td><td><code>min_pos, max_pos</code>（構造最後兩數）</td><td>例 <code>0.f, 85.f</code>：無論手動定 <code>moveTo</code> 都唔會超出 0°–85°。</td></tr>
+                <tr><td><code>moveTo(...)</code></td><td><code>(target, [speed], async=true, timeout_ms=0)</code></td><td><code>target</code>＝度數或 <code>"mid"</code> 名稱；<code>speed</code>（選填 <code>0–127</code>）＝只限今次移動最高電壓（≤ <code>max_voltage</code>）；<code>async</code> 預設 <code>true</code>（背景行）；<code>timeout_ms</code> 預設 <code>0</code>（不限時）。</td></tr>
+                <tr><td><code>teleop(...)</code></td><td><code>(raise, lower, power_up=100.f, power_down=-1.f)</code></td><td>按鍵版手動：<code>power_down &lt; 0</code> 表示同 <code>power_up</code> 一樣；同時按或都唔按即鬆掣。</td></tr>
+                <tr><td><code>teleopAnalog(...)</code></td><td><code>(stick_raw, deadzone=20.f, scale_up=100/127, scale_down=-1.f, invert=false)</code></td><td>搖桿版手動：<code>deadzone</code> 死區；<code>scale_up/down</code> 滿桿比例（<code>&lt;0</code> 同 <code>scale_up</code>）；<code>invert</code> 上下反轉。<code>moveTo</code> 途中會忽略搖桿，Hold 需明顯推桿先手動接管。</td></tr>
+            </table>
         </div>
 
         <section id="ch9-quiz">

@@ -100,8 +100,8 @@
                 <tr><td><code>set_turn_constants(kP, kI, kD, startI)</code></td><td><code>stuPID.turn</code> 原地轉向 PID（唔影響 LemLib）。</td></tr>
                 <tr><td><code>set_swing_constants(kP, kI, kD, startI)</code></td><td><code>stuPID.swing</code> 專屬 PID；冇設自動沿用 turn 增益。</td></tr>
                 <tr><td><code>set_drive_slew(v)</code> / <code>set_turn_slew(v)</code></td><td>加速度限制（drive 只限前進力；turn ≥250 ≈ 唔限）。</td></tr>
-                <tr><td><code>set_drive_exit_conditions(s, s_ms, b, b_ms, v_ms)</code></td><td>直行到位帶（吋、毫秒）。</td></tr>
-                <tr><td><code>set_turn_exit_conditions(s, s_ms, b, b_ms, v_ms)</code></td><td>轉向與 swing 到位帶（度、毫秒）。</td></tr>
+                <tr><td><code>set_drive_exit_conditions(s, s_ms, b, b_ms, v_ms)</code></td><td>直行到位帶：<code>s</code> 細誤差（吋）、<code>s_ms</code> 細停留（ms）、<code>b</code> 大誤差（吋）、<code>b_ms</code> 大停留（ms）、<code>v_ms</code> 額外慢速計時（<code>0</code>＝關）。</td></tr>
+                <tr><td><code>set_turn_exit_conditions(s, s_ms, b, b_ms, v_ms)</code></td><td>轉向與 swing 到位帶：<code>s</code> 細誤差（度）、<code>s_ms</code>、<code>b</code> 大誤差（度）、<code>b_ms</code>、<code>v_ms</code>（<code>0</code>＝關）。</td></tr>
                 <tr><td><code>set_*_velocity_threshold(v)</code></td><td>每 10 ms 速度慢過此值先算 settle（drive／turn／heading）。</td></tr>
                 <tr><td><code>waitUntil(inches)</code> / <code>waitUntilAngle(deg)</code></td><td>配合 <code>async=true</code> 半途觸發機構。</td></tr>
                 <tr><td><code>waitUntilDone()</code></td><td>等所有動作清完；安全時限跟<strong>正在行嗰個動作自己嘅 timeout + 400 ms</strong>（包括 LemLib 動作）。</td></tr>
@@ -116,8 +116,8 @@
             <table>
                 <tr><th>方法</th><th>重點說明</th></tr>
                 <tr><td><code>getPose()</code> / <code>setPose(x, y, theta)</code></td><td>讀寫場地位姿（英吋、度）。</td></tr>
-                <tr><td><code>moveToPoint(x, y, timeout, params{}, async=true)</code></td><td>直線去點。尾參數支援 <code>headingLockDist=4</code>；目標 3″ 內停 300 ms 觸發 stall exit；入 7.5″ 內唔超過 <code>maxSpeed</code>。</td></tr>
-                <tr><td><code>moveToPose(x, y, theta, timeout, params{}, async=true)</code></td><td>曲線到位姿。尾參數預設 <code>maxLeadDist=12</code>、<code>headingLockDist=4</code>、<code>minSlipSpeed=40</code>（設 <code>0</code>＝原版 LemLib）；觸發 <code>lateralSmallExit</code> 後離目標 &lt;0.7″ 兼近乎停定即提早完成；3″ 內停 300 ms 觸發 stall exit。</td></tr>
+                <tr><td><code>moveToPoint(x, y, timeout, params{}, async=true)</code></td><td>直線去點。<code>params</code>：<code>{forwards=true, maxSpeed=127, minSpeed=0, earlyExitRange=0, headingLockDist=4}</code>。目標 3″ 內停 300 ms 觸發 stall exit；入 7.5″ 內唔超過 <code>maxSpeed</code>。</td></tr>
+                <tr><td><code>moveToPose(x, y, theta, timeout, params{}, async=true)</code></td><td>曲線到位姿。<code>params</code>：<code>{forwards=true, horizontalDrift=0, lead=0.6, maxSpeed=127, minSpeed=0, earlyExitRange=0, maxLeadDist=12, headingLockDist=4, minSlipSpeed=40}</code>（後三項設 <code>0</code>＝原版 LemLib；建議用具名寫法）。觸發 <code>lateralSmallExit</code> 後離目標 &lt;0.7″ 兼近乎停定即提早完成；3″ 內停 300 ms 觸發 stall exit。</td></tr>
                 <tr><td><code>turnToHeading</code> / <code>turnToPoint</code></td><td>兩邊 pivot 轉向（支援 <code>direction</code>／<code>minSpeed</code>／<code>earlyExitRange</code>）。</td></tr>
                 <tr><td><code>swingToHeading(theta, DriveSide, timeout, params{}, async)</code></td><td>鎖 <code>DriveSide::LEFT</code> 或 <code>RIGHT</code> 擺到絕對航向。</td></tr>
                 <tr><td><code>swingToPoint(x, y, DriveSide, timeout, params{}, async)</code></td><td>鎖一邊擺到面向場上點（支援 <code>forwards=false</code> 車尾對準）。</td></tr>
@@ -132,7 +132,8 @@
                 <tr><td><code>lemlib::Drivetrain</code></td><td><code>left, right, trackWidth", wheelDiameter, rpm, horizontalDrift</code></td></tr>
                 <tr><td><code>lemlib::TrackingWheel</code></td><td><code>encoder*, diameter, offset", gearRatio=1</code>（垂直左−右＋；水平後−前＋）</td></tr>
                 <tr><td><code>lemlib::OdomSensors</code></td><td><code>vert1, vert2, horiz1, horiz2, imu*</code>（冇裝傳 <code>nullptr</code>）</td></tr>
-                <tr><td><code>lemlib::ControllerSettings</code></td><td>LemLib 運動用嘅真實 lateral／angular 增益（唔好用 <code>unused_pid()</code>）。</td></tr>
+                <tr><td><code>lemlib::ControllerSettings</code></td><td>9 個參數（由左至右）：<code>kP, kI, kD, antiWindup, smallError, smallErrorTimeout, largeError, largeErrorTimeout, slew</code>（LemLib 運動用嘅真實增益，唔好用 <code>unused_pid()</code>）。</td></tr>
+                <tr><td><code>lemlib::ExpoDriveCurve</code></td><td><code>deadband, minOutput, curve</code>（例 <code>(3, 8, 1)</code>：死區 ±3、出死區最小電壓 8、<code>curve=1</code> 線性／<code>&gt;1</code> 低速更細膩）。</td></tr>
                 <tr><td><code>stu_compat::StuDrive</code></td><td><code>stuPID(chassis, drivetrain)</code></td></tr>
             </table>
         </div>
@@ -146,6 +147,8 @@
                 <tr><td><code>stu_init::calibrate()</code></td><td>校準 IMU 與追蹤輪（車身須靜止）。</td></tr>
                 <tr><td><code>stu_init::finish()</code></td><td>開手掣 <code>uiTask_fn</code>，並切換 <code>boot_debug.log</code> 至背景非同步寫卡（~0.1 s）。</td></tr>
                 <tr><td><code>driver::begin()</code></td><td>啟動單一 LVGL Brain UI（<code>ui_pages::begin()</code>）；放喺 <code>opcontrol()</code> 開頭。</td></tr>
+                <tr><td><code>driver::set_control_mode(mode)</code></td><td>設定手動模式（對應 <code>main.cpp</code> 頂部 <code>k_control_mode</code>）：<code>1</code> <code>Arcade</code>（左 Y+左 X）、<code>2</code> <code>SplitArcade</code>（左 Y+右 X）、<code>3</code> <code>Tank</code>（左 Y+右 Y）、<code>4</code> <code>Curvature</code>（左 Y+右 X 弧度）。</td></tr>
+                <tr><td><code>driver::set_steer_scale(scale)</code></td><td>設定轉向比例（預設 <code>0.75</code>，<code>main.cpp</code> 設 <code>k_steer_scale = 0.80</code>；<code>1.0</code>＝滿舵；Tank 無視）。</td></tr>
                 <tr><td><code>driver::tick()</code> / <code>driver::mechanisms_allowed()</code></td><td>每圈處理遙控／tuner／場控 teardown；結構按鍵只放喺 <code>mechanisms_allowed()</code> 內。</td></tr>
             </table>
         </div>
@@ -178,14 +181,16 @@
         <div class="table-wrap">
             <table>
                 <tr><th>API</th><th>說明</th></tr>
-                <tr><td><code>LiftSys(motors[], raiseGains, lowerGains, min, max)</code></td><td>port 只寫 <code>1..21</code>，反轉用 <code>reversed=true</code>；增益用 <code>stulib::gains(kp, ki, kd, settle, maxV, kg, slew)</code>。</td></tr>
+                <tr><td><code>LiftSys(motors[], raiseGains, lowerGains, min_pos, max_pos)</code></td><td>每個馬達為 <code>LiftMotor{port(1..21), reversed=false, gear_ratio=1.f, gearset=green, brake=HOLD}</code>；<code>min_pos, max_pos</code> 為軟限位（度）。</td></tr>
+                <tr><td><code>stulib::gains(kp, ki, kd, settle, max_voltage, kg, slew)</code></td><td>7 個參數：<code>kp</code> 比例推力、<code>ki</code> 積分（預設 0）、<code>kd</code> 煞車阻尼（預設 0）、<code>settle</code> 到位容差度數（預設 <code>2.f</code>）、<code>max_voltage</code> 最高電壓 0–127（預設 <code>127.f</code>；例 raise <code>100.f</code> / lower <code>60.f</code>）、<code>kg</code> 抗重力前饋（預設 0，上升為正）、<code>slew</code> 每 tick 起步柔化電壓上限（預設 0＝即時）。亦可用具名 <code>stulib::LiftGains{.kp=..., .max_voltage=...}</code>。</td></tr>
                 <tr><td><code>begin()</code></td><td>啟動升降臂背景控制 task。</td></tr>
-                <tr><td><code>teleop(up, down, upV, downV)</code> / <code>teleopAnalog(...)</code></td><td>手動控制＋硬軟限位；<code>teleopAnalog</code> 喺 <code>moveTo</code> 期間忽略搖桿，Hold 需過死區先接管。</td></tr>
-                <tr><td><code>moveTo(target, async=false, timeout=1500)</code></td><td>PID 去指定度數或具名位置，到位轉 HOLD＋FF（唔受 <code>alwaysCoast</code> 影響）。</td></tr>
-                <tr><td><code>moveTo(target, speed, async=false, timeout=1500)</code></td><td>限速版：<code>speed</code>（0–127）只限今次移動最高電壓（≤ gains <code>maxV</code>），轉 Hold 後恢復。</td></tr>
+                <tr><td><code>teleop(raise, lower, power_up=100.f, power_down=-1.f)</code></td><td>按鍵手動＋軟限位；<code>power_down &lt; 0</code> 同 <code>power_up</code>；同按或無按即鬆掣。</td></tr>
+                <tr><td><code>teleopAnalog(stick_raw, deadzone=20.f, scale_up=100/127, scale_down=-1.f, invert=false)</code></td><td>搖桿手動＋軟限位；<code>scale_down &lt; 0</code> 同 <code>scale_up</code>；<code>moveTo</code> 途中忽略搖桿，Hold 需過死區明顯推桿先接管。</td></tr>
+                <tr><td><code>moveTo(target, async=true, timeout_ms=0)</code></td><td>PID 去指定度數或具名位置（<code>async</code> 預設 <code>true</code>、<code>timeout_ms</code> 預設 <code>0</code> 不限時），到位轉 HOLD＋FF（唔受 <code>alwaysCoast</code> 影響）。</td></tr>
+                <tr><td><code>moveTo(target, speed, async=true, timeout_ms=0)</code></td><td>限速版：<code>speed</code>（0–127）只限今次移動最高電壓（≤ gains <code>max_voltage</code>），轉 Hold 後恢復。</td></tr>
                 <tr><td><code>alwaysCoast(bool)</code> / <code>setCoastBelow(deg)</code></td><td>手動永遠 COAST／低於指定角度額外 coast 防過熱。</td></tr>
-                <tr><td><code>addPosition(name, deg)</code> / <code>setPositionSource(rot[, gear])</code> / <code>setCosineFf(kg, off)</code></td><td>具名位置／外接 Rotation 感應器／旋轉臂餘弦抗重力。</td></tr>
-                <tr><td><code>waitUntilDone()</code> / <code>isSettled()</code> / <code>getPosition()</code> / <code>resetPosition()</code> / <code>getTemperature(i)</code></td><td>同步等待、到位查詢、讀寫位置與馬達溫度。</td></tr>
+                <tr><td><code>addPosition(name, deg)</code> / <code>setPositionSource(rot[, gear])</code> / <code>setCosineFf(kg, horizontal_deg=0)</code></td><td>具名位置／外接 Rotation 感應器（馬達軸需傳 <code>gear_ratio</code>）／旋轉臂餘弦抗重力。</td></tr>
+                <tr><td><code>waitUntilDone(timeout_ms=0)</code> / <code>isSettled()</code> / <code>getPosition()</code> / <code>resetPosition()</code> / <code>getTemperature(i)</code></td><td>同步等待、到位查詢、讀寫位置與馬達溫度。</td></tr>
             </table>
         </div>
 

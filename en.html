@@ -173,6 +173,10 @@
 <span class="pp">#include</span> <span class="st">"stulib/stu_init.hpp"</span>
 <span class="pp">#include</span> <span class="st">"stulib/pid_tuner.hpp"</span>
 
+<span class="co">// Driver mode (1=Arcade, 2=SplitArcade, 3=Tank, 4=Curvature) &amp; steering scale</span>
+<span class="kw">constexpr int</span> k_control_mode = <span class="num">1</span>;
+<span class="kw">constexpr double</span> k_steer_scale = <span class="num">0.80</span>;
+
 pros::Controller controller(pros::E_CONTROLLER_MASTER);
 pros::MotorGroup rightMotors({<span class="num">19</span>, <span class="num">20</span>}, pros::MotorGearset::blue);
 pros::MotorGroup leftMotors({-<span class="num">16</span>, -<span class="num">15</span>}, pros::MotorGearset::blue);
@@ -183,19 +187,68 @@ pros::Rotation verticalEnc(<span class="num">17</span>);
 lemlib::TrackingWheel horizontal(&amp;horizontalEnc, lemlib::Omniwheel::NEW_2, -<span class="num">4.2913</span>);
 lemlib::TrackingWheel vertical(&amp;verticalEnc, lemlib::Omniwheel::NEW_2, <span class="num">0.5118</span>);
 
-lemlib::Drivetrain drivetrain(&amp;leftMotors, &amp;rightMotors, <span class="num">10.5</span>, lemlib::Omniwheel::NEW_275, <span class="num">450</span>, <span class="num">2</span>);
+lemlib::Drivetrain drivetrain(
+    &amp;leftMotors, &amp;rightMotors,
+    <span class="num">10.5</span>,                        <span class="co">// trackWidth (inches)</span>
+    lemlib::Omniwheel::NEW_275,  <span class="co">// wheelDiameter</span>
+    <span class="num">450</span>,                         <span class="co">// wheel RPM</span>
+    <span class="num">2</span>                            <span class="co">// horizontalDrift (2 omni / 8 traction)</span>
+);
 lemlib::OdomSensors sensors(&amp;vertical, <span class="kw">nullptr</span>, &amp;horizontal, <span class="kw">nullptr</span>, &amp;imu);
 
-<span class="co">// Native LemLib PID (moveToPose / moveToPoint / turnTo* / swingTo*)</span>
-lemlib::ControllerSettings lateral_controller(<span class="num">8.9</span>, <span class="num">0</span>, <span class="num">3.2</span>, <span class="num">3</span>, <span class="num">0.5</span>, <span class="num">100</span>, <span class="num">1.5</span>, <span class="num">500</span>, <span class="num">20</span>);
-lemlib::ControllerSettings angular_controller(<span class="num">4.7</span>, <span class="num">0</span>, <span class="num">32</span>, <span class="num">3</span>, <span class="num">0.5</span>, <span class="num">100</span>, <span class="num">1</span>, <span class="num">500</span>, <span class="num">20</span>);
+<span class="co">// Driver stick curves (deadband, minOutput, curve)</span>
+lemlib::ExpoDriveCurve throttleCurve(<span class="num">3</span>, <span class="num">8</span>, <span class="num">1</span>);
+lemlib::ExpoDriveCurve steerCurve(<span class="num">3</span>, <span class="num">8</span>, <span class="num">1</span>);
 
-lemlib::Chassis chassis(drivetrain, lateral_controller, angular_controller, sensors);
+<span class="co">// Native LemLib PID (moveToPose / moveToPoint / turnTo* / swingTo*)</span>
+lemlib::ControllerSettings lateral_controller(
+    <span class="num">8.9</span>, <span class="num">0</span>, <span class="num">3.2</span>,   <span class="co">// kP, kI, kD</span>
+    <span class="num">3</span>,             <span class="co">// antiWindup (in)</span>
+    <span class="num">0.5</span>, <span class="num">100</span>,      <span class="co">// smallError (in), smallErrorTimeout (ms)</span>
+    <span class="num">1.5</span>, <span class="num">500</span>,      <span class="co">// largeError (in), largeErrorTimeout (ms)</span>
+    <span class="num">20</span>             <span class="co">// slew (max accel; 0 = off)</span>
+);
+lemlib::ControllerSettings angular_controller(
+    <span class="num">4.7</span>, <span class="num">0</span>, <span class="num">32</span>,    <span class="co">// kP, kI, kD</span>
+    <span class="num">3</span>,             <span class="co">// antiWindup (deg)</span>
+    <span class="num">0.5</span>, <span class="num">100</span>,      <span class="co">// smallError (deg), smallErrorTimeout (ms)</span>
+    <span class="num">1</span>, <span class="num">500</span>,        <span class="co">// largeError (deg), largeErrorTimeout (ms)</span>
+    <span class="num">20</span>             <span class="co">// slew</span>
+);
+
+lemlib::Chassis chassis(drivetrain, lateral_controller, angular_controller, sensors, &amp;throttleCurve, &amp;steerCurve);
 stu_compat::StuDrive stuPID(chassis, drivetrain);
 stu_compat::PidTuner pidTuner(stuPID);</code></pre>
         </div>
 
-        <h3 id="ch1-init">initialize() Boot Sequence</h3>
+        <h4>Drivetrain, TrackingWheel &amp; ExpoDriveCurve Parameters</h4>
+        <div class="table-wrap">
+            <table>
+                <tr><th>Object</th><th>Parameters (left to right)</th><th>Meaning &amp; Guidance</th></tr>
+                <tr><td><code>TrackingWheel</code></td><td><code>encoder, wheelDiameter, offset</code></td><td><code>encoder</code> = Rotation ptr; <code>wheelDiameter</code> = wheel size; <code>offset</code> = inches from center (vertical left−/right+, horizontal back−/front+).</td></tr>
+                <tr><td><code>Drivetrain</code></td><td><code>left, right, trackWidth, wheelDiameter, rpm, horizontalDrift</code></td><td><code>trackWidth</code> = center-to-center wheel width (in); <code>rpm</code> = wheel RPM (e.g. 600 × 36/48 = 450); <code>horizontalDrift</code> = <code>2</code> all-omni, <code>8</code> traction wheels.</td></tr>
+                <tr><td><code>OdomSensors</code></td><td><code>vert1, vert2, horiz1, horiz2, imu</code></td><td>Pass <code>nullptr</code> for unused wheel slots.</td></tr>
+                <tr><td><code>ExpoDriveCurve</code></td><td><code>deadband, minOutput, curve</code></td><td><code>deadband</code> (<code>3</code>) = stick deadzone; <code>minOutput</code> (<code>8</code>) = minimum power past deadzone; <code>curve</code> (<code>1</code>) = <code>1.0</code> linear, <code>&gt;1</code> finer low-speed control.</td></tr>
+            </table>
+        </div>
+
+        <h4><code>lemlib::ControllerSettings</code> — All 9 Parameters (left to right)</h4>
+        <div class="table-wrap">
+            <table>
+                <tr><th>#</th><th>Parameter</th><th>Unit (lateral / angular)</th><th>What it controls</th></tr>
+                <tr><td>1</td><td><code>kP</code></td><td>Proportional</td><td>Main driving strength; too low = sluggish, too high = oscillation.</td></tr>
+                <tr><td>2</td><td><code>kI</code></td><td>Integral</td><td>Clears tiny steady-state error; usually keep <code>0</code>.</td></tr>
+                <tr><td>3</td><td><code>kD</code></td><td>Derivative</td><td>Braking/damping to reduce overshoot.</td></tr>
+                <tr><td>4</td><td><code>antiWindup</code></td><td>in / deg</td><td>Only accumulate <code>kI</code> when error is inside this band (<code>0</code> = off).</td></tr>
+                <tr><td>5</td><td><code>smallError</code></td><td>in / deg</td><td>Tight settle band (e.g. <code>0.5"</code> or <code>0.5°</code>).</td></tr>
+                <tr><td>6</td><td><code>smallErrorTimeout</code></td><td>ms</td><td>Time inside <code>smallError</code> to finish (e.g. <code>100 ms</code>).</td></tr>
+                <tr><td>7</td><td><code>largeError</code></td><td>in / deg</td><td>Wider fallback band (e.g. <code>1.5"</code> or <code>1°</code>) so small friction doesn't hang.</td></tr>
+                <tr><td>8</td><td><code>largeErrorTimeout</code></td><td>ms</td><td>Time inside <code>largeError</code> to finish (e.g. <code>500 ms</code>).</td></tr>
+                <tr><td>9</td><td><code>slew</code></td><td>voltage / 10 ms</td><td>Max acceleration step (e.g. <code>20</code>); <code>0</code> = unlimited.</td></tr>
+            </table>
+        </div>
+
+        <h3 id="ch1-init">initialize() Boot Sequence &amp; <code>stuPID</code> Settings</h3>
         <div class="code-card">
             <div class="code-card-head"><span>src/main.cpp · initialize()</span></div>
             <pre><code><span class="kw">void</span> <span class="fn">initialize</span>() {
@@ -209,22 +262,35 @@ stu_compat::PidTuner pidTuner(stuPID);</code></pre>
     stu_init::<span class="fn">calibrate</span>(); <span class="co">// Calibrate IMU + tracking wheels (hold still)</span>
 
     stuPID.<span class="fn">set_x_drive</span>(<span class="kw">false</span>);
+    <span class="co">// set_*_constants(kP, kI, kD, startI)</span>
     stuPID.<span class="fn">set_drive_constants</span>(<span class="num">9.95</span>, <span class="num">0</span>, <span class="num">9</span>, <span class="num">0</span>);   <span class="co">// linear drive</span>
     stuPID.<span class="fn">set_heading_constants</span>(<span class="num">4</span>, <span class="num">0</span>, <span class="num">10</span>, <span class="num">0</span>);    <span class="co">// drive heading hold</span>
     stuPID.<span class="fn">set_turn_constants</span>(<span class="num">2.2</span>, <span class="num">0</span>, <span class="num">13</span>, <span class="num">15</span>);    <span class="co">// in-place turn</span>
     stuPID.<span class="fn">set_swing_constants</span>(<span class="num">4.4</span>, <span class="num">0</span>, <span class="num">44</span>, <span class="num">15</span>);   <span class="co">// one-side swing (unset = turn; tune on bot)</span>
 
-    stuPID.<span class="fn">set_drive_slew</span>(<span class="num">12</span>);
-    stuPID.<span class="fn">set_turn_slew</span>(<span class="num">255</span>);
-    stuPID.<span class="fn">set_drive_exit_conditions</span>(<span class="num">0.5</span>, <span class="num">100</span>, <span class="num">2</span>, <span class="num">500</span>, <span class="num">0</span>);
-    stuPID.<span class="fn">set_turn_exit_conditions</span>(<span class="num">1</span>, <span class="num">100</span>, <span class="num">3</span>, <span class="num">250</span>, <span class="num">0</span>);
-    stuPID.<span class="fn">set_drive_velocity_threshold</span>(<span class="num">0.10</span>);
-    stuPID.<span class="fn">set_turn_velocity_threshold</span>(<span class="num">0.25</span>);
-    stuPID.<span class="fn">set_heading_velocity_threshold</span>(<span class="num">0.25</span>);
+    stuPID.<span class="fn">set_drive_slew</span>(<span class="num">12</span>);   <span class="co">// max +12 voltage / 10ms (forward power only)</span>
+    stuPID.<span class="fn">set_turn_slew</span>(<span class="num">255</span>);   <span class="co">// unlimited turn slew (≥250 ≈ off)</span>
+
+    <span class="co">// Exit: (small_err, small_t_ms, big_err, big_t_ms, vel_t_ms)</span>
+    stuPID.<span class="fn">set_drive_exit_conditions</span>(<span class="num">0.5</span>, <span class="num">100</span>, <span class="num">2</span>, <span class="num">500</span>, <span class="num">0</span>); <span class="co">// in, ms</span>
+    stuPID.<span class="fn">set_turn_exit_conditions</span>(<span class="num">1</span>, <span class="num">100</span>, <span class="num">3</span>, <span class="num">250</span>, <span class="num">0</span>);    <span class="co">// deg, ms</span>
+
+    <span class="co">// Velocity thresholds: must be slower than this per 10ms to count as settled</span>
+    stuPID.<span class="fn">set_drive_velocity_threshold</span>(<span class="num">0.10</span>);   <span class="co">// in / 10ms</span>
+    stuPID.<span class="fn">set_turn_velocity_threshold</span>(<span class="num">0.25</span>);    <span class="co">// deg / 10ms</span>
+    stuPID.<span class="fn">set_heading_velocity_threshold</span>(<span class="num">0.25</span>); <span class="co">// deg / 10ms</span>
 
     armLift.<span class="fn">begin</span>();
     stu_init::<span class="fn">finish</span>(); <span class="co">// Starts controller uiTask + async boot_debug.log</span>
 }</code></pre>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <tr><th>Function</th><th>Parameters</th></tr>
+                <tr><td><code>set_*_constants(kP, kI, kD, startI)</code></td><td><code>kP</code> proportional, <code>kI</code> integral, <code>kD</code> derivative damping, <code>startI</code> error threshold (in/deg) below which <code>kI</code> accumulates.</td></tr>
+                <tr><td><code>set_*_exit_conditions(s, s_ms, b, b_ms, v_ms)</code></td><td><code>s</code>/<code>s_ms</code> tight band &amp; hold time; <code>b</code>/<code>b_ms</code> wide fallback band &amp; hold time; <code>v_ms</code> extra slow-motion timer (<code>0</code> = off).</td></tr>
+                <tr><td><code>set_*_velocity_threshold(v)</code></td><td>Motion must move less than <code>v</code> (in or deg) per 10 ms to count as settled—prevents false exits while flying past the goal.</td></tr>
+            </table>
         </div>
 
         <h2 id="ch2-stupids">Chapter 2: StuDrive (<code>stuPID</code>) Control</h2>
@@ -247,6 +313,18 @@ stuPID.<span class="fn">drive</span>(<span class="num">12</span>, <span class="n
 <span class="co">// early_exit chaining: aims internally at 22", exits at 17" without stopping</span>
 stuPID.<span class="fn">drive</span>(<span class="num">17</span>, <span class="num">1500</span>, {<span class="num">127</span>, <span class="num">40</span>, <span class="num">5</span>});
 stuPID.<span class="fn">turn</span>(<span class="num">90</span>, <span class="num">800</span>, {<span class="num">110</span>});</code></pre>
+        </div>
+
+        <h4>Inside <code>StuPIDMotionParams {...}</code></h4>
+        <div class="table-wrap">
+            <table>
+                <tr><th>Order / Field</th><th>Default</th><th>Meaning</th></tr>
+                <tr><td>1. <code>maxSpeed</code></td><td><code>127</code></td><td>Max motor voltage (<code>0–127</code>). Short form <code>{100}</code> sets max speed only.</td></tr>
+                <tr><td>2. <code>minSpeed</code></td><td><code>0</code></td><td>Min motor voltage (<code>0–127</code>); <strong>only active when <code>early_exit &gt; 0</code></strong> to carry speed into the next move.</td></tr>
+                <tr><td>3. <code>early_exit</code></td><td><code>0</code></td><td>Chaining stretch (inches for <code>drive</code>, degrees for <code>turn</code>/<code>swing</code>). Stretches internal PID goal and exits at written goal without stopping.</td></tr>
+                <tr><td>4. <code>direction</code></td><td><code>TurnDir::shortest</code></td><td>For <code>turn</code>/<code>swing</code> only: <code>TurnDir::shortest</code>, <code>CW</code>, or <code>CCW</code>.</td></tr>
+                <tr><td>Named <code>.kP .kI .kD .startI</code></td><td>Current gains</td><td><strong>Named-only</strong> one-shot PID override; restored automatically when the motion finishes.</td></tr>
+            </table>
         </div>
 
         <h3 id="ch2-heading-swing">Heading Hold, Straight Launch &amp; Swing PID</h3>
@@ -282,25 +360,32 @@ stuPID.<span class="fn">waitUntilDone</span>();             <span class="co">// 
         <p><code>stuPID.waitUntilDone()</code> tracks the <strong>currently running motion's own timeout + 400 ms</strong> (including LemLib <code>moveToPose</code>), so a short prior move never cuts off a longer one.</p>
 
         <h2 id="ch3-lemlib">Chapter 3: LemLib Motion Commands</h2>
-        <p>Use LemLib for half-field runs and curved paths (<code>async</code> defaults to <code>true</code>; pass <code>false</code> to block). Gains come from <code>lateral_controller</code> / <code>angular_controller</code>.</p>
+        <p>Use LemLib for half-field runs and curved paths (<code>async</code> defaults to <code>true</code>; pass <code>false</code> to block). Gains come from <code>lateral_controller</code> / <code>angular_controller</code>. <strong>Prefer C++20 named fields <code>{.lead = 0.4, .maxSpeed = 120}</code></strong> so you never have to memorize parameter order.</p>
         <div class="code-card">
-            <div class="code-card-head"><span>moveToPose / moveToPoint</span></div>
-            <pre><code><span class="co">// moveToPose: forwards, drift, lead, max, min, earlyExit, maxLeadDist(12), headingLockDist(4), minSlipSpeed(40)</span>
-chassis.<span class="fn">moveToPose</span>(<span class="num">24</span>, <span class="num">24</span>, <span class="num">90</span>, <span class="num">2000</span>, {<span class="kw">true</span>, <span class="num">3</span>, <span class="num">0.4</span>, <span class="num">127</span>}, <span class="kw">false</span>);
+            <div class="code-card-head"><span>moveToPose / moveToPoint (Named Fields Recommended)</span></div>
+            <pre><code><span class="co">// Recommended named syntax: readable at a glance</span>
+chassis.<span class="fn">moveToPose</span>(<span class="num">24</span>, <span class="num">24</span>, <span class="num">90</span>, <span class="num">2000</span>, {.forwards = <span class="kw">true</span>, .horizontalDrift = <span class="num">3</span>, .lead = <span class="num">0.4</span>, .maxSpeed = <span class="num">127</span>}, <span class="kw">false</span>);
+chassis.<span class="fn">moveToPoint</span>(<span class="num">24</span>, <span class="num">33</span>, <span class="num">1200</span>, {.forwards = <span class="kw">true</span>, .maxSpeed = <span class="num">100</span>}, <span class="kw">false</span>);
 
-<span class="co">// moveToPoint: forwards, max, min, earlyExit, headingLockDist(4)</span>
-chassis.<span class="fn">moveToPoint</span>(<span class="num">24</span>, <span class="num">33</span>, <span class="num">1200</span>, {<span class="kw">true</span>, <span class="num">100</span>}, <span class="kw">false</span>);</code></pre>
+<span class="co">// Positional shorthand (same order as the table below)</span>
+chassis.<span class="fn">moveToPose</span>(<span class="num">24</span>, <span class="num">24</span>, <span class="num">90</span>, <span class="num">2000</span>, {<span class="kw">true</span>, <span class="num">3</span>, <span class="num">0.4</span>, <span class="num">127</span>}, <span class="kw">false</span>);</code></pre>
         </div>
+        <h4><code>MoveToPoseParams</code> (9 fields) &amp; <code>MoveToPointParams</code> (5 fields)</h4>
         <div class="table-wrap">
             <table>
-                <tr><th>StuLib Enhancement</th><th>Behavior</th></tr>
-                <tr><td><code>maxLeadDist</code> (default <code>12</code>)</td><td>Caps carrot distance behind target; <code>0</code> = stock LemLib. Lower = straighter, higher = wider arc.</td></tr>
-                <tr><td><code>headingLockDist</code> (default <code>4</code>)</td><td>Keeps aiming at target inside 7.5″ until 4″ before turning to final <code>theta</code>.</td></tr>
-                <tr><td><code>minSlipSpeed</code> (default <code>40</code>)</td><td>Floor for slip-speed clamp; drop to 25–30 if overshooting.</td></tr>
-                <tr><td>Near-target <code>maxSpeed</code></td><td>Inside 7.5″, never raises speed above your requested <code>maxSpeed</code>.</td></tr>
-                <tr><td>Fast Finish &amp; Stall Exit</td><td><code>moveToPose</code> finishes early after small exit when &lt;0.7″ and nearly stopped; both <code>moveTo*</code> stall-exit if stopped 300 ms inside 3″ (<code>stuPID.drive</code> intentionally has no stall exit for wall pushes).</td></tr>
+                <tr><th>Order (Pose / Point)</th><th>Field</th><th>Default</th><th>Meaning &amp; Tuning</th></tr>
+                <tr><td>1 / 1</td><td><code>forwards</code></td><td><code>true</code></td><td><code>true</code> = drive front-first; <code>false</code> = reverse.</td></tr>
+                <tr><td>2 / —</td><td><code>horizontalDrift</code></td><td><code>0</code> (use Drivetrain)</td><td>Cornering speed allowance (recommended <code>2–15</code>; <code>0</code> = Drivetrain value).</td></tr>
+                <tr><td>3 / —</td><td><code>lead</code></td><td><code>0.6</code></td><td>Carrot multiplier (<code>0–1</code>). Higher = curvier entry into target heading; lower = straighter.</td></tr>
+                <tr><td>4 / 2</td><td><code>maxSpeed</code></td><td><code>127</code></td><td>Max speed (<code>0–127</code>). StuLib strictly respects this even inside 7.5″.</td></tr>
+                <tr><td>5 / 3</td><td><code>minSpeed</code></td><td><code>0</code></td><td>Min speed (<code>0–127</code>) for non-stop chaining.</td></tr>
+                <tr><td>6 / 4</td><td><code>earlyExitRange</code></td><td><code>0</code></td><td>Exit distance in inches (<strong>only active when <code>minSpeed &gt; 0</code></strong>).</td></tr>
+                <tr><td>7 / —</td><td><code>maxLeadDist</code> ★</td><td><code>12</code></td><td>StuLib: caps carrot distance behind target (in) so long moves don't swing wide; <code>0</code> = stock LemLib.</td></tr>
+                <tr><td>8 / 5</td><td><code>headingLockDist</code> ★</td><td><code>4</code></td><td>StuLib: keeps aiming at target inside 7.5″ until 4″ before turning to final <code>theta</code> (or holding heading on <code>moveToPoint</code>).</td></tr>
+                <tr><td>9 / —</td><td><code>minSlipSpeed</code> ★</td><td><code>40</code></td><td>StuLib: floor for slip-speed clamp; drop to 25–30 if overshooting; <code>0</code> = stock LemLib.</td></tr>
             </table>
         </div>
+        <p><strong>Fast Finish &amp; Stall Exit:</strong> <code>moveToPose</code> finishes early after <code>lateralSmallExit</code> when &lt;0.7″ and nearly stopped; both <code>moveTo*</code> stall-exit if stopped 300 ms inside 3″ (<code>stuPID.drive</code> intentionally has no stall exit for wall pushes).</p>
 
         <h3 id="ch3-swingto"><code>turnToHeading</code> / <code>turnToPoint</code> / <code>swingTo*</code></h3>
         <figure class="docs-figure">
@@ -316,14 +401,32 @@ chassis.<span class="fn">swingToPoint</span>(<span class="num">45</span>, -<span
 
         <h2 id="ch4-reset">Chapter 4: Pose Correction (<code>wallReset</code> &amp; <code>getRealPose</code>)</h2>
         <h3>1. Wall Reset (<code>wallReset</code>)</h3>
-        <p>Drives at constant power into a wall until stall (<code>|vel|&lt;2</code> and &gt;2000 mA for ~100 ms), zeroes the axis (<code>'x'</code> → <code>Y=0</code>; <code>'y'</code> → <code>X=0</code>), writes <code>theta</code>, and restores <code>COAST</code>.</p>
+        <p>Drives at constant power into a wall until stall (<code>|vel|&lt;2</code> and &gt;2000 mA for ~100 ms), zeroes the axis, writes <code>theta</code>, and restores <code>COAST</code>.</p>
         <div class="code-card">
             <div class="code-card-head"><span>wallReset Example</span></div>
             <pre><code><span class="fn">wallReset</span>(<span class="st">'x'</span>, -<span class="num">30</span>, <span class="num">0</span>, <span class="num">800</span>); <span class="co">// reverse against Y=0 wall and set theta = 0°</span></code></pre>
         </div>
+        <div class="table-wrap">
+            <table>
+                <tr><th>Parameter</th><th>Type / Default</th><th>Meaning</th></tr>
+                <tr><td><code>axis</code></td><td><code>'x'</code> or <code>'y'</code></td><td><code>'x'</code> = squared on Y=0 wall → sets <strong>Y = 0</strong>; <code>'y'</code> = squared on X=0 wall → sets <strong>X = 0</strong>.</td></tr>
+                <tr><td><code>velocity</code></td><td><code>-127..127</code></td><td>Constant drive voltage into the wall (negative = reverse; typically <code>-30</code> to <code>-40</code>).</td></tr>
+                <tr><td><code>theta</code></td><td>degrees</td><td>Heading written to <code>chassis.setPose</code> once squared.</td></tr>
+                <tr><td><code>timeout_ms</code></td><td>default <code>1500</code></td><td>Max push time (ms) if stall is not reached.</td></tr>
+            </table>
+        </div>
 
         <h3 id="ch4-getrealpose">2. Relative Distance Reset (<code>getRealPose</code> with Auto-Side)</h3>
         <p>Relative formula: <code>expected − (actual_perp − golden) × side</code>—no CAD sensor offsets required (measuring <code>golden</code> once on Dash DIST includes the offset). <strong>Stop the robot first</strong>: each sensor takes 5 fresh samples (~80 ms), uses their median, and projects with <code>cos(α)</code> from <code>chassis.getPose().theta</code>.</p>
+        <div class="table-wrap">
+            <table>
+                <tr><th>Parameter</th><th>Type / Default</th><th>Meaning</th></tr>
+                <tr><td><code>expected</code></td><td>inches</td><td>Expected coordinate on that axis (also returned unchanged if the reading fails).</td></tr>
+                <tr><td><code>golden</code></td><td>inches</td><td>Reference reading copied from Brain Dash DIST when parked at the ideal spot.</td></tr>
+                <tr><td><code>sensor</code></td><td><code>pros::Distance&amp;</code></td><td>Which sensor to read: <code>dist_front</code> / <code>dist_back</code> / <code>dist_left</code> / <code>dist_right</code>.</td></tr>
+                <tr><td><code>side</code></td><td>default <code>0</code> (auto)</td><td><code>0</code> = auto-infer <code>+1</code> (N/E) or <code>-1</code> (S/W) from <code>theta</code> + mount; pass <code>+1</code>/<code>-1</code> to override.</td></tr>
+            </table>
+        </div>
 
         <div class="callout success">
             <div class="callout-icon">✨</div>
@@ -378,13 +481,25 @@ chassis.<span class="fn">setPose</span>(<span class="fn">getRealPose</span>(<spa
             </table>
         </div>
 
-        <h2 id="ch5-fsm">Chapter 5: Clean <code>opcontrol()</code> &amp; Mechanisms</h2>
+        <h2 id="ch5-fsm">Chapter 5: Clean <code>opcontrol()</code>, Drive Mode &amp; Mechanisms</h2>
         <p>Sticks, PID tuner, and practice shortcuts live in <code>src/stulib/driver.cpp</code>. Call <code>driver::begin()</code> once, <code>driver::tick()</code> every loop, and guard mechanism controls with <code>driver::mechanisms_allowed()</code>.</p>
+        <h3>Where to Change Manual Drive Mode (top of <code>src/main.cpp</code>)</h3>
+        <p>Change these two constants at the top of <code>src/main.cpp</code>—<code>opcontrol()</code> passes them to <code>driver::set_control_mode</code> and <code>driver::set_steer_scale</code> automatically:</p>
+        <div class="table-wrap">
+            <table>
+                <tr><th>Constant / Value</th><th>Mode</th><th>Stick Mapping &amp; Notes</th></tr>
+                <tr><td><code>k_control_mode = 1</code></td><td><code>Arcade</code> (default)</td><td>Left Y throttle, Left X turn.</td></tr>
+                <tr><td><code>k_control_mode = 2</code></td><td><code>SplitArcade</code></td><td>Left Y throttle, Right X turn (auto-disables right-stick-X practice menu switch).</td></tr>
+                <tr><td><code>k_control_mode = 3</code></td><td><code>Tank</code></td><td>Left Y left wheels, Right Y right wheels (<code>k_steer_scale</code> ignored).</td></tr>
+                <tr><td><code>k_control_mode = 4</code></td><td><code>Curvature</code></td><td>Left Y throttle, Right X turn curvature (auto-disables right-stick-X practice menu switch).</td></tr>
+                <tr><td><code>k_steer_scale = 0.80</code></td><td>Steering scale</td><td>Steering sensitivity for Arcade / Split / Curvature (<code>1.0</code> = full, <code>0.80</code> = 80%).</td></tr>
+            </table>
+        </div>
         <div class="code-card">
             <div class="code-card-head"><span>src/main.cpp · opcontrol()</span></div>
             <pre><code><span class="kw">void</span> <span class="fn">opcontrol</span>() {
-    stuPID.<span class="fn">force_idle</span>();
-    driver::<span class="fn">begin</span>(); <span class="co">// Starts single-task LVGL Brain UI (ui_pages::begin)</span>
+    stuPID.<span class="fn">force_idle</span>(); <span class="co">// Clears any leftover auton motion for full-speed teleop</span>
+    driver::<span class="fn">begin</span>();      <span class="co">// Starts single-task LVGL Brain UI (ui_pages::begin)</span>
     driver::<span class="fn">set_control_mode</span>(<span class="kw">static_cast</span>&lt;driver::ControlMode&gt;(k_control_mode));
     driver::<span class="fn">set_steer_scale</span>(k_steer_scale);
 
@@ -394,7 +509,13 @@ chassis.<span class="fn">setPose</span>(<span class="fn">getRealPose</span>(<spa
         <span class="kw">if</span> (driver::<span class="fn">mechanisms_allowed</span>()) {
             <span class="fn">pneumaticsBtn</span>(); <span class="co">// customs/controls.cpp</span>
             <span class="kw">if</span> (controller.<span class="fn">get_digital_new_press</span>(DIGITAL_Y)) armLift.<span class="fn">moveTo</span>(<span class="st">"max"</span>, <span class="kw">true</span>);
-            armLift.<span class="fn">teleopAnalog</span>(controller.<span class="fn">get_analog</span>(pros::E_CONTROLLER_ANALOG_RIGHT_Y), <span class="num">20.f</span>, <span class="num">100.f</span>/<span class="num">127.f</span>, <span class="num">50.f</span>/<span class="num">127.f</span>, <span class="kw">false</span>);
+            armLift.<span class="fn">teleopAnalog</span>(
+                controller.<span class="fn">get_analog</span>(pros::E_CONTROLLER_ANALOG_RIGHT_Y),
+                <span class="num">20.f</span>,         <span class="co">// deadzone: ignore ±20 stick noise</span>
+                <span class="num">100.f</span>/<span class="num">127.f</span>,  <span class="co">// scale_up: full stick up = 100V</span>
+                <span class="num">50.f</span>/<span class="num">127.f</span>,   <span class="co">// scale_down: full stick down = 50V</span>
+                <span class="kw">false</span>         <span class="co">// invert: false = normal, true = swap up/down</span>
+            );
         }
         pros::<span class="fn">delay</span>(<span class="num">20</span>);
     }
@@ -447,15 +568,20 @@ stuPID.<span class="fn">drive</span>(<span class="num">14</span>, <span class="n
         </ul>
 
         <h2 id="ch8-liftsys">Chapter 8: Lift Arm (<code>stulib::LiftSys</code>)</h2>
-        <p>Units are output degrees (raise = increasing angle). Ports <code>1..21</code> only; reverse via <code>reversed = true</code>; separate raise and lower gains.</p>
+        <p>Units are output degrees (raise = increasing angle). Ports <code>1..21</code> only; reverse via <code>reversed = true</code>; separate raise (<code>error ≥ 0</code>) and lower (<code>error &lt; 0</code>) gains.</p>
         <div class="code-card">
-            <div class="code-card-head"><span>stulib::LiftSys Example</span></div>
-            <pre><code><span class="kw">constexpr float</span> k_arm_gear = <span class="num">12.f</span> / <span class="num">60.f</span>;
+            <div class="code-card-head"><span>stulib::LiftSys Example (with Named LiftGains Option)</span></div>
+            <pre><code><span class="kw">constexpr float</span> k_arm_gear = <span class="num">12.f</span> / <span class="num">60.f</span>; <span class="co">// 12T driving 60T (1:5 reduction)</span>
 stulib::LiftSys armLift(
-    {{<span class="num">9</span>, <span class="kw">false</span>, k_arm_gear}, {<span class="num">3</span>, <span class="kw">false</span>, k_arm_gear}},
-    stulib::<span class="fn">gains</span>(<span class="num">8.f</span>, <span class="num">0</span>, <span class="num">5.f</span>, <span class="num">2.f</span>, <span class="num">100.f</span>, <span class="num">12.f</span>, <span class="num">10.f</span>), <span class="co">// raise</span>
-    stulib::<span class="fn">gains</span>(<span class="num">8.f</span>, <span class="num">0</span>, <span class="num">5.f</span>, <span class="num">2.f</span>, <span class="num">60.f</span>,  <span class="num">12.f</span>, <span class="num">10.f</span>), <span class="co">// lower</span>
-    <span class="num">0.f</span>, <span class="num">85.f</span>);
+    {{<span class="num">9</span>, <span class="kw">false</span>, k_arm_gear}, {<span class="num">3</span>, <span class="kw">false</span>, k_arm_gear}}, <span class="co">// {port, reversed, gear_ratio}</span>
+    <span class="co">// gains(kp,  ki,   kd,  settle, maxV,  kg,   slew)</span>
+    stulib::<span class="fn">gains</span>(<span class="num">8.f</span>, <span class="num">0.f</span>, <span class="num">5.f</span>, <span class="num">2.f</span>, <span class="num">100.f</span>, <span class="num">12.f</span>, <span class="num">10.f</span>), <span class="co">// raise</span>
+    stulib::<span class="fn">gains</span>(<span class="num">8.f</span>, <span class="num">0.f</span>, <span class="num">5.f</span>, <span class="num">2.f</span>, <span class="num">60.f</span>,  <span class="num">12.f</span>, <span class="num">10.f</span>), <span class="co">// lower (gentler cap)</span>
+    <span class="num">0.f</span>, <span class="num">85.f</span>                                            <span class="co">// soft limits: min_pos=0°, max_pos=85°</span>
+);
+
+<span class="co">// Prefer self-documenting C++20 named fields? Identical result:</span>
+<span class="co">// stulib::LiftGains{.kp = 8.f, .kd = 5.f, .settle_deg = 2.f, .max_voltage = 100.f, .kg = 12.f, .slew = 10.f}</span>
 
 <span class="co">// initialize()</span>
 armLift.<span class="fn">begin</span>();
@@ -465,9 +591,35 @@ armLift.<span class="fn">addPosition</span>(<span class="st">"mid"</span>, <span
 armLift.<span class="fn">addPosition</span>(<span class="st">"max"</span>, <span class="num">85</span>);
 armLift.<span class="fn">setPositionSource</span>(arm_rot);
 
-<span class="co">// Auton (speed-limited moveTo: 0–127 voltage cap for this move only)</span>
-armLift.<span class="fn">moveTo</span>(<span class="st">"mid"</span>, <span class="num">60</span>, <span class="kw">true</span>, <span class="num">600</span>);
+<span class="co">// Auton: moveTo(target/name, [speed], async=true, timeout_ms=0)</span>
+armLift.<span class="fn">moveTo</span>(<span class="st">"mid"</span>, <span class="num">60</span>, <span class="kw">true</span>, <span class="num">600</span>); <span class="co">// speed cap 60V, async, 600ms timeout</span>
 armLift.<span class="fn">waitUntilDone</span>();</code></pre>
+        </div>
+
+        <h4><code>stulib::gains(kp, ki, kd, settle, max_voltage, kg, slew)</code> — All 7 Parameters</h4>
+        <div class="table-wrap">
+            <table>
+                <tr><th>#</th><th>Parameter (<code>LiftGains</code> field)</th><th>Default</th><th>Example (raise / lower)</th><th>Plain-English Meaning</th></tr>
+                <tr><td>1</td><td><code>kp</code></td><td><code>1.f</code></td><td><code>8.f</code> / <code>8.f</code></td><td><strong>Proportional gain:</strong> voltage per degree of error. Too low = fails to reach target; too high = bounces.</td></tr>
+                <tr><td>2</td><td><code>ki</code></td><td><code>0.f</code></td><td><code>0.f</code> / <code>0.f</code></td><td><strong>Integral gain:</strong> builds slowly to erase tiny steady error; usually keep <code>0</code> once <code>kg</code> is set.</td></tr>
+                <tr><td>3</td><td><code>kd</code></td><td><code>0.f</code></td><td><code>5.f</code> / <code>5.f</code></td><td><strong>Derivative damping:</strong> brakes near the goal to stop overshoot; too high = jitter.</td></tr>
+                <tr><td>4</td><td><code>settle</code> (<code>settle_deg</code>)</td><td><code>2.f</code></td><td><code>2.f</code> / <code>2.f</code></td><td><strong>Settle band (deg):</strong> once steady within ±2°, marks settled and enters Hold.</td></tr>
+                <tr><td>5</td><td><code>max_voltage</code></td><td><code>127.f</code></td><td><code>100.f</code> / <code>60.f</code></td><td><strong>Voltage cap (0–127):</strong> caps max speed—<strong>100 raising</strong> for punch, <strong>60 lowering</strong> so it doesn't slam down.</td></tr>
+                <tr><td>6</td><td><code>kg</code></td><td><code>0.f</code></td><td><code>12.f</code> / <code>12.f</code></td><td><strong>Gravity feedforward (0–127):</strong> constant upward lift against gravity (positive = raise). For pivot arms, use <code>setCosineFf(kg, horizontal_deg)</code>.</td></tr>
+                <tr><td>7</td><td><code>slew</code></td><td><code>0.f</code></td><td><code>10.f</code> / <code>10.f</code></td><td><strong>Launch slew (V / tick):</strong> max upward voltage ramp per tick (<code>0</code> = instant) to soften gear shock; slowing/reversing is uncapped.</td></tr>
+            </table>
+        </div>
+
+        <h4><code>LiftMotor</code>, <code>moveTo</code> &amp; Teleop Parameters</h4>
+        <div class="table-wrap">
+            <table>
+                <tr><th>Item</th><th>Parameters (left to right)</th><th>Meaning</th></tr>
+                <tr><td><code>LiftMotor</code></td><td><code>{port, reversed=false, gear_ratio=1.f, gearset=green, brake=HOLD}</code></td><td><code>port</code> <code>1..21</code> (no negative ports); <code>gear_ratio</code> = output deg / motor deg (e.g. <code>12.f/60.f</code>); default green 200 RPM cartridge.</td></tr>
+                <tr><td>Soft limits</td><td><code>min_pos, max_pos</code> (last 2 ctor args)</td><td>e.g. <code>0.f, 85.f</code>: blocks both manual and closed-loop motion outside 0°–85°.</td></tr>
+                <tr><td><code>moveTo(...)</code></td><td><code>(target, [speed], async=true, timeout_ms=0)</code></td><td><code>target</code> = deg or named string; optional <code>speed</code> (<code>0–127</code>) caps voltage for this move only (≤ <code>max_voltage</code>); <code>async</code> defaults <code>true</code>; <code>timeout_ms</code> defaults <code>0</code> (no timeout).</td></tr>
+                <tr><td><code>teleop(...)</code></td><td><code>(raise, lower, power_up=100.f, power_down=-1.f)</code></td><td>Button teleop: <code>power_down &lt; 0</code> uses <code>power_up</code>; both or neither pressed releases.</td></tr>
+                <tr><td><code>teleopAnalog(...)</code></td><td><code>(stick_raw, deadzone=20.f, scale_up=100/127, scale_down=-1.f, invert=false)</code></td><td>Stick teleop: deadzone, up/down scale (<code>&lt;0</code> uses <code>scale_up</code>), optional invert. Ignored during <code>moveTo</code>; requires clear deflection to leave Hold.</td></tr>
+            </table>
         </div>
 
         <section id="ch9-quiz">

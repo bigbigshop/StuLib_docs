@@ -100,8 +100,8 @@
                 <tr><td><code>set_turn_constants(kP, kI, kD, startI)</code></td><td><code>stuPID.turn</code> PID (separate from LemLib).</td></tr>
                 <tr><td><code>set_swing_constants(kP, kI, kD, startI)</code></td><td>Dedicated <code>stuPID.swing</code> PID; unset falls back to turn constants.</td></tr>
                 <tr><td><code>set_drive_slew(v)</code> / <code>set_turn_slew(v)</code></td><td>Acceleration limit (drive ramps forward power only; turn ≥250 ≈ unlimited).</td></tr>
-                <tr><td><code>set_drive_exit_conditions(s, s_ms, b, b_ms, v_ms)</code></td><td>Drive settle bands (inches, ms).</td></tr>
-                <tr><td><code>set_turn_exit_conditions(s, s_ms, b, b_ms, v_ms)</code></td><td>Turn and swing settle bands (degrees, ms).</td></tr>
+                <tr><td><code>set_drive_exit_conditions(s, s_ms, b, b_ms, v_ms)</code></td><td>Drive settle bands: <code>s</code> small err (in), <code>s_ms</code> small time (ms), <code>b</code> large err (in), <code>b_ms</code> large time (ms), <code>v_ms</code> extra slow timer (<code>0</code> = off).</td></tr>
+                <tr><td><code>set_turn_exit_conditions(s, s_ms, b, b_ms, v_ms)</code></td><td>Turn/swing settle bands: <code>s</code> small err (deg), <code>s_ms</code>, <code>b</code> large err (deg), <code>b_ms</code>, <code>v_ms</code> (<code>0</code> = off).</td></tr>
                 <tr><td><code>set_*_velocity_threshold(v)</code></td><td>Per-10 ms speed threshold for settling (drive / turn / heading).</td></tr>
                 <tr><td><code>waitUntil(inches)</code> / <code>waitUntilAngle(deg)</code></td><td>Mid-move triggers with <code>async=true</code>.</td></tr>
                 <tr><td><code>waitUntilDone()</code></td><td>Waits for motions to clear; safety timeout follows the <strong>running motion's own timeout + 400 ms</strong> (including LemLib moves).</td></tr>
@@ -116,8 +116,8 @@
             <table>
                 <tr><th>Method</th><th>Notes</th></tr>
                 <tr><td><code>getPose()</code> / <code>setPose(x, y, theta)</code></td><td>Read or write field pose (inches, degrees).</td></tr>
-                <tr><td><code>moveToPoint(x, y, timeout, params{}, async=true)</code></td><td>Point move. Trailing <code>headingLockDist=4</code>; 3″/300 ms stall exit; never exceeds caller <code>maxSpeed</code> inside 7.5″.</td></tr>
-                <tr><td><code>moveToPose(x, y, theta, timeout, params{}, async=true)</code></td><td>Curved pose move. Trailing defaults: <code>maxLeadDist=12</code>, <code>headingLockDist=4</code>, <code>minSlipSpeed=40</code> (<code>0</code> = stock LemLib); finishes early after <code>lateralSmallExit</code> when &lt;0.7″ and nearly stopped; 3″/300 ms stall exit.</td></tr>
+                <tr><td><code>moveToPoint(x, y, timeout, params{}, async=true)</code></td><td>Point move. <code>params</code>: <code>{forwards=true, maxSpeed=127, minSpeed=0, earlyExitRange=0, headingLockDist=4}</code>. 3″/300 ms stall exit; never exceeds caller <code>maxSpeed</code> inside 7.5″.</td></tr>
+                <tr><td><code>moveToPose(x, y, theta, timeout, params{}, async=true)</code></td><td>Curved pose move. <code>params</code>: <code>{forwards=true, horizontalDrift=0, lead=0.6, maxSpeed=127, minSpeed=0, earlyExitRange=0, maxLeadDist=12, headingLockDist=4, minSlipSpeed=40}</code> (last 3 = <code>0</code> for stock LemLib; named syntax recommended). Finishes early after <code>lateralSmallExit</code> when &lt;0.7″ and nearly stopped; 3″/300 ms stall exit.</td></tr>
                 <tr><td><code>turnToHeading</code> / <code>turnToPoint</code></td><td>Two-side pivot (supports <code>direction</code>, <code>minSpeed</code>, <code>earlyExitRange</code>).</td></tr>
                 <tr><td><code>swingToHeading(theta, DriveSide, timeout, params{}, async)</code></td><td>Lock <code>DriveSide::LEFT</code> or <code>RIGHT</code> and swing to absolute heading.</td></tr>
                 <tr><td><code>swingToPoint(x, y, DriveSide, timeout, params{}, async)</code></td><td>Lock one side and face a field point (<code>forwards=false</code> faces with back).</td></tr>
@@ -132,7 +132,8 @@
                 <tr><td><code>lemlib::Drivetrain</code></td><td><code>left, right, trackWidth", wheelDiameter, rpm, horizontalDrift</code></td></tr>
                 <tr><td><code>lemlib::TrackingWheel</code></td><td><code>encoder*, diameter, offset", gearRatio=1</code> (vertical left−/right+; horizontal back−/front+)</td></tr>
                 <tr><td><code>lemlib::OdomSensors</code></td><td><code>vert1, vert2, horiz1, horiz2, imu*</code> (<code>nullptr</code> if unused)</td></tr>
-                <tr><td><code>lemlib::ControllerSettings</code></td><td>Real lateral / angular gains for LemLib motions.</td></tr>
+                <tr><td><code>lemlib::ControllerSettings</code></td><td>9 params (left to right): <code>kP, kI, kD, antiWindup, smallError, smallErrorTimeout, largeError, largeErrorTimeout, slew</code> (real LemLib gains).</td></tr>
+                <tr><td><code>lemlib::ExpoDriveCurve</code></td><td><code>deadband, minOutput, curve</code> (e.g. <code>(3, 8, 1)</code>: ±3 deadzone, 8 min power, <code>curve=1</code> linear / <code>&gt;1</code> softer low speed).</td></tr>
                 <tr><td><code>stu_compat::StuDrive</code></td><td><code>stuPID(chassis, drivetrain)</code></td></tr>
             </table>
         </div>
@@ -146,6 +147,8 @@
                 <tr><td><code>stu_init::calibrate()</code></td><td>Calibrates IMU and tracking wheels (keep robot still).</td></tr>
                 <tr><td><code>stu_init::finish()</code></td><td>Starts controller-only <code>uiTask_fn</code> and switches <code>boot_debug.log</code> to async background writer (~0.1 s).</td></tr>
                 <tr><td><code>driver::begin()</code></td><td>Starts single-task LVGL Brain UI (<code>ui_pages::begin()</code>); call at top of <code>opcontrol()</code>.</td></tr>
+                <tr><td><code>driver::set_control_mode(mode)</code></td><td>Sets manual drive mode (configured via <code>k_control_mode</code> at top of <code>main.cpp</code>): <code>1</code> <code>Arcade</code>, <code>2</code> <code>SplitArcade</code>, <code>3</code> <code>Tank</code>, <code>4</code> <code>Curvature</code>.</td></tr>
+                <tr><td><code>driver::set_steer_scale(scale)</code></td><td>Sets steering scale (default <code>0.75</code>; <code>main.cpp</code> sets <code>k_steer_scale = 0.80</code>; <code>1.0</code> = full; ignored by Tank).</td></tr>
                 <tr><td><code>driver::tick()</code> / <code>driver::mechanisms_allowed()</code></td><td>Per-loop drive/tuner/field teardown; run mechanism buttons only when <code>mechanisms_allowed()</code>.</td></tr>
             </table>
         </div>
@@ -178,14 +181,16 @@
         <div class="table-wrap">
             <table>
                 <tr><th>API</th><th>Notes</th></tr>
-                <tr><td><code>LiftSys(motors[], raiseGains, lowerGains, min, max)</code></td><td>Ports <code>1..21</code> only, reverse via <code>reversed=true</code>; gains via <code>stulib::gains(kp, ki, kd, settle, maxV, kg, slew)</code>.</td></tr>
+                <tr><td><code>LiftSys(motors[], raiseGains, lowerGains, min_pos, max_pos)</code></td><td>Each motor is <code>LiftMotor{port(1..21), reversed=false, gear_ratio=1.f, gearset=green, brake=HOLD}</code>; <code>min_pos, max_pos</code> are soft limits in degrees.</td></tr>
+                <tr><td><code>stulib::gains(kp, ki, kd, settle, max_voltage, kg, slew)</code></td><td>7 params: <code>kp</code> proportional, <code>ki</code> integral (def 0), <code>kd</code> derivative damping (def 0), <code>settle</code> settle band in deg (def <code>2.f</code>), <code>max_voltage</code> cap 0–127 (def <code>127.f</code>; e.g. raise <code>100.f</code> / lower <code>60.f</code>), <code>kg</code> constant gravity FF (def 0, raise = +), <code>slew</code> launch ramp V/tick (def 0 = instant). Also supports named <code>stulib::LiftGains{.kp=..., .max_voltage=...}</code>.</td></tr>
                 <tr><td><code>begin()</code></td><td>Starts lift background control task.</td></tr>
-                <tr><td><code>teleop(up, down, upV, downV)</code> / <code>teleopAnalog(...)</code></td><td>Manual control + soft limits; <code>teleopAnalog</code> ignores stick during <code>moveTo</code> and requires clear deflection to leave Hold.</td></tr>
-                <tr><td><code>moveTo(target, async=false, timeout=1500)</code></td><td>PID to degrees or named position → HOLD + FF (unaffected by <code>alwaysCoast</code>).</td></tr>
-                <tr><td><code>moveTo(target, speed, async=false, timeout=1500)</code></td><td>Speed-limited move: <code>speed</code> (0–127) caps voltage for this move (≤ gains <code>maxV</code>); Hold restores normal cap.</td></tr>
+                <tr><td><code>teleop(raise, lower, power_up=100.f, power_down=-1.f)</code></td><td>Button teleop + soft limits; <code>power_down &lt; 0</code> uses <code>power_up</code>; both or neither releases.</td></tr>
+                <tr><td><code>teleopAnalog(stick_raw, deadzone=20.f, scale_up=100/127, scale_down=-1.f, invert=false)</code></td><td>Stick teleop + soft limits; <code>scale_down &lt; 0</code> uses <code>scale_up</code>; ignored during <code>moveTo</code>, requires clear deflection to leave Hold.</td></tr>
+                <tr><td><code>moveTo(target, async=true, timeout_ms=0)</code></td><td>PID to degrees or named position (defaults <code>async=true</code>, <code>timeout_ms=0</code> unlimited) → HOLD + FF (unaffected by <code>alwaysCoast</code>).</td></tr>
+                <tr><td><code>moveTo(target, speed, async=true, timeout_ms=0)</code></td><td>Speed-limited move: <code>speed</code> (0–127) caps voltage for this move (≤ gains <code>max_voltage</code>); Hold restores normal cap.</td></tr>
                 <tr><td><code>alwaysCoast(bool)</code> / <code>setCoastBelow(deg)</code></td><td>Manual always COAST / extra low-angle coast against stall heat.</td></tr>
-                <tr><td><code>addPosition(name, deg)</code> / <code>setPositionSource(rot[, gear])</code> / <code>setCosineFf(kg, off)</code></td><td>Named poses / external Rotation sensor / cosine gravity feedforward.</td></tr>
-                <tr><td><code>waitUntilDone()</code> / <code>isSettled()</code> / <code>getPosition()</code> / <code>resetPosition()</code> / <code>getTemperature(i)</code></td><td>Sync wait, settle check, position read/reset, motor temperature.</td></tr>
+                <tr><td><code>addPosition(name, deg)</code> / <code>setPositionSource(rot[, gear])</code> / <code>setCosineFf(kg, horizontal_deg=0)</code></td><td>Named poses / external Rotation sensor (pass <code>gear_ratio</code> if on motor shaft) / cosine gravity FF.</td></tr>
+                <tr><td><code>waitUntilDone(timeout_ms=0)</code> / <code>isSettled()</code> / <code>getPosition()</code> / <code>resetPosition()</code> / <code>getTemperature(i)</code></td><td>Sync wait, settle check, position read/reset, motor temperature.</td></tr>
             </table>
         </div>
 
