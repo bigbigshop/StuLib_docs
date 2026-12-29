@@ -1,2097 +1,513 @@
 <!DOCTYPE html>
-<html lang="zh-HK" data-lang="zh" data-docs-version="stable">
+<html lang="zh-HK" data-lang="zh">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EzLib說明書</title>
+    <title>StuLib 1.0.0 · Student Centred Library 說明書</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Noto+Sans+HK:wght@400;500;700;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=20261229b">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+HK:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css?v=20261229s1">
 </head>
 <body>
 
-    <div class="version-bar" aria-label="Docs controls">
-        <span class="version-bar-label">Lang</span>
-        <select id="docs-lang" aria-label="Language">
-            <option value="zh" selected>繁體中文</option>
-            <option value="en">English</option>
-        </select>
-        <span class="version-bar-label">Version</span>
-        <select id="docs-version" aria-label="Select EzLib docs version">
-            <option value="stable" selected>stable</option>
-            <option value="2.4.0">beta (2.4.0)</option>
-            <option value="2.3.3">beta (2.3.3)</option>
-            <option value="2.3.1">beta (2.3.1)</option>
-            <option value="beta">beta (2.3.0)</option>
-            <option value="2.0.1">2.0.1</option>
-            <option value="2.0.0">2.0.0</option>
-        </select>
+<header class="topbar">
+    <div class="topbar-left">
+        <button id="menu-btn" class="menu-btn" aria-label="目錄選單"><i class="fas fa-bars"></i></button>
+        <a href="/" class="brand">
+            <span class="brand-mark">SL</span>
+            <span>StuLib</span>
+            <span class="brand-badge">v1.0.0</span>
+        </a>
+        <nav class="topbar-nav" aria-label="主導航">
+            <a href="/" class="top-link active">教學手冊</a>
+            <a href="/api.html" class="top-link">API 速查</a>
+            <a href="/archived/" class="top-link archive-pill"><i class="fas fa-box-archive"></i> Archived (EzLib)</a>
+        </nav>
     </div>
+    <div class="topbar-right">
+        <div class="lang-switch" aria-label="語言切換">
+            <a href="/" class="active">中文</a>
+            <a href="/en.html">EN</a>
+        </div>
+        <button id="theme-toggle" class="icon-btn" aria-label="切換深淺模式"><i class="fas fa-moon"></i></button>
+    </div>
+</header>
 
-    <!-- Mobile Header (重新設計排版，防止 Icon 重疊) -->
-    <header class="mobile-header">
-        <div class="header-left-group">
-            <button id="mobile-menu-btn" class="mobile-menu-btn" title="選單">
-                <i class="fas fa-bars"></i>
-            </button>
-            <div class="header-title">
-                <span class="page-icon" style="font-size: 20px;">🤖</span>
-                <span class="header-text">EzLib · stable</span>
+<div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+<div class="layout">
+    <aside id="sidebar" class="sidebar">
+        <div class="sidebar-search">
+            <i class="fas fa-magnifying-glass"></i>
+            <input id="sidebar-filter" type="search" placeholder="搜尋章節…" aria-label="搜尋章節">
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">總覽</div>
+            <a href="#intro" class="nav-link">📘 序言與單位</a>
+            <a href="#preface" class="nav-link">⚠️ 使用前必讀警告</a>
+            <a href="#ch1-setup" class="nav-link">📦 第一章 · 安裝與開機設定</a>
+            <a href="#ch1-odom" class="nav-link">📡 Drivetrain / Odom / PID</a>
+            <a href="#ch1-init" class="nav-link">⚙️ initialize() 完整範例</a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">底盤運動</div>
+            <a href="#ch2-stupids" class="nav-link">🎯 第二章 · stuPID 控制</a>
+            <a href="#ch2-heading-swing" class="nav-link">🧭 鎖角度、起步與 Swing</a>
+            <a href="#ch2-async" class="nav-link">⏳ Async 與 waitUntilDone</a>
+            <a href="#ch3-lemlib" class="nav-link">🚀 第三章 · LemLib 移動</a>
+            <a href="#ch3-swingto" class="nav-link">↩️ turnTo / swingTo</a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">校正、機構與實戰</div>
+            <a href="#ch4-reset" class="nav-link">📏 第四章 · 座標校正</a>
+            <a href="#ch4-getrealpose" class="nav-link">✨ getRealPose 自動 side</a>
+            <a href="#ch5-fsm" class="nav-link">🎮 第五章 · opcontrol 與 FSM</a>
+            <a href="#ch6-auton" class="nav-link">📖 第六章 · 實戰 Auton</a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">工具與進階</div>
+            <a href="#ch7-tools" class="nav-link">🛠️ 第七章 · Dash 與調校器</a>
+            <a href="#ch7-sd" class="nav-link">💾 SD 卡 CSV 與除錯</a>
+            <a href="#ch8-liftsys" class="nav-link">🦾 第八章 · 升降臂 LiftSys</a>
+            <a href="#ch9-quiz" class="nav-link">🎤 第九章 · 裁判訪問自測</a>
+            <a href="#archived-space" class="nav-link">📦 Archived &amp; Changelog</a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">快速連結</div>
+            <a href="/api.html" class="nav-link">📚 API 速查手冊</a>
+            <a href="/archived/" class="nav-link">📦 舊版 EzLib (Archived)</a>
+        </div>
+    </aside>
+
+    <main class="content">
+        <section class="hero" id="intro">
+            <div class="hero-kicker">StuLib 1.0.0 · Student Centred Library</div>
+            <h1>StuLib 說明書</h1>
+            <p class="hero-sub">專為 VEX V5 競技隊伍設計嘅混合底盤與機構框架：結合 <strong>LemLib</strong> 曲線路徑、<strong>StuDrive (<code>stuPID</code>)</strong> 短距精準控制、自動方向距離重置、單一 LVGL Task 儀表板同 <code>stulib::LiftSys</code> 升降臂。</p>
+            <div class="hero-actions">
+                <a href="https://gofile.io/d/ltHiTh" target="_blank" class="btn btn-primary"><i class="fas fa-download"></i> 下載套件 zip</a>
+                <a href="#ch1-setup" class="btn btn-secondary"><i class="fas fa-rocket"></i> 由零開始</a>
+                <a href="/api.html" class="btn btn-secondary"><i class="fas fa-book"></i> API 速查</a>
+                <a href="/archived/" class="btn btn-archive"><i class="fas fa-box-archive"></i> Archived 舊版 EzLib</a>
+            </div>
+            <div class="hero-chips">
+                <span class="chip">分拆 PID（LemLib 獨立於 stuPID）</span>
+                <span class="chip">getRealPose 自動推斷 side</span>
+                <span class="chip">Brain 單一 LVGL Task</span>
+                <span class="chip">SD CSV：stupid_tune.csv</span>
+            </div>
+        </section>
+
+        <div class="card-grid">
+            <div class="card">
+                <div class="card-icon">📐</div>
+                <h4>單位與座標系</h4>
+                <p><code>stuPID.drive</code> 用<strong>英吋</strong>；<code>stuPID.turn</code> 用<strong>絕對航向（度）</strong>（0° 朝 +Y，順時針為正）；<code>timeout</code> 用<strong>毫秒</strong>。</p>
+            </div>
+            <div class="card">
+                <div class="card-icon">🧪</div>
+                <h4>線上模擬器</h4>
+                <p>實機調參前先試：<a href="https://pid.ykyle.eu" target="_blank">pid.ykyle.eu</a>（PID）同 <a href="https://vex.ykyle.eu/moveToPose" target="_blank">moveToPose 模擬器</a>。模擬器不代替場上實測。</p>
+            </div>
+            <div class="card">
+                <div class="card-icon">📦</div>
+                <h4>Archived 舊版空間</h4>
+                <p>舊版 <strong>EzLib（2.0.0 – 2.4.0）</strong>全部完整保留喺 <a href="/archived/">Archived 空間</a>，隨時可以翻查舊 API 與版本差異。</p>
             </div>
         </div>
-    </header>
 
-    <!-- Sidebar Navigation -->
-    <nav class="sidebar">
-        <div class="sidebar-header">目錄導航</div>
-        <div class="sidebar-theme-toggle">
-            <span class="theme-label">暗黑模式</span>
-            <button id="theme-toggle" class="theme-toggle-btn" title="切換暗黑模式">
-                <i class="fas fa-moon"></i>
-            </button>
-        </div>
-        
-        <div class="nav-group">
-            <a href="#intro" class="nav-link">📘 序言：系統核心理念</a>
-            <a href="#version-notes" class="nav-link">🏷️ 版本近況</a>
-            <a href="#changelog" class="nav-link">📜 Changelog</a>
-            <a href="#beta-split-pid" class="nav-link only-beta">🧪 beta · 分拆 PID</a>
-            <a href="#beta-231-motions" class="nav-link only-v231">🧪 2.3.1 · moveTo 改善</a>
-            <a href="#beta-233-updates" class="nav-link only-v233">🧪 2.3.3 · 鎖向／Swing／Reset</a>
-            <a href="#beta-240-reset" class="nav-link only-v240">🧪 2.4.0 · 自動 side 距離重置</a>
-            <a href="#preface" class="nav-link">⚠️ 序章：使用前必讀警告</a>
-            <a href="#ch0-start" class="nav-link">🚀 由零開始（推薦路徑）</a>
-        </div>
-        
-        <div class="nav-group">
-            <div style="padding: 0 20px; font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">第一章 · 宣告與 Chassis</div>
-            <a href="#ch1-install" class="nav-link">📦 安裝 EzLib（zip）</a>
-            <a href="#ch1-structure" class="nav-link">🗂️ 專案結構</a>
-            <a href="#ch1-declare" class="nav-link">🔌 宣告馬達／IMU</a>
-            <a href="#ch1-drivetrain" class="nav-link">🛞 Drivetrain（輪距／輪徑）</a>
-            <a href="#ch1-odom" class="nav-link">📡 OdomSensors／TrackingWheel</a>
-            <a href="#ch1-chassis" class="nav-link hide-on-beta">🧩 Chassis＋EzDrive</a>
-            <a href="#ch1-chassis-beta" class="nav-link only-beta">🧩 Chassis＋EzDrive（分拆）</a>
-            <a href="#ch1-setup" class="nav-link">⚙️ initialize() 開機設定</a>
-        </div>
-
-        <div class="nav-group">
-            <div style="padding: 0 20px; font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">第二章</div>
-            <a href="#ch2-ezdrive" class="nav-link">🎯 EzDrive 底盤 PID 控制</a>
-            <a href="#ch2-inline-pid" class="nav-link">📐 專屬距離的自訂 PID</a>
-            <a href="#ch2-slew-exit" class="nav-link">⏳ 非同步與 WaitUntil</a>
-        </div>
-
-        <div class="nav-group">
-            <div style="padding: 0 20px; font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">第三章</div>
-            <a href="#ch3-lemlib" class="nav-link">📍 LemLib 移動指令</a>
-            <a href="#ch3-movetopoint" class="nav-link">🎯 moveToPoint 直線移動</a>
-            <a href="#ch3-movetopose" class="nav-link">🚀 moveToPose 曲線姿態</a>
-            <a href="#ch3-turnto" class="nav-link">🧭 turnTo 轉向控制</a>
-            <a href="#ch3-swingto" class="nav-link">↩️ swingTo 單邊擺轉</a>
-        </div>
-
-        <div class="nav-group">
-            <div style="padding: 0 20px; font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">第四章</div>
-            <a href="#ch4-reset" class="nav-link">🧱 重置座標 (Reset Odometry)</a>
-            <a href="#ch4-wallreset" class="nav-link">💥 撞牆重置 (wallReset)</a>
-            <a href="#ch4-getrealpose" class="nav-link">📏 感測器相對校正 (getRealPose)</a>
-        </div>
-
-        <div class="nav-group">
-            <div style="padding: 0 20px; font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">第五章</div>
-            <a href="#ch5-fsm" class="nav-link">🔄 狀態機 (FSM) 與防卡死</a>
-        </div>
-
-        <div class="nav-group">
-            <div style="padding: 0 20px; font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">第六章</div>
-            <a href="#ch6-examples" class="nav-link">📖 實戰 Auto 寫法範例</a>
-            <a href="#ch6-workflow" class="nav-link">🧭 由推機到寫 Auton</a>
-            <a href="#ch6-auto-init" class="nav-link">🛑 1. 為何放棄自動對位？</a>
-            <a href="#ch6-skills" class="nav-link">🔥 2. Skills 完美混合連招</a>
-            <a href="#ch6-opcontrol" class="nav-link">🎮 3. 極度乾淨的 Opcontrol</a>
-        </div>
-
-        <div class="nav-group">
-            <div style="padding: 0 20px; font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">第七章</div>
-            <a href="#ch7-debug" class="nav-link">🛠️ 遙測與手制快捷鍵</a>
-            <a href="#ch7-dash" class="nav-link">🖥️ Brain Dash 主題</a>
-            <a href="#ch7-tuner" class="nav-link">🎛️ PID 調校器</a>
-            <a href="#ch7-console" class="nav-link since-v201">📟 Brain 右邊 CONSOLE</a>
-            <a href="#ch7-sd" class="nav-link">💾 SD 卡 CSV</a>
-            <a href="#ch7-monitor" class="nav-link">📱 Controller monitor</a>
-            <a href="#ch7-lvgl" class="nav-link">🖼️ standalone LVGL</a>
-        </div>
-
-        <div class="nav-group only-v202">
-            <div style="padding: 0 20px; font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">第八章 · 升降臂</div>
-            <a href="#ch8-liftsys" class="nav-link">🦾 升降臂（LiftSys）入門</a>
-        </div>
-
-        <div class="nav-group only-v201">
-            <div style="padding: 0 20px; font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">第八章 · Liftlib（archive）</div>
-            <a href="#ch8-liftlib" class="nav-link">🦾 升降臂（Liftlib）入門</a>
-        </div>
-
-        <div class="nav-group">
-            <div style="padding: 0 20px; font-size: 12px; color: var(--text-muted); margin-bottom: 5px;"><span class="only-v200">第八章</span><span class="only-v201">第九章</span><span class="only-v202">第九章</span></div>
-            <a href="#ch8-quiz" class="nav-link">🎤 裁判訪問練習</a>
-        </div>
-
-        <div class="nav-group">
-            <div style="padding: 0 20px; font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">參考</div>
-            <a href="/api.html" class="nav-link">📚 API 說明書</a>
-        </div>
-    </nav>
-
-    <!-- Main Content -->
-    <main class="content-container" id="scroll-area">
-        <div class="page-cover"></div>
-        
-        <div class="page-content">
-            <!-- Intro -->
-            <section id="intro">
-                <h1 class="page-title"><span class="page-icon">🤖</span>EzLib說明書</h1>
-                <p style="color: var(--text-muted); font-size: 18px; margin-top: -10px; margin-bottom: 20px;">專屬高階競技架構：LemLib + EzDrive 混合動力系統</p>
-                
-                <div class="callout success">
-                    <div class="callout-icon">📥</div>
-                    <div class="callout-content">
-                        <h4>下載 EzLib</h4>
-                        <p>點擊下方鏈接下載最新版本的 EzLib：<br>
-                        <a href="https://gofile.io/d/ltHiTh" target="_blank" style="color: var(--accent-blue); font-weight: 700;">下載 ezLib.zip</a></p>
-                        </div>
-                </div>
-
-                <div class="callout info">
-                    <div class="callout-icon">📌</div>
-                    <div class="callout-content">
-                        <h4>單位與座標系（必記）</h4>
-                        <ul>
-                            <li><code>ezPID.drive</code> 的距離單位是<strong>英吋 (inches)</strong>，沿該次呼叫開始時的航向計算——<strong>不是</strong>馬達度數。</li>
-                            <li><code>ezPID.turn</code> 的目標是<strong>絕對航向，單位為度</strong>。LemLib 航向以 0° 朝向 +Y，順時針為正。</li>
-                            <li><code>timeout</code> 單位是毫秒；時間屆滿後馬達停止，該次運動結束。</li>
-                            <li>位姿保留在 LemLib <code>chassis.getPose()</code>；馬達輸出與到位判斷都經過全域 <code>ezPID</code>（<code>ez_compat::EzDrive</code>）。</li>
-                        </ul>
-                        <p>線上輔助：<a href="https://pid.ykyle.eu" target="_blank" style="color: var(--accent-blue); font-weight: 700;">pid.ykyle.eu</a>（PID）、<a href="https://vex.ykyle.eu/moveToPose" target="_blank" style="color: var(--accent-blue); font-weight: 700;">moveToPose 模擬器</a>。模擬器不代替場上／SD CSV 實測。</p>
-                    </div>
-                </div>
-
-                                <div id="version-notes">
-                <div class="callout info">
-                    <div class="callout-icon">🏷️</div>
-                    <div class="callout-content">
-                        <h4>說明書版本</h4>
-                        <p>而家睇嘅係 <strong>stable</strong> 教學。改動摘要見<a href="#changelog">Changelog</a>；右上角可切 <strong>beta (2.4.0)</strong>（距離重置自動 <code>side</code>）、<strong>beta (2.3.3)</strong>（鎖向／Swing／距離重置）、<strong>beta (2.3.1)</strong>（moveTo 改善）、<strong>beta (2.3.0)</strong>（early exit／分拆 PID）或舊檔 <strong>2.0.1</strong>／<strong>2.0.0</strong>。</p>
-                    </div>
-                </div>
-                <div class="callout warning only-beta">
-                    <div class="callout-icon">🧪</div>
-                    <div class="callout-content">
-                        <h4>beta 視圖（EzLib 2.3.0）</h4>
-                        <p>沿用 2.2.0 <strong>分拆 PID</strong>，再加 <code>drive</code>／<code>turn</code>／<code>swing</code> early exit，同 Brain 上分開嘅 ezPID／LemLib tuner。詳見 <a href="#changelog">Changelog</a>。</p>
-                    </div>
-                </div>
-                <div class="callout warning only-v231">
-                    <div class="callout-icon">🧪</div>
-                    <div class="callout-content">
-                        <h4>beta 視圖（EzLib 2.3.1）</h4>
-                        <p>喺 2.3.0 之上：<code>moveToPose</code>／<code>moveToPoint</code> 加快同準啲（carrot 上限、近距離持續瞄點、slip 最低速、stall exit）；<code>ezPID.drive</code> 全速時航向修正唔再被截一半。<strong>唔</strong>喺 <code>ezPID.drive</code> 加 stall exit。Branch <code>Ezlib_2.3.1</code>。</p>
-                    </div>
-                </div>
-                <div class="callout warning only-v233">
-                    <div class="callout-icon">🧪</div>
-                    <div class="callout-content">
-                        <h4>beta 視圖（EzLib 2.3.3 · 含 2.3.2）</h4>
-                        <p>喺 2.3.1 之上：<code>ezPID.drive</code> 預設跟實際起步角度、新增 <code>set_target_heading()</code> 鎖死角度、起步左右一齊加速；<code>ezPID.swing</code> 獨立 PID（<code>set_swing_constants</code>）＋鎖定邊用 <code>HOLD</code>；<code>moveToPose</code> 收尾加快、近目標尊重 <code>maxSpeed</code>；<code>waitUntilDone()</code> 改跟當前動作自己嘅 timeout；<code>getRealPose</code> 改即場 5 次中位數＋差太遠拒絕（<code>setMaxModDistance</code>／<code>distResetOk</code>）；Brain UI 單一 LVGL task ＋ <code>boot_debug.log</code> 背景寫卡。Branch <code>Ezlib_2.3.3</code>。</p>
-                    </div>
-                </div>
-                <div class="callout warning only-v240">
-                    <div class="callout-icon">🧪</div>
-                    <div class="callout-content">
-                        <h4>beta 視圖（EzLib 2.4.0 · distance reset updated）</h4>
-                        <p>喺 2.3.3 之上：<code>getRealPose(expected, golden, sensor)</code> 可省略第 4 個參數 <code>side</code>，程式會按當刻 <code>chassis.getPose().theta</code> ＋感應器安裝方向自動判斷北／東 <code>+1</code> 或南／西 <code>-1</code>（舊 4 參數寫法照常兼容，傳 <code>+1</code>／<code>-1</code> 可覆寫）。<code>boot_debug.log</code> 亦會記錄實際使用嘅 <code>side</code>。Branch <code>Ezlib_2.4.0</code>。</p>
-                    </div>
-                </div>
-                <div class="callout success only-v200">
-                    <div class="callout-icon">📂</div>
-                    <div class="callout-content">
-                        <h4>Archive：2.0.0 視圖</h4>
-                        <p>顯示早期底盤／Dash／PID 說明（未含 LiftSys／CONSOLE）。完整差異見<a href="#changelog">Changelog</a>。</p>
-                    </div>
-                </div>
-                <div class="callout success only-v201">
-                    <div class="callout-icon">📂</div>
-                    <div class="callout-content">
-                        <h4>Archive：2.0.1 視圖</h4>
-                        <p>顯示 Liftlib 升降同 CONSOLE 相關說明。現時建議用 stable 嘅 LiftSys。差異見<a href="#changelog">Changelog</a>。</p>
-                    </div>
-                </div>
-                </div>
-
-            <!-- Preface: Warning Section -->
-            <section id="preface">
-                <h1 class="page-title"><span class="page-icon">⚠️</span>使用前必讀：重要警告</h1>
-                <p style="color: var(--text-muted); font-size: 18px; margin-top: -10px; margin-bottom: 20px;">在使用 EzLib 之前，請務必仔細閱讀以下內容</p>
-                
-                <div class="callout warning">
-                    <div class="callout-icon">⚠️</div>
-                    <div class="callout-content">
-                        <h4>⚠️ 重要警告</h4>
-                        <p>本章內容包含<strong>強烈建議</strong>遵守的關鍵注意事項。跳過本章可能導致嚴重後果。</p>
-                    </div>
-                </div>
-                
-                <div class="callout danger">
-                    <div class="callout-icon">💀</div>
-                    <div class="callout-content">
-                        <h4>請先理解再使用，否則必被 G4</h4>
-                        <p>在使用本套 EzLib 架構之前，你<strong>必須</strong>徹底理解以下核心概念：</p>
-                        <ul>
-                            <li><strong>LemLib 的 Odometry 原理與限制</strong>：為什麼它會產生累積誤差？</li>
-                            <li><strong>EzDrive 的 PID 控制邏輯</strong>：為何需要短距離精準控制（以英吋為單位）？</li>
-                            <li><strong>座標重置的時機與方法</strong>：何時需要 <code>wallReset</code>／<code>getRealPose</code>？</li>
-                            <li><strong>混合式架構的設計哲學</strong>：為何不能全程依賴單一方案？</li>
-                        </ul>
-                        <p>如果你<strong>沒有仔細閱讀並理解</strong>本說明書的內容，就直接使用本套系統，我<strong>強烈預期</strong>你會在比賽中被 G4。這不是威脅，而是對你跳過理解步驟的必然結果。</p>
-                        <p><strong>理解 → 懂原理 → 再使用</strong>。這是你避免被 G4 的唯一途徑。</p>
-                    </div>
-                </div>
-                
-                <div style="text-align: center; margin: 30px 0;">
-                    <img src="G4.jpg" alt="G4 Warning" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
-                </div>
-                
-                <div class="callout success">
-                    <div class="callout-icon">📝</div>
-                    <div class="callout-content">
-                        <h4>學習路徑建議（請順次序）</h4>
-                        <p>由<strong>宣告／init</strong>開始，唔使來回切 LemLib 官網：</p>
-                        <ol>
-                            <li><a href="#ch0-start">由零開始</a> → 下載／開專案</li>
-                            <li><a href="#ch1-declare">宣告馬達／IMU</a> → <a href="#ch1-drivetrain">Drivetrain</a> → <a href="#ch1-odom">OdomSensors／TrackingWheel offset</a> → <a href="#ch1-chassis">Chassis＋EzDrive</a></li>
-                            <li><a href="#ch1-setup"><code>initialize()</code></a> 校準同 PID 數字</li>
-                            <li>第二章 EzDrive → 第三章 LemLib 移動 → 第四章 reset</li>
-                            <li>實戰 auton／Dash／LiftSys；查細節去<a href="/api.html">API 說明書</a></li>
-                            <li>用<a href="#ch8-quiz">裁判訪問練習</a>自測（≥90%＝熟用）</li>
-                        </ol>
-                    </div>
-                </div>
-            </section>
-                
-                <div class="callout danger">
-                    <div class="callout-icon">🚨</div>
-                    <div class="callout-content">
-                        <h4>為什麼不能全程依賴 LemLib？</h4>
-                        <p>LemLib 的 Odometry (里程計) 非常強大，但<strong>絕對不能全程單靠它跑完 15/60 秒的 Auto</strong>。在實際比賽中，底盤碰撞、輪胎打滑、重心轉移，都會產生<strong>累積誤差 (Accumulated Error)</strong>。如果全程只信賴開局的 (0,0) 座標，到了中後段必定會出現嚴重的座標偏移 (Drift)。</p>
-                    </div>
-                </div>
-
-                <p>因此，本套系統採用了<strong>混合式架構</strong>：我們利用 LemLib 來處理複雜的曲線／長距追蹤 (<code>moveToPose</code> 等)，同時必須結合我們自訂的 <strong>EzDrive (<code>ezPID</code>)</strong> 來執行極高精度的短距離直線／轉向 PID，並在關鍵時刻強制執行<strong>座標重置</strong>（<code>wallReset</code>／<code>getRealPose</code>）。只有這樣，才能確保 Auto 百發百中。</p>
-            </section>
-
-            <div class="section-divider"></div>
-
-            <!-- Chapter 0: recommended path -->
-            <section id="ch0-start">
-                <h2>由零開始（推薦路徑）</h2>
-                <p style="color: var(--text-muted); margin-bottom: 16px;">跟住下面次序做，由宣告硬件到 <code>initialize()</code>，唔使來回切 <a href="https://lemlib.readthedocs.io/en/stable/tutorials/1_getting_started.html" target="_blank" style="color: var(--accent-blue);">LemLib Getting Started</a>／<a href="https://lemlib.readthedocs.io/en/stable/tutorials/2_configuration.html" target="_blank" style="color: var(--accent-blue);">Configuration</a>——本頁已寫齊 chassis／odom／offset。細節查詢用<a href="/api.html">API 說明書</a>。</p>
-                <ol>
-                    <li>下載 EzLib zip → 用 PROS 開專案（LemLib 已內含，唔使另裝）</li>
-                    <li>改 <code>main.cpp</code> 頂部：馬達 port、IMU、輪距、輪徑、odom</li>
-                    <li>組裝 <code>Drivetrain</code> → <code>OdomSensors</code> → <code>Chassis</code> → <code>ezPID</code></li>
-                    <li>喺 <code>initialize()</code>：<code>ez_init</code>／calibrate／set PID／LiftSys</li>
-                    <li>先手制郁車確認方向，再調 PID、寫 auton</li>
-                </ol>
-            </section>
-
-            <div class="section-divider"></div>
-
-            <!-- Chapter 1 -->
-            <h2 id="ch1-install">第一章：安裝 EzLib</h2>
-
-            <div class="callout success">
-                <div class="callout-icon">📥</div>
-                <div class="callout-content">
-                    <h4>直接裝 EzLib zip 就得</h4>
-                    <p><a href="https://gofile.io/d/ltHiTh" target="_blank" style="color: var(--accent-blue); font-weight: 700;">下載 ezLib.zip</a> → 解壓 → 用 PROS／VS Code 開呢個資料夾。完成。</p>
-                    <p>Zip 入面已包含 <strong>EzLib + LemLib + 範例 <code>main.cpp</code></strong>。後面會用到 <code>chassis</code>／odom 等 LemLib API，但<strong>唔使另外 <code>pros c apply LemLib</code></strong>——已經裝喺專案入面。</p>
-                </div>
-            </div>
-
-            <div class="callout info">
-                <div class="callout-icon">🛠️</div>
-                <div class="callout-content">
-                    <h4>唯一前提：VS Code＋PROS</h4>
-                    <p>用 <a href="https://code.visualstudio.com/" target="_blank" style="color: var(--accent-blue);">VS Code</a> 裝 <a href="https://marketplace.visualstudio.com/items?itemName=sigbots.pros" target="_blank" style="color: var(--accent-blue);">PROS</a> extension＋toolchain，先可以 build／upload。建議一併裝 <a href="https://marketplace.visualstudio.com/items?itemName=llvm-vs-code-extensions.vscode-clangd" target="_blank" style="color: var(--accent-blue);">clangd</a>。Kernel 跟 zip 內專案即可（範例 4.2.3）。</p>
-                </div>
-            </div>
-
-            <p>開檔後 <code>main.cpp</code> 頂部已有 <code>#include "lemlib/api.hpp"</code>；之後章節只教你<strong>改 port／輪距／odom／PID</strong>，唔使由空專案再裝庫。</p>
-
-            <div class="section-divider"></div>
-
-            <h3 id="ch1-structure">專案結構（你改邊度）</h3>
-            <div class="only-v200">
-            <table class="notion-table">
-                <tr><th>路徑</th><th>你要知咩</th></tr>
-                <tr><td><code>src/main.cpp</code></td><td>硬件宣告、chassis、PID、開機</td></tr>
-                <tr><td><code>include/customs/</code> + <code>src/customs/</code></td><td><strong>你寫嘅</strong>：auton、掣、機構</td></tr>
-                <tr><td><code>include/ezlib/</code></td><td>庫（通常唔改）</td></tr>
-            </table>
-            </div>
-            <div class="only-v201">
-            <table class="notion-table">
-                <tr><th>你想改咩</th><th>去邊</th></tr>
-                <tr><td>auton／掣／氣壓</td><td><code>customs/</code></td></tr>
-                <tr><td>底盤 PID、開機</td><td><code>src/main.cpp</code></td></tr>
-                <tr><td>升降臂（Liftlib）</td><td><code>main.cpp</code>；見<a href="#ch8-liftlib">第八章</a></td></tr>
-                <tr><td>Brain CONSOLE</td><td><code>ezlib::printf</code></td></tr>
-            </table>
-            </div>
-            <div class="only-v202">
-            <table class="notion-table">
-                <tr><th>你想改咩</th><th>去邊</th></tr>
-                <tr><td>auton／掣／氣壓</td><td><code>customs/</code></td></tr>
-                <tr><td>底盤／odom／開機 PID</td><td><code>src/main.cpp</code>（本章）</td></tr>
-                <tr><td>升降臂（LiftSys）</td><td><code>main.cpp</code> 宣告 <code>ezlib::LiftSys</code>；見<a href="#ch8-liftsys">第八章</a></td></tr>
-                <tr><td>Dash 溫度列</td><td><code>customs/dash_config.cpp</code>（唔好改庫檔）</td></tr>
-                <tr><td>Loading／Dash 主題</td><td><code>src/ezlib/theme.cpp</code>（<code>k_loading_theme</code>／<code>k_dash_theme</code>）</td></tr>
-                <tr><td>遙控底盤／tuner 快捷</td><td><code>src/ezlib/driver.cpp</code>（<code>main</code> 只留機構）</td></tr>
-                <tr><td>Brain CONSOLE</td><td><code>ezlib::printf</code></td></tr>
-            </table>
-            </div>
-
-            <div class="section-divider"></div>
-
-            <h2 id="ch1-declare">宣告馬達、IMU（檔案頂部、函式外）</h2>
-            <p>跟 <a href="https://lemlib.readthedocs.io/en/stable/tutorials/2_configuration.html" target="_blank" style="color: var(--accent-blue);">LemLib Configuration</a>：所有馬達／感測器／chassis <strong>必須喺函式外面</strong>宣告（global）。用 Brain Devices 畫面拔線確認 port。</p>
-
+        <section id="preface">
+            <h2>⚠️ 使用前必讀：混合架構點解重要</h2>
             <div class="callout warning">
                 <div class="callout-icon">⚠️</div>
-                <div class="callout-content">
-                    <h4>左右同反轉</h4>
-                    <p>「左／右」係<strong>由機器人視角</strong>。正電壓時：左輪若順時針向前 → 要 <strong>reversed（負 port）</strong>；右輪順時針向前 → 正向。每個馬達都要喺 Brain 裝置選單試轉確認。</p>
-                    <p><strong>禁止</strong>對已入 <code>MotorGroup</code> 嘅 port 再宣告另一個 <code>pros::Motor</code>——會搶 reverse／encoder，令 <code>ezPID.drive</code> 失控。</p>
+                <div class="callout-content callout-body">
+                    <h4>累積誤差係真實嘅</h4>
+                    <p>無論 odom 同 IMU 幾準，撞牆、打滑同轉彎都會慢慢累積偏差。只靠開機一路行到底，後半段 Auton 好易偏晒。</p>
                 </div>
             </div>
+            <p>因此 StuLib 採用<strong>三合一混合架構</strong>：</p>
+            <ul>
+                <li><strong>長距與曲線：</strong>用 LemLib（<code>chassis.moveToPose</code>／<code>moveToPoint</code>），行獨立嘅 <code>lateral_controller</code>／<code>angular_controller</code>。</li>
+                <li><strong>短距精準與快速轉向：</strong>用 <code>stuPID</code>（<code>drive</code>／<code>turn</code>／<code>swing</code>），行獨立嘅 <code>set_*_constants</code>。</li>
+                <li><strong>中段座標重置：</strong>喺關鍵位用 <code>wallReset</code> 同 <code>getRealPose</code> 清走累積誤差。</li>
+            </ul>
+            <div class="callout danger">
+                <div class="callout-icon">🚫</div>
+                <div class="callout-body">
+                    <h4>絕對唔好對同一個 Smart Port 重複宣告馬達</h4>
+                    <p>例如 <code>leftMotors</code> 用咗 port 15、16，就唔好再另開 <code>pros::Motor(15)</code> 讀溫度，會互搶方向同 encoder。讀溫度請喺 <code>dash_config.cpp</code> 用 <code>MotorGroup::get_temperature(index)</code>。</p>
+                </div>
+            </div>
+        </section>
 
-            <table class="notion-table">
-                <tr><th>Cartridge</th><th>RPM</th><th>Code</th></tr>
-                <tr><td>紅</td><td>100</td><td><code>pros::MotorGearset::red</code></td></tr>
-                <tr><td>綠</td><td>200</td><td><code>pros::MotorGearset::green</code></td></tr>
-                <tr><td>藍</td><td>600</td><td><code>pros::MotorGearset::blue</code></td></tr>
+        <h2 id="ch1-setup">第一章：專案結構、安裝與宣告</h2>
+        <p>由 EzLib 升級至 <strong>StuLib 1.0.0</strong> 後，所有庫標頭同原始碼統一收納於 <code>include/stulib/</code> 同 <code>src/stulib/</code>；你平時寫比賽程式主要只改 <code>main.cpp</code> 同 <code>customs/</code>。</p>
+        <div class="table-wrap">
+            <table>
+                <tr><th>路徑</th><th>用途</th><th>隊員需唔需要改</th></tr>
+                <tr><td><code>include/stulib/</code>、<code>src/stulib/</code></td><td>StuLib 核心（<code>stu_compat</code>、LemLib、Dash、Tuner、<code>LiftSys</code>、<code>relocate</code>）</td><td>一般唔使改（主題見 <code>src/stulib/theme.cpp</code>）</td></tr>
+                <tr><td><code>src/main.cpp</code></td><td>底盤馬達、IMU、追蹤輪、分拆 PID、<code>armLift</code>、<code>initialize()</code>、<code>opcontrol()</code></td><td><strong>要改</strong>（跟自己部車設定）</td></tr>
+                <tr><td><code>include/customs/objDeclare.hpp</code></td><td>距離感應器、機構馬達、氣動、光感宣告</td><td><strong>要改</strong></td></tr>
+                <tr><td><code>src/customs/autons.cpp</code></td><td>所有比賽與 Skills Auton 路徑</td><td><strong>要改</strong></td></tr>
+                <tr><td><code>src/customs/controls.cpp</code>、<code>dash_config.cpp</code></td><td>氣動／滾輪按鍵與 Dash 溫度對應</td><td><strong>要改</strong></td></tr>
             </table>
+        </div>
 
-            <div class="code-block-wrapper">
-                <div class="code-header">📁 src/main.cpp（頂部）</div>
-                <div class="code-block">
-<span class="c-kw">#include</span> <span class="c-st">"lemlib/api.hpp"</span> <span class="c-co">// IWYU pragma: keep</span>
-<span class="c-kw">#include</span> <span class="c-st">"ezlib/ez_init.hpp"</span>
-<span class="c-co">// … 其他 ezlib／customs include …</span>
+        <h3 id="ch1-odom">宣告馬達、Drivetrain、Odom 與分拆 PID</h3>
+        <p><strong>TrackingWheel Offset 符號：</strong>垂直追蹤輪喺中心左邊寫負、右邊寫正；水平追蹤輪喺中心後面寫負、前面寫正。<strong>分拆 PID：</strong><code>lateral_controller</code>／<code>angular_controller</code> 係 LemLib 運動嘅真實增益，唔好再填全 0。</p>
+        <div class="code-card">
+            <div class="code-card-head"><span>src/main.cpp · 底盤與分拆 PID 宣告</span></div>
+            <pre><code><span class="pp">#include</span> <span class="st">"main.h"</span>
+<span class="pp">#include</span> <span class="st">"stulib/auton_select.hpp"</span>
+<span class="pp">#include</span> <span class="st">"stulib/stu_init.hpp"</span>
+<span class="pp">#include</span> <span class="st">"stulib/pid_tuner.hpp"</span>
 
 pros::Controller controller(pros::E_CONTROLLER_MASTER);
+pros::MotorGroup rightMotors({<span class="num">19</span>, <span class="num">20</span>}, pros::MotorGearset::blue);
+pros::MotorGroup leftMotors({-<span class="num">16</span>, -<span class="num">15</span>}, pros::MotorGearset::blue);
+pros::Imu imu(<span class="num">2</span>);
 
-<span class="c-co">// 負數 = 反轉。list 次序 = Dash DRV 溫度 index 0/1/2</span>
-pros::MotorGroup rightMotors({<span class="c-st">13</span>, <span class="c-st">15</span>}, pros::MotorGearset::blue);
-pros::MotorGroup leftMotors({-<span class="c-st">10</span>, -<span class="c-st">12</span>}, pros::MotorGearset::blue);
-pros::Imu imu(<span class="c-st">3</span>);
-                </div>
-            </div>
+pros::Rotation horizontalEnc(<span class="num">18</span>);
+pros::Rotation verticalEnc(<span class="num">17</span>);
+lemlib::TrackingWheel horizontal(&amp;horizontalEnc, lemlib::Omniwheel::NEW_2, -<span class="num">4.2913</span>);
+lemlib::TrackingWheel vertical(&amp;verticalEnc, lemlib::Omniwheel::NEW_2, <span class="num">0.5118</span>);
 
-            <div class="section-divider"></div>
+lemlib::Drivetrain drivetrain(&amp;leftMotors, &amp;rightMotors, <span class="num">10.5</span>, lemlib::Omniwheel::NEW_275, <span class="num">450</span>, <span class="num">2</span>);
+lemlib::OdomSensors sensors(&amp;vertical, <span class="kw">nullptr</span>, &amp;horizontal, <span class="kw">nullptr</span>, &amp;imu);
 
-            <h2 id="ch1-drivetrain">Drivetrain（輪距、輪徑、RPM、drift）</h2>
-            <p><code>lemlib::Drivetrain</code> 把左右馬達同物理尺寸交給 LemLib：</p>
-            <ul>
-                <li><strong>Track width（輪距）</strong>：左右驅動輪中心之間距離（吋）。量中心到中心（見下圖）。</li>
-                <li><strong>Wheel diameter</strong>：用 LemLib 常數（市售標稱同實際略有差）：</li>
-            </ul>
-            <figure class="docs-figure">
-                <img src="assets/lemlib/track_width.png" alt="LemLib track width diagram: distance between left and right drive wheel centers" loading="lazy">
-                <figcaption>Track width＝左右驅動輪<strong>中心</strong>之間距離。<br>圖來源：<a href="https://lemlib.readthedocs.io/en/stable/tutorials/2_configuration.html" target="_blank">LemLib Configuration</a></figcaption>
-            </figure>
-            <table class="notion-table">
-                <tr><th>輪</th><th>常數</th></tr>
-                <tr><td>New 2"</td><td><code>lemlib::Omniwheel::NEW_2</code></td></tr>
-                <tr><td>New 2.75"</td><td><code>lemlib::Omniwheel::NEW_275</code></td></tr>
-                <tr><td>New 3.25"</td><td><code>lemlib::Omniwheel::NEW_325</code></td></tr>
-                <tr><td>New 4"</td><td><code>lemlib::Omniwheel::NEW_4</code></td></tr>
-                <tr><td>其他／半切</td><td>見 LemLib docs；或直接填吋數</td></tr>
-            </table>
-            <ul>
-                <li><strong>Drivetrain RPM</strong>：輪端轉速（例：藍 cartridge＋齒輪比 → 常見 360）</li>
-                <li><strong>Horizontal drift</strong>：初學可先填 <code>2</code>~<code>8</code>；之後再調</li>
-            </ul>
-            <div class="code-block-wrapper">
-                <div class="code-header">📁 Drivetrain</div>
-                <div class="code-block">
-lemlib::Drivetrain drivetrain(
-    &amp;leftMotors,
-    &amp;rightMotors,
-    <span class="c-st">11.45</span>,                      <span class="c-co">// track width（吋）</span>
-    lemlib::Omniwheel::NEW_325, <span class="c-co">// 輪徑</span>
-    <span class="c-st">360</span>,                       <span class="c-co">// 輪端 rpm</span>
-    <span class="c-st">8</span>                          <span class="c-co">// horizontal drift</span>
-);
-                </div>
-            </div>
+<span class="co">// LemLib 專屬 PID（moveToPose / moveToPoint / turnTo* / swingTo*）</span>
+lemlib::ControllerSettings lateral_controller(<span class="num">8.9</span>, <span class="num">0</span>, <span class="num">3.2</span>, <span class="num">3</span>, <span class="num">0.5</span>, <span class="num">100</span>, <span class="num">1.5</span>, <span class="num">500</span>, <span class="num">20</span>);
+lemlib::ControllerSettings angular_controller(<span class="num">4.7</span>, <span class="num">0</span>, <span class="num">32</span>, <span class="num">3</span>, <span class="num">0.5</span>, <span class="num">100</span>, <span class="num">1</span>, <span class="num">500</span>, <span class="num">20</span>);
 
-            <div class="section-divider"></div>
+lemlib::Chassis chassis(drivetrain, lateral_controller, angular_controller, sensors);
+stu_compat::StuDrive stuPID(chassis, drivetrain);
+stu_compat::PidTuner pidTuner(stuPID);</code></pre>
+        </div>
 
-            <h2 id="ch1-odom">OdomSensors、TrackingWheel、offset</h2>
-            <p>Odometry 用 IMU＋（可選）追蹤輪估位姿。推薦配置：<strong>1× IMU ＋ 1× 垂直追蹤輪 ＋ 1× 水平追蹤輪</strong>。只用 IMU／IME 都可以，但水平漂移會大啲（尤其全 omni 底盤）。</p>
+        <h3 id="ch1-init">initialize()：開機校準與增益設定</h3>
+        <div class="code-card">
+            <div class="code-card-head"><span>src/main.cpp · initialize()</span></div>
+            <pre><code><span class="kw">void</span> <span class="fn">initialize</span>() {
+    stu_init::<span class="fn">begin</span>();
 
-            <h3 style="margin-top: 20px;">IMU</h3>
-            <div class="code-block-wrapper">
-                <div class="code-block">
-pros::Imu imu(<span class="c-st">3</span>); <span class="c-co">// smart port</span>
-                </div>
-            </div>
-
-            <h3 style="margin-top: 20px;">Tracking wheels（可選）</h3>
-            <p><strong>垂直輪</strong>＝同驅動輪平行；<strong>水平輪</strong>＝垂直於驅動輪。Encoder 可用 ADI Optical Shaft 或 V5 Rotation。</p>
-            <figure class="docs-figure">
-                <img src="assets/lemlib/tracking_wheel.png" alt="LemLib tracking wheel photo / diagram" loading="lazy">
-                <figcaption>獨立追蹤輪＋encoder（唔係驅動輪）。<br>圖來源：<a href="https://lemlib.readthedocs.io/en/stable/tutorials/2_configuration.html" target="_blank">LemLib Configuration</a></figcaption>
-            </figure>
-            <div class="callout info">
-                <div class="callout-icon">↔️</div>
-                <div class="callout-content">
-                    <h4>點決定 reverse</h4>
-                    <p>開機暫時印 encoder 數值：向前推車 → 垂直輪讀數應<strong>增加</strong>；向右推（相對車）→ 水平輪應<strong>增加</strong>。減少就 reverse（Rotation 用負 port；ADI Encoder 第三參數 <code>true</code>）。</p>
-                </div>
-            </div>
-
-            <h3 style="margin-top: 20px;">Offset（極重要）</h3>
-            <p>Offset = 由<strong>追蹤中心</strong>沿垂直於該輪嘅線，量到輪嘅距離（吋）。下圖例：左垂直 4.6"、右垂直 1.7"、後水平 4.5"（填 code 時要加正負號）。</p>
-            <figure class="docs-figure">
-                <img src="assets/lemlib/tracking_wheel_distance.png" alt="LemLib tracking wheel offset diagram with example distances" loading="lazy">
-                <figcaption>Offset＝輪到 tracking center 嘅垂直距離（吋）。<br>圖來源：<a href="https://lemlib.readthedocs.io/en/stable/tutorials/2_configuration.html" target="_blank">LemLib Configuration</a></figcaption>
-            </figure>
-            <table class="notion-table">
-                <tr><th>輪類型</th><th>位置</th><th>符號</th></tr>
-                <tr><td>垂直</td><td>左</td><td>負（−）</td></tr>
-                <tr><td>垂直</td><td>右</td><td>正（＋）</td></tr>
-                <tr><td>水平</td><td>後</td><td>負（−）</td></tr>
-                <tr><td>水平</td><td>前</td><td>正（＋）</td></tr>
-            </table>
-            <p>例：左垂直 −5.39"、後水平 −0.7"。齒輪比（driven／driving）；無齒輪填 <code>1</code>。改 port／offset 成你部車嘅數值即可。</p>
-
-            <div class="code-block-wrapper">
-                <div class="code-header">📁 TrackingWheel 例子（有追蹤輪時抄呢段）</div>
-                <div class="code-block">
-pros::Rotation horizontalEnc(-<span class="c-st">21</span>); <span class="c-co">// 負 = reverse；改你嘅 port</span>
-pros::Rotation verticalEnc(<span class="c-st">10</span>);
-
-lemlib::TrackingWheel horizontal(&amp;horizontalEnc, lemlib::Omniwheel::NEW_2, -<span class="c-st">5.39</span>); <span class="c-co">// 後／左 → 負 offset</span>
-lemlib::TrackingWheel vertical(&amp;verticalEnc, lemlib::Omniwheel::NEW_2, -<span class="c-st">0.708</span>);
-                </div>
-            </div>
-
-            <h3 style="margin-top: 20px;">OdomSensors</h3>
-            <p>參數次序：垂直1、垂直2、水平1、水平2、IMU。冇嗰個就填 <code>nullptr</code>。</p>
-            <div class="code-block-wrapper">
-                <div class="code-header">📁 A）只用 IMU（未裝追蹤輪）</div>
-                <div class="code-block">
-lemlib::OdomSensors sensors(
-    <span class="c-kw">nullptr</span>, <span class="c-co">// vertical 1</span>
-    <span class="c-kw">nullptr</span>, <span class="c-co">// vertical 2</span>
-    <span class="c-kw">nullptr</span>, <span class="c-co">// horizontal 1</span>
-    <span class="c-kw">nullptr</span>, <span class="c-co">// horizontal 2</span>
-    &amp;imu
-);
-                </div>
-            </div>
-            <div class="code-block-wrapper">
-                <div class="code-header">📁 B）有垂直＋水平追蹤輪</div>
-                <div class="code-block">
-lemlib::OdomSensors sensors(
-    &amp;vertical,   <span class="c-co">// vertical 1</span>
-    <span class="c-kw">nullptr</span>,    <span class="c-co">// vertical 2</span>
-    &amp;horizontal, <span class="c-co">// horizontal 1</span>
-    <span class="c-kw">nullptr</span>,    <span class="c-co">// horizontal 2</span>
-    &amp;imu
-);
-                </div>
-            </div>
-
-            <div class="section-divider"></div>
-
-
-            <div class="callout warning only-beta" id="beta-split-pid">
-                <div class="callout-icon">🧪</div>
-                <div class="callout-content">
-                    <h4>beta：分拆 PID（由 2.2.0 起，而家 2.3.0）</h4>
-                    <p>右上角 <strong>beta</strong> 對應 branch <code>EzLib_2.3.0_exit</code>（2.2.0 起已分拆）。核心改動：<strong>唔再 bind EzDrive 去 LemLib 運動</strong>——兩套增益分開。</p>
-                    <ul>
-                        <li><code>ezPID.set_*_constants</code> → 只服務 <code>ezPID.drive</code>／<code>turn</code>（同 heading hold）</li>
-                        <li><code>lemlib::ControllerSettings</code>（lateral／angular）→ 服務 <code>moveTo*</code>／<code>turnTo*</code>／<code>swingTo*</code>／pursuit</li>
-                    </ul>
-                    <p><strong>點解要分拆？</strong></p>
-                    <ul>
-                        <li><strong>調校互搶</strong>：短距精準 <code>drive</code>／<code>turn</code> 同半場 <code>moveToPose</code> 需要嘅 P／D／settle／slew 差好遠；共用一套就會「直行啱咗、曲線亂咗」或相反。</li>
-                        <li><strong>到位邏輯對齊上游</strong>：LemLib 0.5.6 用自己嘅 small／large exit；bind 出去用 ezPID settle 會同官方行為唔一致。</li>
-                        <li><strong>責任清晰</strong>：Brain PID tuner 繼續調 ezPID；LemLib 曲線喺 <code>main.cpp</code> 嘅 <code>lateral_controller</code>／<code>angular_controller</code> 改數字。</li>
-                    </ul>
-                    <p>stable 教學仍寫「bind 後共用」——嗰套係舊行為。跟 beta／2.3.0 請用下面 Chassis 寫法。</p>
-                </div>
-            </div>
-
-            <div class="only-beta">
-            <h2 id="ch1-chassis-beta">Chassis ＋ EzDrive（分拆 PID）</h2>
-            <p>beta／2.3.0：Chassis 要填<strong>真實</strong> <code>ControllerSettings</code>（唔好再用全 0 嘅 <code>unused_pid()</code> 當正式增益）。<code>EzDrive</code> 仍然建構，但<strong>唔會</strong>再把 LemLib 運動綁去 ezPID。</p>
-            <div class="code-block-wrapper">
-                <div class="code-header">📁 Chassis → 兩套 PID</div>
-                <div class="code-block">
-<span class="c-co">// LemLib：moveTo*／turnTo*／swing*／pursuit</span>
-lemlib::ControllerSettings lateral_controller(<span class="c-st">8.9</span>, <span class="c-st">0</span>, <span class="c-st">3.2</span>, <span class="c-st">3</span>,
-    <span class="c-st">0.5</span>, <span class="c-st">100</span>, <span class="c-st">1.5</span>, <span class="c-st">500</span>, <span class="c-st">20</span>);
-lemlib::ControllerSettings angular_controller(<span class="c-st">4.7</span>, <span class="c-st">0</span>, <span class="c-st">32</span>, <span class="c-st">3</span>,
-    <span class="c-st">0.5</span>, <span class="c-st">100</span>, <span class="c-st">1</span>, <span class="c-st">500</span>, <span class="c-st">20</span>);
-
-lemlib::Chassis chassis(drivetrain, lateral_controller, angular_controller,
-                        sensors, &amp;throttleCurve, &amp;steerCurve);
-
-ez_compat::EzDrive ezPID(chassis, drivetrain);  <span class="c-co">// 自己一套 drive／turn</span>
-ez_compat::PidTuner pidTuner(ezPID);
-                </div>
-            </div>
-            <div class="callout info">
-                <div class="callout-icon">📌</div>
-                <div class="callout-content">
-                    <h4>initialize() 仍然調 ezPID</h4>
-                    <p><code>set_drive_constants</code>／<code>set_turn_constants</code>／<code>set_heading_constants</code> 只影響 <code>ezPID.drive</code>／<code>turn</code>。LemLib slew／exit 喺 <code>ControllerSettings</code> 嗰幾個參數改；兩套<strong>唔會互相覆蓋</strong>。</p>
-                </div>
-            </div>
-            </div>
-
-            <div class="hide-on-beta">
-            <h2 id="ch1-chassis">Chassis ＋ EzDrive（綁定）</h2>
-            <p>LemLib 需要 lateral／angular <code>ControllerSettings</code> 才能建構 <code>Chassis</code>。喺 EzLib，建構後 <code>EzDrive</code> 會 <code>bindEzDrive</code>——之後 <code>moveToPoint</code>／<code>moveToPose</code>／<code>turnTo*</code>／<code>swingTo*</code> <strong>實際出力走 <code>ezPID</code></strong>，唔使另外調一套 LemLib angular gains。常用寫法：用 <code>ez_compat::unused_pid()</code> 填建構位，真正數字喺 <code>initialize()</code> 用 <code>ezPID.set_*_constants</code>。</p>
-
-            <div class="code-block-wrapper">
-                <div class="code-header">📁 Chassis → ezPID</div>
-                <div class="code-block">
-lemlib::ExpoDriveCurve throttleCurve(<span class="c-st">3</span>, <span class="c-st">8</span>, <span class="c-st">1</span>);
-lemlib::ExpoDriveCurve steerCurve(<span class="c-st">3</span>, <span class="c-st">8</span>, <span class="c-st">1</span>);
-
-lemlib::Chassis chassis(
-    drivetrain,
-    ez_compat::unused_pid(),
-    ez_compat::unused_pid(),
-    sensors,
-    &amp;throttleCurve,
-    &amp;steerCurve
-);
-
-ez_compat::EzDrive ezPID(chassis, drivetrain);
-ez_compat::PidTuner pidTuner(ezPID);
-                </div>
-            </div>
-            </div>
-            <div class="callout info">
-                <div class="callout-icon">📘</div>
-                <div class="callout-content">
-                    <h4><code>objDeclare.hpp</code></h4>
-                    <p>其他 .cpp 要用底盤就 <code>extern</code>：<code>chassis</code>、<code>ezPID</code>、<code>pidTuner</code>、<code>leftMotors</code>／<code>rightMotors</code>、<code>imu</code>、<code>controller</code>。機構馬達／氣動可放 <code>customs/</code>。</p>
-                </div>
-            </div>
-
-            <div class="section-divider"></div>
-
-            <h2 id="ch1-setup">initialize()：校準與 PID 數字</h2>
-            <p>開機一定要校準 IMU（同追蹤輪）。EzLib 建議用 <code>ez_init::begin()</code> → 你嘅設定 → <code>ez_init::calibrate()</code> → PID／Lift → <code>ez_init::finish()</code>。</p>
-
-            <div class="code-block-wrapper">
-                <div class="code-header">📁 main.cpp → initialize()</div>
-                <div class="code-block">
-<span class="c-kw">void</span> <span class="c-fn">initialize</span>() {
-    ez_init::<span class="c-fn">begin</span>();
-
-    auton_select::<span class="c-fn">init</span>({
-        {<span class="c-st">"Left Auton"</span>, &amp;leftAuton},
-        {<span class="c-st">"Skills"</span>, &amp;skill},
+    auton_select::<span class="fn">init</span>({
+        {<span class="st">"AWP"</span>, &amp;soloAWP},
+        {<span class="st">"Skills"</span>, &amp;skill},
     });
 
-    ez_init::<span class="c-fn">calibrate</span>(); <span class="c-co">// IMU／tracking wheels</span>
+    stu_init::<span class="fn">calibrate</span>(); <span class="co">// 校準 IMU 與追蹤輪（車身須靜止）</span>
 
-    ezPID.<span class="c-fn">set_x_drive</span>(<span class="c-kw">false</span>);
+    stuPID.<span class="fn">set_x_drive</span>(<span class="kw">false</span>);
+    stuPID.<span class="fn">set_drive_constants</span>(<span class="num">9.95</span>, <span class="num">0</span>, <span class="num">9</span>, <span class="num">0</span>);   <span class="co">// 直行距離</span>
+    stuPID.<span class="fn">set_heading_constants</span>(<span class="num">4</span>, <span class="num">0</span>, <span class="num">10</span>, <span class="num">0</span>);    <span class="co">// 直行鎖向</span>
+    stuPID.<span class="fn">set_turn_constants</span>(<span class="num">2.2</span>, <span class="num">0</span>, <span class="num">13</span>, <span class="num">15</span>);    <span class="co">// 原地轉向</span>
+    stuPID.<span class="fn">set_swing_constants</span>(<span class="num">4.4</span>, <span class="num">0</span>, <span class="num">44</span>, <span class="num">15</span>);   <span class="co">// 單邊 swing（冇設用 turn；需上機調）</span>
 
-    ezPID.<span class="c-fn">set_drive_constants</span>(<span class="c-st">8.25</span>, <span class="c-st">0</span>, <span class="c-st">42</span>, <span class="c-st">0</span>);
-    ezPID.<span class="c-fn">set_heading_constants</span>(<span class="c-st">4</span>, <span class="c-st">0</span>, <span class="c-st">10</span>, <span class="c-st">0</span>);
-    ezPID.<span class="c-fn">set_turn_constants</span>(<span class="c-st">4.1</span>, <span class="c-st">0</span>, <span class="c-st">30</span>, <span class="c-st">15</span>);<span class="only-v233">
-    ezPID.<span class="c-fn">set_swing_constants</span>(<span class="c-st">4.4</span>, <span class="c-st">0</span>, <span class="c-st">44</span>, <span class="c-st">15</span>); <span class="c-co">// 2.3.3：單邊 swing 專屬 PID（冇設就用 turn 增益；需上機調）</span></span>
+    stuPID.<span class="fn">set_drive_slew</span>(<span class="num">12</span>);
+    stuPID.<span class="fn">set_turn_slew</span>(<span class="num">255</span>);
+    stuPID.<span class="fn">set_drive_exit_conditions</span>(<span class="num">0.5</span>, <span class="num">100</span>, <span class="num">2</span>, <span class="num">500</span>, <span class="num">0</span>);
+    stuPID.<span class="fn">set_turn_exit_conditions</span>(<span class="num">1</span>, <span class="num">100</span>, <span class="num">3</span>, <span class="num">250</span>, <span class="num">0</span>);
+    stuPID.<span class="fn">set_drive_velocity_threshold</span>(<span class="num">0.10</span>);
+    stuPID.<span class="fn">set_turn_velocity_threshold</span>(<span class="num">0.25</span>);
+    stuPID.<span class="fn">set_heading_velocity_threshold</span>(<span class="num">0.25</span>);
 
-    ezPID.<span class="c-fn">set_drive_slew</span>(<span class="c-st">12</span>);
-    ezPID.<span class="c-fn">set_turn_slew</span>(<span class="c-st">255</span>);
+    armLift.<span class="fn">begin</span>();
+    stu_init::<span class="fn">finish</span>(); <span class="co">// 開手掣 uiTask，並轉背景寫 boot_debug.log</span>
+}</code></pre>
+        </div>
 
-    ezPID.<span class="c-fn">set_drive_exit_conditions</span>(<span class="c-st">0.5</span>, <span class="c-st">100</span>, <span class="c-st">2</span>, <span class="c-st">500</span>, <span class="c-st">0</span>);
-    ezPID.<span class="c-fn">set_turn_exit_conditions</span>(<span class="c-st">1</span>, <span class="c-st">100</span>, <span class="c-st">3</span>, <span class="c-st">250</span>, <span class="c-st">0</span>);
-    ezPID.<span class="c-fn">set_drive_velocity_threshold</span>(<span class="c-st">0.10</span>);
-    ezPID.<span class="c-fn">set_turn_velocity_threshold</span>(<span class="c-st">0.25</span>);
-    ezPID.<span class="c-fn">set_heading_velocity_threshold</span>(<span class="c-st">0.25</span>);
+        <h2 id="ch2-stupids">第二章：StuDrive (<code>stuPID</code>) 底盤控制</h2>
+        <p>短距離精準直行、原地轉彎同單邊擺轉一律優先用 <code>stuPID</code>。參數順序統一係：<strong>目標 → timeout (ms) → params → async</strong>。</p>
+        <div class="code-card">
+            <div class="code-card-head"><span>stuPID 核心簽名與常用寫法</span></div>
+            <pre><code><span class="co">// 簽名：drive(吋, timeout=1500, params={}, async=false)</span>
+<span class="co">//       turn(度, timeout=1000, params={}, async=false)</span>
+<span class="co">//       swing(度, LockSide, timeout=1000, params={}, async=false)</span>
 
-    <span class="c-co">// LiftSys：begin(); alwaysCoast(true); setCoastBelow(...); addPosition(...)</span>
+stuPID.<span class="fn">drive</span>(<span class="num">24</span>, <span class="num">1500</span>, {<span class="num">100</span>});                        <span class="co">// 向前 24"，最高速 100</span>
+stuPID.<span class="fn">drive</span>(-<span class="num">12</span>, <span class="num">1200</span>, {<span class="num">90</span>});                        <span class="co">// 後退 12"</span>
+stuPID.<span class="fn">turn</span>(<span class="num">90</span>, <span class="num">1000</span>, {<span class="num">100</span>});                         <span class="co">// 轉到絕對 90°（最短路）</span>
+stuPID.<span class="fn">turn</span>(<span class="num">0</span>, <span class="num">1000</span>, {<span class="num">90</span>, <span class="num">0</span>, <span class="num">0</span>, TurnDir::CW});        <span class="co">// 強制順時針轉到 0°</span>
+stuPID.<span class="fn">swing</span>(<span class="num">45</span>, LockSide::Left, <span class="num">1000</span>, {<span class="num">90</span>});         <span class="co">// 鎖左邊（HOLD），右邊擺到 45°</span>
 
-    ez_init::<span class="c-fn">finish</span>();
-    pidTuner.<span class="c-fn">start</span>(); <span class="c-co">// 場控接上會自動 teardown</span>
-}
-                </div>
+<span class="co">// 單次覆寫 PID（只用具名 .kP/.kI/.kD/.startI；完咗自動還原）</span>
+stuPID.<span class="fn">drive</span>(<span class="num">12</span>, <span class="num">1500</span>, {.maxSpeed = <span class="num">90</span>, .kP = <span class="num">8.5</span>, .kD = <span class="num">35</span>});
+
+<span class="co">// early_exit 銜接：內部瞄 17+5=22"，行到 17" 切走唔刹停</span>
+stuPID.<span class="fn">drive</span>(<span class="num">17</span>, <span class="num">1500</span>, {<span class="num">127</span>, <span class="num">40</span>, <span class="num">5</span>});
+stuPID.<span class="fn">turn</span>(<span class="num">90</span>, <span class="num">800</span>, {<span class="num">110</span>});</code></pre>
+        </div>
+
+        <h3 id="ch2-heading-swing">直行鎖角度、起步加速同 Swing 專屬 PID</h3>
+        <div class="callout info">
+            <div class="callout-icon">🧭</div>
+            <div class="callout-body">
+                <h4>stuPID.drive 點計車頭角度？</h4>
+                <ul>
+                    <li><strong>預設跟開始嗰刻嘅實際角度：</strong>例如 <code>turn(90)</code> 實際停喺 88°，跟住 <code>drive</code> 會保持約 88°，唔會突然修正返 90°。</li>
+                    <li><strong>要鎖死指定角度：</strong>先叫 <code>stuPID.set_target_heading(90)</code>，之後連續幾句 <code>drive()</code> 都會跟 90°。只要做過 <code>turn</code>／<code>swing</code>／LemLib 動作／<code>setPose</code> 改角度／<code>reset_pid()</code> 或取消，就自動解除。</li>
+                    <li><strong>安全保護：</strong>開始時同設定角度差 &gt;10°，或者中途被推偏 &gt;5°，嗰次 <code>drive</code> 會改為保持當刻角度，防突然大轉。</li>
+                    <li><strong>起步唔推歪：</strong><code>set_drive_slew</code> 只限制前進力慢慢加，左右一齊加速、heading 修正即刻疊加，並按比例縮放保留全速糾偏力。</li>
+                </ul>
             </div>
+        </div>
+        <div class="code-card">
+            <div class="code-card-head"><span>鎖死連續直行角度範例</span></div>
+            <pre><code>stuPID.<span class="fn">set_target_heading</span>(<span class="num">90</span>);
+stuPID.<span class="fn">drive</span>(<span class="num">18</span>, <span class="num">1500</span>, {<span class="num">100</span>});  <span class="co">// 跟 90°</span>
+stuPID.<span class="fn">drive</span>(-<span class="num">12</span>, <span class="num">1200</span>, {<span class="num">80</span>});  <span class="co">// 仍然跟 90°</span>
+stuPID.<span class="fn">turn</span>(<span class="num">0</span>, <span class="num">1000</span>, {<span class="num">100</span>});    <span class="co">// turn 自動解除鎖定，之後 drive 改返跟當刻角度</span></code></pre>
+        </div>
+        <p><strong><code>stuPID.swing</code>：</strong>用 <code>set_swing_constants(kP, kI, kD, startI)</code> 獨立調校單邊擺轉（冇設就用 turn 增益）；擺轉期間鎖住嗰邊自動轉做 <code>HOLD</code> 煞車防拖郁，完咗自動還原 brake mode。</p>
 
-            <div class="callout success">
-                <div class="callout-icon">💡</div>
-                <div class="callout-content">
-                    <h4>startI 與到位</h4>
-                    <p><code>startI</code>：只有 <code>|error|</code> 細過佢且非 0 先積分；誤差變號清零。</p>
-                    <p>到位：誤差喺 small／big 帶維持夠耐，且速度細過 velocity threshold。距離單位<strong>英吋</strong>；轉向<strong>度</strong>。</p>
-                </div>
-            </div>
+        <h3 id="ch2-async">非同步 (Async) 與 <code>waitUntilDone()</code></h3>
+        <div class="code-card">
+            <div class="code-card-head"><span>半途開機構範例</span></div>
+            <pre><code>stuPID.<span class="fn">drive</span>(<span class="num">24</span>, <span class="num">2000</span>, {<span class="num">90</span>}, <span class="kw">true</span>); <span class="co">// async = true</span>
+stuPID.<span class="fn">waitUntil</span>(<span class="num">12</span>);               <span class="co">// 行到 12" 提早動作</span>
+roll.<span class="fn">move</span>(<span class="num">127</span>);
+stuPID.<span class="fn">waitUntilDone</span>();             <span class="co">// 等完全停定先接下一步</span></code></pre>
+        </div>
+        <p><code>stuPID.waitUntilDone()</code> 會睇<strong>正在行嗰個動作自己嘅 timeout + 400 ms</strong>（包括 <code>chassis.moveToPose</code> 等 LemLib 動作），唔會再被上一個短動作 timeout 截停。</p>
 
-            <div class="callout info">
-                <div class="callout-icon">🌡️</div>
-                <div class="callout-content">
-                    <h4>Dash 溫度：<code>dash_config</code></h4>
-                    <p>Brain Dash 嘅 <strong>DRV</strong>／<strong>MCH</strong> 只由 <code>customs/dash_config.cpp</code>（宣言喺 <code>.hpp</code>）決定。MotorGroup 用 <code>get_temperature(index)</code>——index 係 list <strong>次序</strong>，唔係 port 號。</p>
-                </div>
-            </div>
+        <h2 id="ch3-lemlib">第三章：LemLib 移動指令（長距與曲線）</h2>
+        <p>半場長距或弧線走位用 LemLib（<code>async</code> 預設 <code>true</code>，想阻塞傳 <code>false</code>）。所有增益走 <code>lateral_controller</code>／<code>angular_controller</code>。</p>
+        <div class="code-card">
+            <div class="code-card-head"><span>moveToPose / moveToPoint 常用寫法</span></div>
+            <pre><code><span class="co">// moveToPose：forwards, drift, lead, max, min, earlyExit, maxLeadDist(12), headingLockDist(4), minSlipSpeed(40)</span>
+chassis.<span class="fn">moveToPose</span>(<span class="num">24</span>, <span class="num">24</span>, <span class="num">90</span>, <span class="num">2000</span>, {<span class="kw">true</span>, <span class="num">3</span>, <span class="num">0.4</span>, <span class="num">127</span>}, <span class="kw">false</span>);
 
-            <div class="callout warning">
-                <div class="callout-icon">⚠️</div>
-                <div class="callout-content">
-                    <h4>Auton 完／場控切 driver</h4>
-                    <p>若手制唔郁或好慢：多數係運動 busy／tuner suppress。Auton 開頭同結尾可 <code>ezPID.force_idle()</code>；場上練習用手掣 combo 清 busy。唔好每個 loop 狂 call <code>force_off()</code> 除非你知自己喺做緊咩。</p>
-                </div>
-            </div>
-
-            <div class="section-divider"></div>
-
-            <!-- Chapter 2 -->
-
-            <h2 id="ch2-ezdrive">第二章：EzDrive 底盤 PID 控制</h2>
-            
-            <p>在 Auto 階段，EzDrive（全域 <code>ezPID</code>）負責執行最高精度的點對點移動與轉向。距離以<strong>英吋</strong>計，轉向以<strong>絕對航向（度）</strong>計。</p>
-
-            <div class="code-block-wrapper hide-on-beta">
-                <div class="code-header">📁 API 簽名</div>
-                <div class="code-block">
-<span class="c-kw">void</span> <span class="c-fn">drive</span>(<span class="c-ty">double</span> distance_inches, <span class="c-ty">int</span> max_speed, <span class="c-ty">int</span> timeout = <span class="c-st">1500</span>, <span class="c-ty">bool</span> async = <span class="c-kw">false</span>);
-<span class="c-kw">void</span> <span class="c-fn">turn</span>(<span class="c-ty">double</span> angle, <span class="c-ty">int</span> max_speed, <span class="c-ty">int</span> timeout = <span class="c-st">1500</span>, <span class="c-ty">bool</span> async = <span class="c-kw">false</span>); <span class="c-co">// 絕對航向 °</span>
-                </div>
-            </div>
-
-            <div class="code-block-wrapper hide-on-beta">
-                <div class="code-block">
-ezPID.<span class="c-fn">drive</span>(<span class="c-st">24</span>, <span class="c-st">100</span>, <span class="c-st">2000</span>);
-ezPID.<span class="c-fn">drive</span>(-<span class="c-st">12</span>, <span class="c-st">90</span>, <span class="c-st">1800</span>);
-ezPID.<span class="c-fn">turn</span>(<span class="c-st">90</span>, <span class="c-st">100</span>, <span class="c-st">1500</span>);
-ezPID.<span class="c-fn">turn</span>(<span class="c-st">0</span>, <span class="c-st">90</span>, <span class="c-st">1500</span>);
-                </div>
-            </div>
-
-            <div class="code-block-wrapper only-beta">
-                <div class="code-header">📁 API 簽名（2.3.0）</div>
-                <div class="code-block">
-<span class="c-kw">void</span> <span class="c-fn">drive</span>(<span class="c-ty">double</span> distance, <span class="c-ty">int</span> timeout = <span class="c-st">1500</span>, EzPIDMotionParams params = {}, <span class="c-ty">bool</span> async = <span class="c-kw">false</span>);
-<span class="c-kw">void</span> <span class="c-fn">turn</span>(<span class="c-ty">double</span> angle, <span class="c-ty">int</span> timeout = <span class="c-st">1000</span>, EzPIDMotionParams params = {}, <span class="c-ty">bool</span> async = <span class="c-kw">false</span>);
-<span class="c-kw">void</span> <span class="c-fn">swing</span>(<span class="c-ty">double</span> angle, LockSide lock, <span class="c-ty">int</span> timeout = <span class="c-st">1000</span>, EzPIDMotionParams params = {}, <span class="c-ty">bool</span> async = <span class="c-kw">false</span>);
-<span class="c-co">// params 短寫：{maxSpeed, minSpeed, early_exit}；PID 只用具名 .kP .kI .kD .startI</span>
-<span class="c-co">// 舊寫法 drive(24, 100, 2000) 會編唔過：第二個數係 timeout，唔係速度</span>
-                </div>
-            </div>
-
-            <div class="code-block-wrapper only-beta">
-                <div class="code-block">
-ezPID.<span class="c-fn">drive</span>(<span class="c-st">24</span>, <span class="c-st">2000</span>, {<span class="c-st">100</span>});
-ezPID.<span class="c-fn">drive</span>(-<span class="c-st">12</span>, <span class="c-st">1800</span>, {<span class="c-st">90</span>});
-ezPID.<span class="c-fn">turn</span>(<span class="c-st">90</span>, <span class="c-st">1000</span>, {<span class="c-st">100</span>});
-ezPID.<span class="c-fn">turn</span>(<span class="c-st">0</span>, <span class="c-st">1000</span>, {<span class="c-st">90</span>, <span class="c-st">0</span>, <span class="c-st">0</span>, TurnDir::CW});
-ezPID.<span class="c-fn">swing</span>(<span class="c-st">45</span>, LockSide::Left, <span class="c-st">1200</span>, {<span class="c-st">80</span>});
-                </div>
-            </div>
-
-            <div class="callout success hide-on-beta">
-                <div class="callout-icon">✅</div>
-                <div class="callout-content">
-                    <h4>轉向優先用 <code>ezPID.turn</code></h4>
-                    <p>日常 auton 轉角請先用呢個。佢係<strong>兩邊一齊</strong>嘅 pivot turn，誤差用 wrap180 → <strong>永遠走最短路徑</strong>。</p>
-                    <p><strong>冇得揀左右／順逆時針</strong>：API 無 <code>direction</code>、亦<strong>唔會鎖單邊</strong>（唔係 swing）。若一定要強制 CW／CCW → <code>chassis.turnToHeading(..., {.direction = ...})</code>；若要鎖一邊擺弧 → <code>chassis.swingTo*</code>（見第三章）。</p>
-                </div>
-            </div>
-
-            <div class="callout success only-beta">
-                <div class="callout-icon">✅</div>
-                <div class="callout-content">
-                    <h4>轉向優先用 <code>ezPID.turn</code></h4>
-                    <p>日常 auton 轉角請先用呢個。預設 <code>TurnDir::shortest</code>：兩邊 pivot、走最短路。</p>
-                    <p>要強制方向，寫喺 params：<code>turn(0, 1000, {90, 0, 0, TurnDir::CW})</code> 或具名 <code>{.direction = TurnDir::CCW}</code>。鎖一邊用 <code>ezPID.swing(angle, LockSide::Left 或 Right, timeout, params)</code>（timeout 預設 1000），唔好再當 <code>turn</code> 冇方向。</p>
-                </div>
-            </div>
-
-            <div class="callout warning">
-                <div class="callout-icon">⚠️</div>
-                <div class="callout-content">
-                    <h4>Auton 距離注意</h4>
-                    <p><code>ezPID.drive</code> 用<strong>英吋</strong>；<code>ezPID.turn</code> 用<strong>絕對航向（度）</strong>。量距離請用手掣 menu 1 嘅 <code>D:</code>。</p>
-                </div>
-            </div>
-
-            <div class="callout info only-v233" id="beta-233-updates">
-                <div class="callout-icon">🧪</div>
-                <div class="callout-content">
-                    <h4>2.3.3：<code>drive</code> 鎖角度、起步加速同 <code>swing</code> 專屬 PID＋HOLD</h4>
-                    <ul>
-                        <li><strong>直行預設跟實際角度：</strong><code>ezPID.drive</code> 預設鎖<strong>開始嗰刻嘅實際車頭角度</strong>（例：<code>turn(90)</code> 停喺 88°，跟住 <code>drive</code> 會保持約 88°，唔會突然修正返 90°）。</li>
-                        <li><strong>要鎖死指定角度：</strong>先叫 <code>ezPID.set_target_heading(角度)</code>，之後連續幾句 <code>drive()</code> 都會跟呢個角度。一旦行過 <code>turn</code>、<code>swing</code>、LemLib 動作（<code>moveTo*</code>／<code>turnTo*</code>／<code>swingTo*</code>）、<code>setPose</code> 改角度、<code>reset_pid()</code> 或取消動作，就自動解除、改返跟當刻角度。</li>
-                        <li><strong>安全保護：</strong>開始時同設定角度差超過 <strong>10°</strong>，或者中途車頭被推偏超過 <strong>5°</strong>，嗰次 <code>drive</code> 會改為保持當刻角度，避免突然大轉。</li>
-                        <li><strong>起步唔推歪：</strong><code>set_drive_slew</code> 而家只限制前進力慢慢加，左右一齊加速；heading 修正即刻疊加上去，再按比例縮放，起步唔再推歪。</li>
-                        <li><strong><code>ezPID.swing</code> 專屬 PID＋HOLD：</strong>用 <code>ezPID.set_swing_constants(kP, kI, kD, startI)</code> 獨立調單邊擺轉（冇設就自動用 turn 增益；起始參考值 <code>4.4, 0, 44, 15</code>，需上機調）。擺轉期間鎖住嗰邊會切換做 <code>HOLD</code> 煞車防拖郁，完咗自動還原原本 brake mode。</li>
-                    </ul>
-                </div>
-            </div>
-            <div class="code-block-wrapper only-v233">
-                <div class="code-header">📁 2.3.3：鎖死直行角度與獨立 swing PID</div>
-                <div class="code-block">
-<span class="c-co">// 鎖死角度：連續幾段直行都跟 90°（直到 turn／swing／LemLib／setPose 改角度／reset_pid）</span>
-ezPID.<span class="c-fn">set_target_heading</span>(<span class="c-st">90</span>);
-ezPID.<span class="c-fn">drive</span>(<span class="c-st">18</span>, <span class="c-st">1500</span>, {<span class="c-st">100</span>});
-ezPID.<span class="c-fn">drive</span>(-<span class="c-st">12</span>, <span class="c-st">1200</span>, {<span class="c-st">80</span>});
-
-<span class="c-co">// swing：鎖左邊會自動 HOLD，用 set_swing_constants（冇設就用 turn 增益）</span>
-ezPID.<span class="c-fn">swing</span>(<span class="c-st">45</span>, LockSide::Left, <span class="c-st">1000</span>, {<span class="c-st">90</span>});
-                </div>
-            </div>
-
-            <h3 id="ch2-inline-pid">絕對準則：每一段距離都有最佳的 PID 數值</h3>
-            
-            <div class="callout warning">
-                <div class="callout-icon">⚠️</div>
-                <div class="callout-content">
-                    <h4>不能一條數用到尾</h4>
-                    <p>很多新手會犯一個嚴重錯誤：設定好一組 <code>kp, ki, kd</code> 後，就期望它能完美推動車子行 5 吋，又能完美行 50 吋。<strong>這在物理上是不可能的。</strong> 理論上，推動長距離需要更大的煞車力 (kd) 來抵消龐大的慣性；而短距離微調則需要更敏銳的比例推力 (kp)。</p>
-                </div>
-            </div>
-
-            <p class="hide-on-beta">因此，我們的 <code>ezPID.drive</code>／<code>turn</code> 支援 <strong>Inline PID（單次增益覆寫）</strong>。結束後恢復全域值；<code>startI</code> 不變。針對特定距離，可傳入專屬的 <code>{.p, .i, .d}</code>。</p>
-            <p class="only-beta">因此，<code>drive</code>／<code>turn</code>／<code>swing</code> 可以喺 <code>EzPIDMotionParams</code> 用<strong>具名</strong> <code>.kP</code>／<code>.kI</code>／<code>.kD</code>／<code>.startI</code> 單次覆寫。結束（包括 async 真正完）後還原。唔好寫 <code>{.p, .i, .d}</code>，亦唔好同 <code>{127, 40, 5}</code> 短寫混喺同一組括號。</p>
-            
-            <div class="callout info">
-                <div class="callout-icon">💡</div>
-                <div class="callout-content">
-                    <h4>PID 模擬器</h4>
-                    <p>調增益前先建立直覺，請用：<br>
-                    <a href="https://pid.ykyle.eu" target="_blank" style="color: var(--accent-blue); font-weight: 700;">pid.ykyle.eu — PID 模擬器</a></p>
-                    <p>可調 P／I／D、睇 overshoot，再上機用 Brain／controller <strong>PID tuner</strong> + <code>/usd/pid_tune_log.csv</code>。模擬器不代替場上實測。</p>
-                </div>
-            </div>
-
-            <div class="code-block-wrapper hide-on-beta">
-                <div class="code-block">
-<span class="c-co">// 語法: drive(英吋, 最高速度, 逾時ms, PIDGains, 是否非同步)</span>
-
-<span class="c-co">// 1. 使用預設的 Global PID</span>
-ezPID.<span class="c-fn">turn</span>(<span class="c-st">90</span>, <span class="c-st">90</span>, <span class="c-st">1500</span>, <span class="c-kw">true</span>);
-
-<span class="c-co">// 2. 單次覆寫增益（結束後恢復；startI 不變）</span>
-ezPID.<span class="c-fn">drive</span>(<span class="c-st">12</span>, <span class="c-st">90</span>, <span class="c-st">1800</span>, {.<span class="c-vr">p</span> = <span class="c-st">8.25</span>, .<span class="c-vr">i</span> = <span class="c-st">0</span>, .<span class="c-vr">d</span> = <span class="c-st">42</span>}, <span class="c-kw">false</span>);
-ezPID.<span class="c-fn">turn</span>(<span class="c-st">90</span>, <span class="c-st">90</span>, <span class="c-st">1500</span>, {.<span class="c-vr">p</span> = <span class="c-st">4.1</span>, .<span class="c-vr">i</span> = <span class="c-st">0</span>, .<span class="c-vr">d</span> = <span class="c-st">30</span>}, <span class="c-kw">false</span>);
-                </div>
-            </div>
-
-            <div class="code-block-wrapper only-beta">
-                <div class="code-block">
-<span class="c-co">// 語法: drive(英吋, 逾時ms, {最高速, 最低速, early_exit}, async)</span>
-<span class="c-co">// 具名 PID 唔好同短寫混用</span>
-
-<span class="c-co">// 1. 預設增益；只限最高速；async</span>
-ezPID.<span class="c-fn">turn</span>(<span class="c-st">90</span>, <span class="c-st">1000</span>, {<span class="c-st">90</span>}, <span class="c-kw">true</span>);
-
-<span class="c-co">// 2. 單次覆寫 kP/kI/kD（結束後還原）</span>
-ezPID.<span class="c-fn">drive</span>(<span class="c-st">12</span>, <span class="c-st">1800</span>, {.<span class="c-vr">maxSpeed</span> = <span class="c-st">90</span>, .<span class="c-vr">kP</span> = <span class="c-st">8.25</span>, .<span class="c-vr">kI</span> = <span class="c-st">0</span>, .<span class="c-vr">kD</span> = <span class="c-st">42</span>});
-ezPID.<span class="c-fn">turn</span>(<span class="c-st">90</span>, <span class="c-st">1000</span>, {.<span class="c-vr">maxSpeed</span> = <span class="c-st">90</span>, .<span class="c-vr">kP</span> = <span class="c-st">4.1</span>, .<span class="c-vr">kD</span> = <span class="c-st">30</span>});
-
-<span class="c-co">// 3. 銜接：內部瞄 17+5=22"，行到 17" 切、唔刹停</span>
-ezPID.<span class="c-fn">drive</span>(<span class="c-st">17</span>, <span class="c-st">1500</span>, {<span class="c-st">127</span>, <span class="c-st">40</span>, <span class="c-st">5</span>});
-ezPID.<span class="c-fn">turn</span>(<span class="c-st">90</span>, <span class="c-st">600</span>, {<span class="c-st">110</span>});
-                </div>
-            </div>
-
-            <h3 id="ch2-slew-exit" style="margin-top: 30px;">⏳ 非同步／同步控制與 WaitUntil</h3>
-            <p class="hide-on-beta">在 <code>drive</code> 或 <code>turn</code> 的最後一個參數設為 <code>true</code> 即可開啟<strong>非同步模式 (Async)</strong>，讓程式可以立刻執行下一行（例如提早啟動 Intake）。同一時間只有一個運動佔用底盤；<code>pidTuner</code> 開啟或 <code>ezPID.is_busy()</code> 時 arcade 會關閉。</p>
-            <p class="only-beta">最後一個參數 <code>async = true</code> 先係非同步（背景行、程式即刻往下）。<code>early_exit</code> 唔等於 async：佢係段與段之間唔刹停。同一時間只有一個運動佔用底盤；tuner 開住或 <code>ezPID.is_busy()</code> 時 arcade 會關閉。</p>
-            
-            <div class="callout danger">
-                <div class="callout-icon">⚠️</div>
-                <div class="callout-content">
-                    <h4>重要：必須等待完成 (waitUntilDone)</h4>
-                    <p>配合 <code>ezPID.waitUntil(inches)</code> 觸發半途動作後，<strong>必須添加 <code>ezPID.waitUntilDone()</code></strong>。這能確保移動完全結束後才執行下一個底盤指令，否則新舊動作會嚴重衝突。</p>
-                    <p class="hide-on-v233"><code>ezPID.waitUntilDone()</code> 在 <code>motions_pending == 0</code> 且 <code>!chassis.isInMotion()</code> 時返回，或安全時限後 <code>cancel_movement()</code>。長底盤運動請用 <code>chassis.waitUntilDone()</code>。</p>
-                    <p class="only-v233"><code>ezPID.waitUntilDone()</code> 在 <code>motions_pending == 0</code> 且 <code>!chassis.isInMotion()</code> 時返回，或超過<strong>正在行嗰個動作自己嘅 timeout</strong> 400 ms 後 <code>cancel_movement()</code>（<code>moveToPose</code> 等 LemLib 動作都計，唔會再用上一個短 ezPID timeout 截停長動作）。</p>
-                </div>
-            </div>
-
-            <div class="code-block-wrapper hide-on-beta">
-                <div class="code-block">
-<span class="c-co">// 例子：向前行 24 吋，去到一半 (12 吋) 提早開 Intake</span>
-ezPID.<span class="c-fn">drive</span>(<span class="c-st">24</span>, <span class="c-st">80</span>, <span class="c-st">2500</span>, <span class="c-kw">true</span>);
-ezPID.<span class="c-fn">waitUntil</span>(<span class="c-st">12</span>);
-intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
-ezPID.<span class="c-fn">waitUntilDone</span>();
-                </div>
-            </div>
-
-            <div class="code-block-wrapper only-beta">
-                <div class="code-block">
-<span class="c-co">// 向前 24"、最高速 80、逾時 2500ms；行到 12" 開 intake</span>
-ezPID.<span class="c-fn">drive</span>(<span class="c-st">24</span>, <span class="c-st">2500</span>, {<span class="c-st">80</span>}, <span class="c-kw">true</span>);
-ezPID.<span class="c-fn">waitUntil</span>(<span class="c-st">12</span>);
-intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
-ezPID.<span class="c-fn">waitUntilDone</span>();
-                </div>
-            </div>
-
-            <p><strong>參數詳解：</strong></p>
-            <ul class="hide-on-beta">
-                <li><code>distance_inches</code>：直行目標距離（英吋，可為負）。</li>
-                <li><code>angle</code>：轉向目標<strong>絕對航向</strong>（度）。</li>
-                <li><code>max_speed</code>：最高速度 (0–127)。</li>
-                <li><code>timeout</code>：強制退出時間 (毫秒)。安全網，防止死等。</li>
-                <li><code>gains</code>：可選 <code>{.p, .i, .d}</code> 單次覆寫。</li>
-                <li><code>async</code>：設為 <code>true</code> 時底盤在背景移動，程式立刻往下執行。</li>
-            </ul>
-            <ul class="only-beta">
-                <li>次序：<strong>目標 → timeout → params → async</strong>。速度唔再排第二。</li>
-                <li><code>params</code> 短寫：<code>{maxSpeed, minSpeed, early_exit}</code>，turn／swing 可再加 <code>TurnDir</code>。</li>
-                <li><code>early_exit = 0</code>（預設）：settle 然後刹停。Preset auton 維持呢個。</li>
-                <li><code>early_exit &gt; 0</code>：內部目標加長，到<strong>所寫</strong>距離／角度先切，而且唔 <code>stop_motors</code>。</li>
-                <li>具名 PID：<code>.kP</code>／<code>.kI</code>／<code>.kD</code>／<code>.startI</code>。未寫就用而家嘅常數。</li>
-                <li><code>async</code>：<code>true</code> 時背景行。唔好用 <code>waitUntil</code> 代替 <code>early_exit</code>——<code>waitUntil</code> 只係等距離，段尾仍然會 settle 刹停。</li>
-            </ul>
-
-            <div class="section-divider"></div>
-
-            <!-- Chapter 3 -->
-            <h2 id="ch3-lemlib">第三章：LemLib 移動指令</h2>
-            <p>對於長距離、跨越半個場地、或者需要畫出優雅曲線的動作，我們交給 LemLib 處理。<code>async</code> 預設為 <strong>true</strong>；要阻塞可傳 <code>false</code> 或之後呼叫 <code>waitUntilDone()</code>。</p>
-
-
-            <div class="callout success only-beta">
-                <div class="callout-icon">🔀</div>
-                <div class="callout-content">
-                    <h4>beta：LemLib 用自己嘅 PID</h4>
-                    <p>下表運動走 Chassis <code>lateral</code>／<code>angular</code> <code>ControllerSettings</code>，<strong>唔再</strong>共用 <code>ezPID</code>。<code>ezPID.drive</code>／<code>turn</code> 仍然用 Brain tuner／<code>set_*_constants</code>。</p>
-                </div>
-            </div>
-            <table class="notion-table only-beta">
-                <tr><th>呼叫</th><th>PID（beta）</th><th>備註</th></tr>
-                <tr><td><code>turnToHeading</code>／<code>turnToPoint</code></td><td>angular</td><td>可設 direction／minSpeed／earlyExit</td></tr>
-                <tr><td><code>swingTo*</code></td><td>angular + swing</td><td>鎖定一側</td></tr>
-                <tr><td><code>moveToPoint</code></td><td>lateral + angular</td><td>近目標時角向會收</td></tr>
-                <tr><td><code>moveToPose</code></td><td>lateral + angular + lead</td><td>同 ezPID 增益無關</td></tr>
-                <tr><td><code>ezPID.drive</code>／<code>turn</code></td><td>ezPID</td><td>tuner 調呢套</td></tr>
+<span class="co">// moveToPoint：forwards, max, min, earlyExit, headingLockDist(4)</span>
+chassis.<span class="fn">moveToPoint</span>(<span class="num">24</span>, <span class="num">33</span>, <span class="num">1200</span>, {<span class="kw">true</span>, <span class="num">100</span>}, <span class="kw">false</span>);</code></pre>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <tr><th>StuLib 內建加強</th><th>行為說明</th></tr>
+                <tr><td><code>maxLeadDist</code>（預設 <code>12</code>）</td><td>carrot 最多落後目標 12″；設 <code>0</code>＝原版 LemLib。調低更直，調高更大弧。</td></tr>
+                <tr><td><code>headingLockDist</code>（預設 <code>4</code>）</td><td>入 7.5″ 後繼續瞄目標點，到 4″ 先轉最終 <code>theta</code>（<code>moveToPoint</code> 到 4″ 先停轉向）。</td></tr>
+                <tr><td><code>minSlipSpeed</code>（預設 <code>40</code>）</td><td>slip clamp 最低速度；太衝可降至 25–30。</td></tr>
+                <tr><td>近目標尊重 <code>maxSpeed</code></td><td>入目標 7.5″ 後唔會再高過呼叫時設嘅 <code>maxSpeed</code>（唔會強制扯上 60）。</td></tr>
+                <tr><td>收尾加快 &amp; Stall Exit</td><td><code>moveToPose</code> 觸發 small exit 後離目標 &lt;0.7″ 兼近乎停定即完成；<code>moveToPose</code>／<code>moveToPoint</code> 目標 3″ 內停 300 ms 自動 stall exit（<code>stuPID.drive</code> 刻意唔加，方便頂牆）。</td></tr>
             </table>
+        </div>
 
-            <div class="hide-on-beta">
-            <div class="callout info">
-                <div class="callout-icon">🔗</div>
-                <div class="callout-content">
-                    <h4>bind 後共用 ezPID</h4>
-                    <p>綁定 EzDrive 之後，下表所列運動的 drive／turn PID 都走 <code>ezPID</code>。你調好的 <code>set_drive_constants</code>／<code>set_turn_constants</code> 會同時影響 LemLib 曲線與 <code>ezPID.drive</code>／<code>turn</code>。</p>
-                </div>
+        <h3 id="ch3-swingto"><code>turnToHeading</code> / <code>turnToPoint</code> / <code>swingTo*</code></h3>
+        <figure class="docs-figure">
+            <img src="assets/lemlib/swing-turn.svg" alt="LemLib swing turn diagram" loading="lazy">
+            <figcaption>單邊擺轉示意（鎖一邊、另一邊行弧）。短距可用 <code>stuPID.swing(angle, LockSide)</code>；長弧或面向場上點用 <code>chassis.swingTo*</code>。</figcaption>
+        </figure>
+        <div class="code-card">
+            <div class="code-card-head"><span>面向場上點與 LemLib 單邊擺轉</span></div>
+            <pre><code>chassis.<span class="fn">turnToPoint</span>(<span class="num">24</span>, <span class="num">48</span>, <span class="num">1000</span>, {.direction = AngularDirection::CW_CLOCKWISE}, <span class="kw">false</span>);
+chassis.<span class="fn">swingToHeading</span>(<span class="num">135</span>, DriveSide::LEFT, <span class="num">1000</span>, {}, <span class="kw">false</span>);
+chassis.<span class="fn">swingToPoint</span>(<span class="num">45</span>, -<span class="num">45</span>, DriveSide::RIGHT, <span class="num">1000</span>, {.forwards = <span class="kw">false</span>}, <span class="kw">false</span>);</code></pre>
+        </div>
+
+        <h2 id="ch4-reset">第四章：座標校正（<code>wallReset</code> &amp; <code>getRealPose</code>）</h2>
+        <h3>1. 撞牆重置 <code>wallReset</code></h3>
+        <p>恆功率壓牆至低速高電流（<code>|vel|&lt;2</code> 且 &gt;2000 mA 維持 ~100 ms）後，把指定軸歸零並寫入 <code>theta</code>，最後還原 <code>COAST</code>。<code>axis='x'</code> 寫 <code>Y=0</code>；<code>axis='y'</code> 寫 <code>X=0</code>。</p>
+        <div class="code-card">
+            <div class="code-card-head"><span>wallReset 範例</span></div>
+            <pre><code><span class="fn">wallReset</span>(<span class="st">'x'</span>, -<span class="num">30</span>, <span class="num">0</span>, <span class="num">800</span>); <span class="co">// 倒車貼緊 Y=0 牆，並將 theta 寫做 0°</span></code></pre>
+        </div>
+
+        <h3 id="ch4-getrealpose">2. 距離感應器相對校正 <code>getRealPose</code>（自動 <code>side</code>）</h3>
+        <p>公式為相對校正：<code>expected − (actual_perp − golden) × side</code>，唔使量度感應器 CAD 安裝偏移（練車時對正牆抄一次 Dash DIST 嘅 <code>golden</code> 就包晒）。<strong>呼叫前必須先停定車</strong>，每次即場連讀 5 次（~80 ms）取中位數，自動剔走爆數並用當刻 <code>chassis.getPose().theta</code> 做 <code>cos(α)</code> 投影。</p>
+
+        <div class="callout success">
+            <div class="callout-icon">✨</div>
+            <div class="callout-body">
+                <h4>唔使再死記 +1 定 -1：自動推斷 <code>side</code></h4>
+                <p>第 4 個參數 <code>side</code> 預設係 <code>0</code>，程式會按<strong>當刻 <code>chassis.getPose().theta</code> ＋感應器安裝方向</strong>自動計出北／東 <code>+1</code>、南／西 <code>-1</code>（亦支援手動傳 <code>+1</code>／<code>-1</code> 覆寫）：</p>
+                <ul>
+                    <li><strong>保留當前 <code>theta</code>（0°／90°／180°／−90°）：</strong>直接寫 3 參數 <code>getRealPose(expected, golden, sensor)</code>。</li>
+                    <li><strong><code>wallReset</code> 之後：</strong><code>wallReset</code> 已將 <code>theta</code> 寫成你指定嘅新角度，即刻寫 3 參數就啱（唔理開局係咪打斜擺）。</li>
+                    <li><strong>要將非 0° 方向重設成新 <code>0°</code>：</strong>先改角度（例如 <code>chassis.setPose(0, 0, chassis.getPose().theta - (-90));</code>），再叫 3 參數 <code>getRealPose</code>。</li>
+                    <li><strong><code>distResetOk(sensor)</code> 唔係必填：</strong><code>wallReset</code> 完重設 <code>0</code> 可直接寫一行；中途只想微調而唔想失敗時覆蓋原本 odom，先加 <code>if (distResetOk(...))</code>。</li>
+                </ul>
             </div>
+        </div>
 
-            <table class="notion-table">
-                <tr><th>呼叫</th><th>PID（bind 後）</th><th>備註</th></tr>
-                <tr><td><code>turnToHeading</code>／<code>turnToPoint</code></td><td>turn</td><td>可設 direction／minSpeed／earlyExit</td></tr>
-                <tr><td><code>swingTo*</code></td><td>turn + swing_power</td><td>鎖定一側</td></tr>
-                <tr><td><code>moveToPoint</code></td><td>drive + turn</td><td>＜7.5in 時角向輸出降為 0</td></tr>
-                <tr><td><code>moveToPose</code></td><td>drive + turn + lead</td><td>無獨立 ezPID API 對等</td></tr>
-            </table>
-            </div>
-
-            <h3 id="ch3-movetopoint">1. moveToPoint (點對點直線移動)</h3>
-            <p>最基礎的移動方式。車子會計算自身位置與目標點的直線距離，並驅動底盤前往。<strong>注意：它不會管你到達時車頭指著哪裡。</strong></p>
-
-            <div class="code-block-wrapper">
-                <div class="code-block">
-<span class="c-co">// 基礎寫法：chassis.moveToPoint(x, y, timeout);</span>
-chassis.<span class="c-fn">moveToPoint</span>(<span class="c-st">0</span>, <span class="c-st">24</span>, <span class="c-st">2500</span>, {}, <span class="c-kw">false</span>);
-
-<span class="c-co">// 進階寫法：加入參數 (Params)</span>
-chassis.<span class="c-fn">moveToPoint</span>(<span class="c-st">24</span>, <span class="c-st">48</span>, <span class="c-st">2000</span>, {
-    .<span class="c-vr">forwards</span> = <span class="c-kw">false</span>,  <span class="c-co">// 車尾向前駛過去 (預設 true)</span>
-    .<span class="c-vr">maxSpeed</span> = <span class="c-st">90</span>     <span class="c-co">// 限制最高速度 (0-127)</span>
-});
-                </div>
-            </div>
-
-            <h3 id="ch3-movetopose" style="margin-top: 30px;">2. moveToPose (曲線姿態移動)</h3>
-            <p class="hide-on-beta">指令要求車子到達 <code>(x, y)</code> 時，車頭必須精確指著 <code>theta</code> 角度。角向使用 turn PID（不是 heading hold PID）。</p>
-            <p class="only-beta">指令要求車子到達 <code>(x, y)</code> 時，車頭必須精確指著 <code>theta</code> 角度。2.3.0 角向走 Chassis <strong>angular</strong> <code>ControllerSettings</code>（LemLib 原生），<strong>唔係</strong> <code>ezPID.turn</code>，亦<strong>唔係</strong> drive 嘅 heading hold PID。直行分量用 <strong>lateral</strong>。要調曲線角向，改 <code>angular_controller</code>／Brain <strong>LemLib</strong> tuner。</p>
-            
-            <div class="callout info">
-                <div class="callout-icon">💻</div>
-                <div class="callout-content">
-                    <h4>互動式模擬器</h4>
-                    <p>建議先使用 <a href="https://vex.ykyle.eu/moveToPose" target="_blank" style="color: var(--accent-blue); font-weight: 700;">moveToPose 模擬器</a> 練習參數調整，理解不同參數對機器人路徑的影響。</p>
-                </div>
-            </div>
-
-            <div class="code-block-wrapper">
-                <div class="code-block">
-<span class="c-co">// 移至 (24, 24) 且最終車頭朝向 90 度</span>
-chassis.<span class="c-fn">moveToPose</span>(<span class="c-st">24</span>, <span class="c-st">24</span>, <span class="c-st">90</span>, <span class="c-st">3000</span>, {
-    .<span class="c-vr">lead</span> = <span class="c-st">0.4</span>,
-    .<span class="c-vr">maxSpeed</span> = <span class="c-st">100</span>
-}, <span class="c-kw">false</span>);
-                </div>
-            </div>
-
-            <h4 style="color: var(--text-bold); margin-top: 20px; margin-bottom: 10px;">常用參數詳解</h4>
-            <table class="notion-table">
-                <tr><th>參數 (Parameter)</th><th>詳細說明與應用場景</th></tr>
-                <tr><td><code>forwards</code></td><td>預設 <code>true</code>。設為 <code>false</code> 代表車尾向前行駛。</td></tr>
-                <tr><td><code>lead</code></td><td>決定車子多早就開始轉向。太低會直角急轉，太高會畫極大圓弧。</td></tr>
-                <tr><td><code>maxSpeed</code></td><td>限制最高速度 (0–127)。</td></tr>
-                <tr><td><code>minSpeed</code></td><td>最低速度。設為非零值時，退出條件會切換為「較不精確但更平滑」。</td></tr>
-                <tr><td><code>earlyExitRange</code></td><td>連貫動作神技。<strong>建議配合 minSpeed &gt; 0</strong>。車子進入範圍內即提早結束指令。</td></tr>
-                <tr><td><code>direction</code></td><td>轉向方向（turn／swing 常用）。</td></tr>
-                <tr class="only-v231"><td><code>maxLeadDist</code></td><td>2.3.1：carrot 最多落後目標幾多吋（預設 12）。<code>0</code>＝唔封頂（原版）。調低＝更直；調高＝更大弧。</td></tr>
-                <tr class="only-v231"><td><code>headingLockDist</code></td><td>2.3.1：入 7.5″ 後繼續對準目標點，細過呢個距離先轉最終 theta（預設 4）。<code>0</code>＝即刻轉角度（原版）。</td></tr>
-                <tr class="only-v231"><td><code>minSlipSpeed</code></td><td>2.3.1：slip clamp 最低速度（預設 40）。<code>0</code>＝原版；太衝就降到 25–30。</td></tr>
-            </table>
-
-            <div class="callout info only-v231" id="beta-231-motions">
-                <div class="callout-icon">🧪</div>
-                <div class="callout-content">
-                    <h4>2.3.1：moveToPose／moveToPoint／ezPID.drive</h4>
-                    <p>舊短寫唔使改：<code>{true, 3, 0.4, 127}</code> 會用預設 <code>maxLeadDist=12</code>、<code>headingLockDist=4</code>、<code>minSlipSpeed=40</code>。要原版 LemLib：最後三個寫 <code>0, 0, 0</code>。</p>
-                    <p><code>moveToPoint</code> 多咗尾參數 <code>headingLockDist</code>（預設 4）：入 7.5″ 後繼續瞄點，到 4″ 先停轉向。兩邊 motion 喺目標 3″ 內停夠 300ms 會 stall exit；<strong><code>ezPID.drive</code> 冇 stall exit</strong>（方便頂牆／matchload）。</p>
-                    <p><code>ezPID.drive</code>：先 clamp 直行輸出再同 heading 按比例縮放，全速時航向修正唔會被截一半。<span class="hide-on-v233">heading 目標仍然係起步嗰刻嘅 theta。</span><span class="only-v233">2.3.3 另改為只對前進力套用 slew，起步唔再推歪；預設跟起步角度，需鎖死時用 <code>set_target_heading()</code>。</span></p>
-                    <p class="only-v233"><strong>2.3.2／2.3.3 補充：</strong>① <code>moveToPose</code>／<code>moveToPoint</code> 入目標 7.5″ 後唔會再快過你設嘅 <code>maxSpeed</code>（之前最低會扯到 60）。② <code>moveToPose</code> 觸發 <code>lateralSmallExit</code> 後，只要離目標 <strong>0.7″ 內</strong>而且差唔多停定（每 10 ms 郁少過 0.03″），就會提早完成，唔再乾等 <code>lateralLargeExit</code> 時間（<code>moveToPoint</code> 冇改）。</p>
-                </div>
-            </div>
-            <div class="code-block-wrapper only-v231">
-                <div class="code-header">📁 2.3.1 參數例子</div>
-                <div class="code-block">
-<span class="c-co">// moveToPose：forwards, drift, lead, max, min, earlyExit, maxLeadDist, headingLockDist, minSlipSpeed</span>
-chassis.<span class="c-fn">moveToPose</span>(<span class="c-st">24</span>, <span class="c-st">24</span>, <span class="c-st">90</span>, <span class="c-st">2000</span>,
-    {<span class="c-kw">true</span>, <span class="c-st">3</span>, <span class="c-st">0.4</span>, <span class="c-st">127</span>, <span class="c-st">0</span>, <span class="c-st">0</span>, <span class="c-st">12</span>, <span class="c-st">4</span>, <span class="c-st">40</span>}, <span class="c-kw">false</span>);
-
-<span class="c-co">// moveToPoint：forwards, max, min, earlyExit, headingLockDist</span>
-chassis.<span class="c-fn">moveToPoint</span>(<span class="c-st">24</span>, <span class="c-st">33</span>, <span class="c-st">1000</span>,
-    {<span class="c-kw">true</span>, <span class="c-st">127</span>, <span class="c-st">0</span>, <span class="c-st">0</span>, <span class="c-st">4</span>}, <span class="c-kw">false</span>);
-                </div>
-            </div>
-
-            <h3 id="ch3-turnto" style="margin-top: 30px;">3. turnToHeading & turnToPoint</h3>
-            <p class="hide-on-beta"><strong>預設仍然優先 <code>ezPID.turn</code></strong>。只有需要 <code>direction</code>（強制 CW／CCW）、<code>minSpeed</code>／<code>earlyExitRange</code>、或面向場上點（<code>turnToPoint</code>）先用下面。兩邊 pivot；bind 後角向 PID 同 <code>ezPID.turn</code>。</p>
-            <p class="only-beta"><strong>日常短轉仍優先 <code>ezPID.turn</code></strong>（可用 <code>TurnDir</code>）。要用 LemLib 嘅 <code>direction</code>／<code>minSpeed</code>／<code>earlyExitRange</code>、或 <code>turnToPoint</code> 面向場上點，先用下面。兩邊 pivot；角向 PID 係 <strong>angular ControllerSettings</strong>，同 <code>ezPID.turn</code> <strong>分開</strong>。</p>
-
-            <div class="code-block-wrapper">
-                <div class="code-block">
-chassis.<span class="c-fn">turnToHeading</span>(<span class="c-st">90</span>, <span class="c-st">1500</span>, {}, <span class="c-kw">false</span>);
-
-<span class="c-co">// 轉向面向座標點 (24, 48)</span>
-chassis.<span class="c-fn">turnToPoint</span>(<span class="c-st">24</span>, <span class="c-st">48</span>, <span class="c-st">1000</span>, {
-    .<span class="c-vr">direction</span> = AngularDirection::CW_CLOCKWISE,
-    .<span class="c-vr">minSpeed</span> = <span class="c-st">15</span>
-});
-                </div>
-            </div>
-
-            <h3 id="ch3-swingto" style="margin-top: 30px;">4. swingToHeading &amp; swingToPoint</h3>
-            <p><strong>Swing</strong>＝只郁一邊驅動輪，另一邊<strong>鎖死</strong>（pivot 喺鎖定側）。比起 <code>turnTo*</code> 佔位較小、弧線不同，適合貼牆／intake 側微轉、唔想兩邊都轉。</p>
-            <p class="hide-on-beta">官方 API：<a href="https://lemlib.readthedocs.io/en/master/api/chassis.html#_CPPv4N6lemlib7Chassis14swingToHeadingEf9DriveSidei20SwingToHeadingParamsb" target="_blank" style="color: var(--accent-blue);">swingToHeading</a>／<a href="https://lemlib.readthedocs.io/en/master/api/chassis.html#_CPPv4N6lemlib7Chassis12swingToPointEff9DriveSidei18SwingToPointParamsb" target="_blank" style="color: var(--accent-blue);">swingToPoint</a>。EzLib bind 後角向仍走 <code>ezPID</code> turn PID。</p>
-            <p class="only-beta hide-on-v233">官方 API：<a href="https://lemlib.readthedocs.io/en/master/api/chassis.html#_CPPv4N6lemlib7Chassis14swingToHeadingEf9DriveSidei20SwingToHeadingParamsb" target="_blank" style="color: var(--accent-blue);">swingToHeading</a>／<a href="https://lemlib.readthedocs.io/en/master/api/chassis.html#_CPPv4N6lemlib7Chassis12swingToPointEff9DriveSidei18SwingToPointParamsb" target="_blank" style="color: var(--accent-blue);">swingToPoint</a>。2.3.0 <strong>唔再 bind</strong>：角向走 Chassis <strong>angular</strong> PID。短距鎖邊亦可用 <code>ezPID.swing</code>（turn PID）；長距／LemLib params 用 <code>chassis.swingTo*</code>。</p>
-            <p class="only-v233">官方 API：<a href="https://lemlib.readthedocs.io/en/master/api/chassis.html#_CPPv4N6lemlib7Chassis14swingToHeadingEf9DriveSidei20SwingToHeadingParamsb" target="_blank" style="color: var(--accent-blue);">swingToHeading</a>／<a href="https://lemlib.readthedocs.io/en/master/api/chassis.html#_CPPv4N6lemlib7Chassis12swingToPointEff9DriveSidei18SwingToPointParamsb" target="_blank" style="color: var(--accent-blue);">swingToPoint</a>。角向走 Chassis <strong>angular</strong> PID。短距鎖邊可用 <code>ezPID.swing</code>（2.3.3 有獨立 <code>set_swing_constants</code>，冇設用 turn PID，鎖定邊用 <code>HOLD</code>）；長距／LemLib params 用 <code>chassis.swingTo*</code>。</p>
-
-            <figure class="docs-figure">
-                <img src="assets/lemlib/swing-turn.svg" alt="LemLib swing turn diagram: one side locked, other side drives an arc" loading="lazy">
-                <figcaption>單邊擺轉示意（鎖一邊、另一邊行弧）。<br>圖來源：<a href="https://lemlib.readthedocs.io/en/stable/tutorials/5_angular_motion.html" target="_blank">LemLib Angular Motions</a></figcaption>
-            </figure>
-
-            <div class="callout info">
-                <div class="callout-icon">🔒</div>
-                <div class="callout-content">
-                    <h4><code>DriveSide</code>（必填）</h4>
-                    <p><code>DriveSide::LEFT</code>＝鎖<strong>左</strong>輪組，右輪出力去轉；<code>DriveSide::RIGHT</code>＝鎖右、左輪出力。選邊會改變旋轉中心同弧線方向，試場時兩邊都試一次最穩。</p>
-                </div>
-            </div>
-
-            <div class="code-block-wrapper">
-                <div class="code-header">📁 swingToHeading — 轉到絕對航向</div>
-                <div class="code-block">
-chassis.<span class="c-fn">setPose</span>(<span class="c-st">0</span>, <span class="c-st">0</span>, <span class="c-st">0</span>);
-
-<span class="c-co">// 鎖左邊，擺到面向 135°</span>
-chassis.<span class="c-fn">swingToHeading</span>(<span class="c-st">135</span>, DriveSide::LEFT, <span class="c-st">1000</span>, {}, <span class="c-kw">false</span>);
-
-<span class="c-co">// 鎖右邊，限速，順時針／逆時針可指定</span>
-chassis.<span class="c-fn">swingToHeading</span>(<span class="c-st">230.5</span>, DriveSide::RIGHT, <span class="c-st">2000</span>, {
-    .<span class="c-vr">maxSpeed</span> = <span class="c-st">60</span>
-}, <span class="c-kw">false</span>);
-
-chassis.<span class="c-fn">swingToHeading</span>(-<span class="c-st">90</span>, DriveSide::LEFT, <span class="c-st">1500</span>, {
-    .<span class="c-vr">direction</span> = AngularDirection::CCW_COUNTERCLOCKWISE
-}, <span class="c-kw">false</span>);
-                </div>
-            </div>
-
-            <div class="code-block-wrapper">
-                <div class="code-header">📁 swingToPoint — 轉到面向場上某點</div>
-                <div class="code-block">
-<span class="c-co">// 鎖左，面向 (45, -45)</span>
-chassis.<span class="c-fn">swingToPoint</span>(<span class="c-st">45</span>, -<span class="c-st">45</span>, DriveSide::LEFT, <span class="c-st">1000</span>, {}, <span class="c-kw">false</span>);
-
-<span class="c-co">// 車尾對準該點（forwards = false），鎖右</span>
-chassis.<span class="c-fn">swingToPoint</span>(<span class="c-st">45</span>, -<span class="c-st">45</span>, DriveSide::RIGHT, <span class="c-st">1000</span>, {
-    .<span class="c-vr">forwards</span> = <span class="c-kw">false</span>
-}, <span class="c-kw">false</span>);
-
-<span class="c-co">// 連招：minSpeed + earlyExitRange → 接近目標就提早切下一動</span>
-chassis.<span class="c-fn">swingToPoint</span>(<span class="c-st">7.5</span>, <span class="c-st">7.5</span>, DriveSide::RIGHT, <span class="c-st">2000</span>, {
-    .<span class="c-vr">minSpeed</span> = <span class="c-st">60</span>,
-    .<span class="c-vr">earlyExitRange</span> = <span class="c-st">5</span>
-}, <span class="c-kw">false</span>);
-                </div>
-            </div>
-
-            <table class="notion-table">
-                <tr><th>參數</th><th>說明</th></tr>
-                <tr><td><code>theta</code> / <code>x,y</code></td><td>目標絕對航向（度），或要面向嘅場上點（吋）</td></tr>
-                <tr><td><code>lockedSide</code></td><td><code>DriveSide::LEFT</code> 或 <code>RIGHT</code>——邊邊唔郁</td></tr>
-                <tr><td><code>timeout</code></td><td>最長時間（ms）；到期即停</td></tr>
-                <tr><td><code>direction</code></td><td><code>AUTO</code>（預設）／<code>CW_CLOCKWISE</code>／<code>CCW_COUNTERCLOCKWISE</code></td></tr>
-                <tr><td><code>maxSpeed</code> / <code>minSpeed</code></td><td>0–127；<code>minSpeed &gt; 0</code> 時 settle 較鬆、較平滑</td></tr>
-                <tr><td><code>earlyExitRange</code></td><td>距目標幾多度就提早 exit（通常配 <code>minSpeed</code>）</td></tr>
-                <tr><td><code>forwards</code></td><td>僅 <code>swingToPoint</code>：<code>false</code>＝用車尾對準該點</td></tr>
-                <tr><td><code>async</code></td><td>預設 <code>true</code>；auton 想阻塞就傳 <code>false</code> 或之後 <code>waitUntilDone()</code></td></tr>
-            </table>
-
-            <div class="callout warning hide-on-beta">
-                <div class="callout-icon">⚠️</div>
-                <div class="callout-content">
-                    <h4>點揀轉向 API</h4>
-                    <ul>
-                        <li><strong>日常轉角</strong> → <code>ezPID.turn</code>（最短路、兩邊 pivot；<strong>唔可以揀左右</strong>）</li>
-                        <li>要<strong>強制順／逆時針</strong> → <code>chassis.turnToHeading</code>＋<code>.direction</code></li>
-                        <li>要<strong>鎖一邊擺弧</strong> → <code>swingTo*</code>＋<code>DriveSide</code></li>
-                        <li><code>swingToPoint</code>／<code>turnToPoint</code> 目標太近（&lt;~10"）會難準——距離遠啲較穩</li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="callout warning only-beta">
-                <div class="callout-icon">⚠️</div>
-                <div class="callout-content">
-                    <h4>點揀轉向 API（2.3.0）</h4>
-                    <ul>
-                        <li><strong>日常短轉</strong> → <code>ezPID.turn</code>（預設 shortest；params 可加 <code>TurnDir::CW</code>／<code>CCW</code>）</li>
-                        <li class="hide-on-v233"><strong>短距鎖邊</strong> → <code>ezPID.swing(angle, LockSide, …)</code>（ezPID turn PID）</li>
-                        <li class="only-v233"><strong>短距鎖邊</strong> → <code>ezPID.swing(angle, LockSide, …)</code>（獨立 <code>set_swing_constants</code>／fallback turn PID＋鎖定邊 <code>HOLD</code>）</li>
-                        <li>要 LemLib <code>minSpeed</code>／<code>earlyExitRange</code>／面向場上點 → <code>chassis.turnTo*</code>／<code>swingTo*</code>（angular ControllerSettings）</li>
-                        <li><code>swingToPoint</code>／<code>turnToPoint</code> 目標太近（&lt;~10"）會難準——距離遠啲較穩</li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="section-divider"></div>
-
-            <!-- Chapter 4 -->
-            <h2 id="ch4-reset">第四章：重置座標 (Reset Odometry)</h2>
-            <p>呼應序言：為了解決累積誤差，我們必須在 Auto 的中段，利用場地邊界或感測器重新校正 <code>(x, y, theta)</code>。實作在 <code>src/ezlib/relocate.cpp</code>。</p>
-
-            <h3 id="ch4-wallreset">撞牆重置 (wallReset)</h3>
-            <p>利用電流＋低速判定「確定撞實」後，把對應軸寫死為 0，並寫入 <code>theta</code>。</p>
-
-            <div class="code-block-wrapper">
-                <div class="code-block">
-<span class="c-co">// 語法: wallReset(軸向, 速度, 目標角度, 逾時毫秒)</span>
-<span class="c-co">// 例：向後撞、貼著定義 Y=0 的牆（axis 'x'），航向寫 0</span>
-<span class="c-fn">wallReset</span>(<span class="c-st">'x'</span>, -<span class="c-st">30</span>, <span class="c-st">0</span>, <span class="c-st">800</span>);
-                </div>
-            </div>
-            <table class="notion-table">
-                <tr><th>參數</th><th>意義</th></tr>
-                <tr><td><code>axis</code></td><td><code>'x'</code>：認為貼緊 <strong>X 軸牆</strong> → <code>setPose(x, 0, theta)</code>；<code>'y'</code> → <code>setPose(0, y, theta)</code></td></tr>
-                <tr><td><code>velocity</code></td><td><code>tank(v,v)</code> 恆功率；負＝倒車撞，正＝前撞（常見 ±30～60）</td></tr>
-                <tr><td><code>theta</code></td><td>撞實當下強制寫入的航向</td></tr>
-                <tr><td><code>timeout_ms</code></td><td>安全超時；內部用 <code>|vel|&lt;2</code> 且電流 &gt;2000mA 維持約 100ms 當 stall</td></tr>
-            </table>
-            <p>撞完會 <code>tank(0,0)</code>、短 delay，然後還原 <code>BRAKE_COAST</code>。之後通常再接 <code>getRealPose</code> 修另一軸。</p>
-
-            <h3 id="ch4-getrealpose">感測器相對校正 (getRealPose)</h3>
-            <p class="hide-on-v233">這是本系統的中段微調函數。語意是<strong>相對校正</strong>：<code>expected − (actual_perp − golden) × side</code>，其中 <code>actual_perp = get_kf_dist × cos(α)</code>，α 為 beam 與牆法線夾角（來自 <code>chassis</code> θ）——<strong>不必</strong>量測 distance sensor 相對 tracking center 的 CAD offset（<code>golden</code> 已包）。</p>
-            <p class="only-v233">這是本系統的中段微調函數。語意是<strong>相對校正</strong>：<code>expected − (actual_perp − golden) × side</code>，其中 <code>actual_perp = 即場 5 個讀數嘅中位數 × cos(α)</code>，α 為 beam 與牆法線夾角（來自 <code>chassis</code> θ）——<strong>不必</strong>量測 distance sensor 相對 tracking center 的 CAD offset（<code>golden</code> 已包）。<strong>2.3.3 呼叫前必須先停定車</strong>，每個感應器約需 80 ms。</p>
-
-            <div class="code-block-wrapper">
-                <div class="code-block">
-<span class="c-co">// 語法: getRealPose(expected, golden, sensor, side)</span>
-<span class="c-co">// 例：右感測器朝東 (side=+1)，預期 X≈0，golden 量過 = 17.61"</span>
-<span class="c-co">// 第三個參數 θ：你 setPose 寫入的航向（同 getRealPose 內部用的 odom θ 是兩件事）</span>
-chassis.<span class="c-fn">setPose</span>(
-    <span class="c-fn">getRealPose</span>(<span class="c-st">0</span>, <span class="c-st">17.61</span>, dist_right, <span class="c-st">1</span>),
-    <span class="c-fn">getRealPose</span>(<span class="c-st">0</span>, <span class="c-st">8.7</span>,  dist_back, -<span class="c-st">1</span>),
-    <span class="c-st">0</span>   <span class="c-co">// 後面 auton 當 facing 0 寫；只修 XY 可改 chassis.getPose().theta</span>
-);
-                </div>
-            </div>
-
-            <table class="notion-table">
-                <tr><th>參數 (Parameter)</th><th>設定與原理解釋</th></tr>
-                <tr><td><code>expected</code></td><td>你<strong>預期</strong>此時該軸座標（例：應在 Y=0 附近就傳 <code>0</code>）。</td></tr>
-                <tr><td><code>golden</code></td><td>當機器人<strong>真的停在 expected</strong>（量時盡量正對牆）時，感測器應讀到的距離（吋）。練習場量一次寫死即可——<strong>已包含安裝 offset</strong>。</td></tr>
-                <tr class="hide-on-v233"><td><code>sensor</code></td><td><code>dist_front</code>／<code>back</code>／<code>left</code>／<code>right</code>。內部經 <code>get_kf_dist</code> 濾波（壞讀數 → <code>999</code> 或上一格）。</td></tr>
-                <tr class="only-v233"><td><code>sensor</code></td><td><code>dist_front</code>／<code>back</code>／<code>left</code>／<code>right</code>。2.3.3 改為即場連讀 5 次（每次隔 20 ms，最多試 8 次，最少要 3 個有效數）取中位數，唔再用追得慢嘅 Dash filter。</td></tr>
-                <tr class="hide-on-v240"><td><code>side</code></td><td><code>+1</code>：感測器朝<strong>座標增大</strong>方向（北／東）；<code>-1</code>：朝南／西。</td></tr>
-                <tr class="only-v240"><td><code>side</code></td><td><strong>2.4.0 可省略</strong>（預設 <code>0</code>＝按當刻 <code>chassis.getPose().theta</code>＋感應器安裝方向自動判斷北／東 <code>+1</code>、南／西 <code>-1</code>）；亦可手動傳 <code>+1</code>／<code>-1</code> 覆寫（兼容舊 4 參數寫法）。</td></tr>
-            </table>
-
-            <div class="callout success hide-on-v233">
-                <div class="callout-icon">🛡️</div>
-                <div class="callout-content">
-                    <h4>getRealPose 的內部防護機制</h4>
-                    <p>1. <strong>KF／濾波讀數</strong>：一律查 conf（<code>&lt;30</code>／<code>PROS_ERR</code>）→ 回傳 <code>expected</code>。<br>
-                    2. <strong>heading cos 投影</strong>：用現在 <code>chassis</code> θ + sensor mount 做 <code>actual_perp = actual × cos(α)</code>；小角度不必次次 <code>wallReset</code>。<code>|α| &gt; 25°</code> 放棄校正。<br>
-                    3. <strong>微小誤差忽略</strong>：若 <code>|diff| &lt; 0.25"</code>，不作修正。<br>
-                    4. <strong>correction clamp ±6"</strong>：單次修正上限，避免一次跳飛。<br>
-                    5. <strong>避開場地公差</strong>：只問「相對練車時量好的 golden 差了幾吋」，不會把圍欄砌裝誤差寫進絕對場地尺。</p>
-                </div>
-            </div>
-
-            <div class="callout success only-v233">
-                <div class="callout-icon">🛡️</div>
-                <div class="callout-content">
-                    <h4>getRealPose 的內部防護機制（2.3.3）</h4>
-                    <p>1. <strong>即場 5 次中位數（停定車再 call）</strong>：每個感應器約 80 ms，掉走單次爆數；60″ 內需 conf ≥10、60″ 外需 conf ≥30（200 mm 內 V5 感應器唔提供 conf，自動跳過檢查）。<br>
-                    2. <strong>heading cos 投影</strong>：用現在 <code>chassis</code> θ + sensor mount 做 <code>actual_perp = actual × cos(α)</code>；<code>|α| &gt; 25°</code> 或 IMU 無效時拒絕校正。<br>
-                    3. <strong>微小誤差忽略</strong>：若 <code>|diff| &lt; 0.25"</code>，原樣回傳 <code>expected</code>（視為 <code>OK</code>）。<br>
-                    4. <strong>大誤差直接拒絕（唔再修一半）</strong>：差超過上限（預設 <strong>6″</strong>）會<strong>拒絕</strong>今次修正並回傳 <code>expected</code>（避免前面有車擋住拉歪座標）。可用 <code>setMaxModDistance(吋數);</code> 調整上限（四個感應器共用，設一次一直有效，直到再改或重開程式；0／負數／NaN 忽略）。<br>
-                    5. <strong>失敗可查</strong>：用 <code>distResetOk(sensor)</code> 檢查成功定失敗；Dash DIST 格會顯示紅字原因，同時寫入 <code>/usd/boot_debug.log</code>。</p>
-                </div>
-            </div>
-
-            <div class="callout info only-v240" id="beta-240-reset">
-                <div class="callout-icon">🧪</div>
-                <div class="callout-content">
-                    <h4>2.4.0：distance reset updated（自動判斷 <code>side</code>）</h4>
-                    <p>同一個感應器喺車身轉向後指向嘅牆會變，所以 2.4.0 唔寫死每個感應器嘅正負號，而係用 <strong><code>chassis.getPose().theta</code> ＋ 安裝方向</strong>自動得出北／東 <code>+1</code>、南／西 <code>-1</code>：</p>
-                    <ul>
-                        <li><strong>保留當前 <code>theta</code>（0°／90°／180°／−90° 都得）：</strong>直接寫 3 個參數 <code>getRealPose(expected, golden, sensor)</code>。</li>
-                        <li><strong><code>wallReset</code> 之後：</strong>因為 <code>wallReset</code> 已經將 <code>theta</code> 寫成你指定嘅新角度，直接跟住寫 3 個參數就啱（唔使理開局係咪打斜擺）。</li>
-                        <li><strong>要重設成新 <code>theta = 0</code>：</strong>先改角度（例如 <code>chassis.setPose(0, 0, chassis.getPose().theta - (-90));</code> 或 <code>wallReset(..., 0)</code>），再叫 3 參數 <code>getRealPose</code>；如果堅持同一句寫死 <code>0</code>，就照傳第 4 個參數 <code>side</code>。</li>
-                        <li><strong><code>distResetOk(sensor)</code> 唔係必填：</strong><code>wallReset</code> 完重設做 <code>0</code> 可直接寫 <code>chassis.setPose(getRealPose(...), 0, ...)</code>；行到半路只想微調而唔想失敗時蓋走原本 odom，先加 <code>if (distResetOk(...))</code>。</li>
-                    </ul>
-                </div>
-            </div>
-
-            <table class="notion-table only-v240">
+        <div class="table-wrap">
+            <table>
                 <tr><th>車頭角度 <code>θ</code></th><th><code>dist_front</code></th><th><code>dist_right</code></th><th><code>dist_back</code></th><th><code>dist_left</code></th></tr>
                 <tr><td><strong>0°（北 +Y）</strong></td><td>北（<code>+1</code>）</td><td>東（<code>+1</code>）</td><td>南（<code>-1</code>）</td><td>西（<code>-1</code>）</td></tr>
                 <tr><td><strong>90°（東 +X）</strong></td><td>東（<code>+1</code>）</td><td>南（<code>-1</code>）</td><td>西（<code>-1</code>）</td><td>北（<code>+1</code>）</td></tr>
                 <tr><td><strong>180°（南 −Y）</strong></td><td>南（<code>-1</code>）</td><td>西（<code>-1</code>）</td><td>北（<code>+1</code>）</td><td>東（<code>+1</code>）</td></tr>
                 <tr><td><strong>−90° / 270°（西 −X）</strong></td><td>西（<code>-1</code>）</td><td>北（<code>+1</code>）</td><td>東（<code>+1</code>）</td><td>南（<code>-1</code>）</td></tr>
             </table>
-
-            <div class="code-block-wrapper only-v233 hide-on-v240">
-                <div class="code-header">📁 2.3.3：自訂上限＋失敗保護寫法</div>
-                <div class="code-block">
-<span class="c-co">// 如某段預期偏差較大，可先放寬上限，用完改返 6（想全場通用可放 initialize()）</span>
-<span class="c-fn">setMaxModDistance</span>(<span class="c-st">12</span>);
-
-<span class="c-co">// 失敗就保留原本 y，唔好將 expected 強行寫入座標</span>
-<span class="c-kw">const</span> <span class="c-ty">double</span> y = <span class="c-fn">getRealPose</span>(<span class="c-st">24</span>, <span class="c-st">18.7</span>, dist_right, -<span class="c-st">1</span>);
-<span class="c-kw">if</span> (<span class="c-fn">distResetOk</span>(dist_right)) chassis.<span class="c-fn">setPose</span>(chassis.<span class="c-fn">getPose</span>().x, y, chassis.<span class="c-fn">getPose</span>().theta);
-
-<span class="c-fn">setMaxModDistance</span>(<span class="c-st">6</span>);
-                </div>
-            </div>
-
-            <div class="code-block-wrapper only-v240">
-                <div class="code-header">📁 2.4.0：3 參數自動 side（保留 theta / wallReset / 重設 0）</div>
-                <div class="code-block">
-<span class="c-co">// 1. 保留當前 theta（例如 90°）：自動知右感應器朝南 (-1)</span>
-<span class="c-fn">setMaxModDistance</span>(<span class="c-st">12</span>); <span class="c-co">// 可選：預設 6 吋</span>
-<span class="c-kw">const</span> <span class="c-ty">double</span> y = <span class="c-fn">getRealPose</span>(<span class="c-st">24</span>, <span class="c-st">18.7</span>, dist_right);
-<span class="c-kw">if</span> (<span class="c-fn">distResetOk</span>(dist_right)) chassis.<span class="c-fn">setPose</span>(chassis.<span class="c-fn">getPose</span>().x, y, chassis.<span class="c-fn">getPose</span>().theta);
-<span class="c-fn">setMaxModDistance</span>(<span class="c-st">6</span>);
-
-<span class="c-co">// 2. wallReset 之後：theta 已變 0，直接寫一行（distResetOk 可省略）</span>
-<span class="c-fn">wallReset</span>(<span class="c-st">'x'</span>, -<span class="c-st">30</span>, <span class="c-st">0</span>, <span class="c-st">800</span>);
-chassis.<span class="c-fn">setPose</span>(<span class="c-fn">getRealPose</span>(<span class="c-st">0</span>, <span class="c-st">17.6</span>, dist_left), <span class="c-st">0</span>, chassis.<span class="c-fn">getPose</span>().theta);
-
-<span class="c-co">// 3. 由 -90° 重設成新座標系 0°：先改角度，再叫 3 參數 getRealPose</span>
-chassis.<span class="c-fn">setPose</span>(<span class="c-st">0</span>, <span class="c-st">0</span>, chassis.<span class="c-fn">getPose</span>().theta - (-<span class="c-st">90</span>));
-chassis.<span class="c-fn">setPose</span>(<span class="c-fn">getRealPose</span>(<span class="c-st">0</span>, <span class="c-st">16.92</span>, dist_left), <span class="c-fn">getRealPose</span>(<span class="c-st">0</span>, <span class="c-st">9.21</span>, dist_back), chassis.<span class="c-fn">getPose</span>().theta);
-                </div>
-            </div>
-
-            <table class="notion-table only-v233">
-                <tr><th>Dash DIST 狀態</th><th>意思（失敗時紅字顯示，<code>distResetOk</code> 為 <code>false</code>）</th></tr>
-                <tr><td><code>OK</code></td><td>校正成功（或差距 &lt;0.25″ 無需調整）</td></tr>
-                <tr><td><code>N/A</code></td><td>甩線、port 錯、或範圍（120″）內冇目標</td></tr>
-                <tr><td><code>CONF</code></td><td>信心值太低（60″ 內 &lt;10；60″ 外 &lt;30；200 mm 內唔檢查）</td></tr>
-                <tr><td><code>IMU</code></td><td>航向讀數無效（NaN）</td></tr>
-                <tr><td><code>SKEW</code></td><td>車身同牆夾角歪超過 25°</td></tr>
-                <tr><td><code>FAR</code></td><td>同 <code>golden</code> 差超過 <code>setMaxModDistance</code> 上限（預設 6″），常見係有車／物件擋住</td></tr>
-            </table>
-
-            <table class="notion-table">
-                <tr><th>問題</th><th>答案</th></tr>
-                <tr><td>要不要 CAD sensor offset？</td><td><strong>不用。</strong> <code>golden</code> 在正確姿態量一次就包了。</td></tr>
-                <tr><td><code>getRealPose</code> 計距離時 θ？</td><td><strong>不用你當 0</strong>——函數讀 <code>chassis.getPose().theta</code> 做 cos。前提是 odom／IMU 大致準。</td></tr>
-                <tr><td><code>setPose(..., θ)</code> 寫入？</td><td>後面路徑當什麼角，就寫什麼角。整段當 (0,0,0) → 寫 <code>0</code>；只修牆距 → 傳現在 <code>theta</code>。<strong>不要</strong>實際 45° 又硬寫 <code>0</code>。</td></tr>
-            </table>
-
-            <table class="notion-table">
-                <tr><th>方法</th><th>大概時間</th><th>幾時用</th></tr>
-                <tr><td>cos 補償（內建）</td><td>0 ms</td><td>日常 mid-auton；偏幾度～十幾度</td></tr>
-                <tr><td>短 <code>ezPID.turn</code> 再 reset</td><td>~200–400 ms</td><td>θ 已歪到 &gt;15–20°</td></tr>
-                <tr><td><code>wallReset</code></td><td>~0.8–1.5 s</td><td>要硬鎖一軸／完全不信距離</td></tr>
-            </table>
-
-            <p>量 <code>golden</code>：物理對位／治具把車放到 auton 中該 reset 的姿態<span class="only-v233">（停定等約 1–2 秒，2.3.3 Dash 距離每 0.5 秒用最近 5 個數中位數更新，唔會亂跳）</span> → 讀 Brain <strong>Dash DIST</strong> 該格吋數 → 寫進程式。換場地若圍欄差很多，可重量 golden，而不必改整套 offset 幾何。</p>
-
-            <div class="callout info">
-                <div class="callout-icon">⚖️</div>
-                <div class="callout-content">
-                    <h4>與 RW-Template 絕對重置的對比</h4>
-                    <p><a href="https://github.com/richardbwang/RW-Template" target="_blank" style="color: var(--accent-blue);">RW-Template</a> 的 distance reset 走<strong>絕對場地座標</strong>（牆在 ±70.25"，必須量 CAD sensor offset；斜牆用射線）。EzLib 刻意用<strong>預計−實際</strong>的相對模型 + cos(α)：調參成本是每段 reset 記一個 <code>golden</code>，換場地若圍欄差很多可重量 golden，而不必改整套 offset 幾何。無內建 MCL。</p>
-                    <p>要少量 CAD、對抗爛場地、auton 裡已知「我大概在哪」→ 用 <code>getRealPose</code> + <code>wallReset</code>。要斜牆射線／可選 MCL／與絕對場地路徑緊耦合 → RW-Template 較完整，但要認真量 offset，並接受場地公差會入系統。</p>
-                </div>
-            </div>
-
-            <div class="section-divider"></div>
-
-            <!-- Chapter 5 -->
-            <h2 id="ch5-fsm">第五章：狀態機 (FSM) 與防卡死機制</h2>
-            <p>機構控制（如 Intake）嚴禁在 <code>opcontrol</code> 裡面寫死 <code>motor.move()</code>。建議依賴 Enum 與 Switch 的狀態機架構，以支援智能防卡死與非同步操作。氣動手制見 <code>pneumaticsBtn()</code>（<code>controls.cpp</code>）——<strong>僅在 tuner 關閉時</strong>呼叫，避免與 X／A 調校鍵衝突。</p>
-
-            <div class="code-block-wrapper">
-                <div class="code-header">📁 Intake 狀態（範例）</div>
-                <div class="code-block">
-<span class="c-kw">enum class</span> <span class="c-ty">IntakeState</span> { STOP, INTAKE, L1_SORT, REVERSING };
-<span class="c-ty">IntakeState</span> <span class="c-vr">currentState</span> = IntakeState::STOP;
-<span class="c-ty">IntakeState</span> <span class="c-vr">prevState</span> = IntakeState::STOP;
-                </div>
-            </div>
-
-            <p>所有的馬達給電邏輯，全部封裝在獨立的更新函數內，並放入背景 Task 執行。當遇到電流超載時，系統可自動接管執行反轉。</p>
-
-            <div class="code-block-wrapper">
-                <div class="code-header">📁 狀態更新與防卡死函數（範例）</div>
-                <div class="code-block">
-<span class="c-kw">void</span> <span class="c-fn">updateIntakeFSM</span>() {
-    <span class="c-ty">double</span> <span class="c-vr">maxCurrent</span> = std::<span class="c-fn">max</span>({
-        low_roller.<span class="c-fn">get_current_draw</span>(),
-        high_roller.<span class="c-fn">get_current_draw</span>(),
-        intake_motors.<span class="c-fn">get_current_draw</span>()
-    });
-
-    <span class="c-kw">switch</span> (<span class="c-vr">currentIntakeState</span>) {
-        <span class="c-kw">case</span> IntakeState::INTAKE:
-            intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
-            low_roller.<span class="c-fn">move</span>(<span class="c-st">127</span>);
-            high_roller.<span class="c-fn">move</span>(<span class="c-st">50</span>);
-
-            <span class="c-co">// 防卡死：電流超閾值且持續一段時間 → 強制反轉</span>
-            <span class="c-kw">if</span> (<span class="c-vr">maxCurrent</span> > JAM_THRESHOLD) {
-                <span class="c-vr">jamTimer</span> += <span class="c-st">20</span>;
-                <span class="c-kw">if</span> (<span class="c-vr">jamTimer</span> > <span class="c-st">400</span>) {
-                    <span class="c-vr">prevState</span> = <span class="c-vr">currentIntakeState</span>;
-                    <span class="c-vr">currentIntakeState</span> = IntakeState::REVERSING;
-                    <span class="c-vr">jamTimer</span> = <span class="c-st">0</span>;
-                }
-            } <span class="c-kw">else</span> {
-                <span class="c-vr">jamTimer</span> = <span class="c-st">0</span>;
-            }
-            <span class="c-kw">break</span>;
-
-        <span class="c-co">// ... 其他狀態 ...</span>
-    }
-}
-                </div>
-            </div>
-
-            <div class="section-divider"></div>
-
-            <!-- Chapter 6: Real-world Examples -->
-            <h2 id="ch6-examples">第六章：實戰 Auto 寫法範例</h2>
-            <p>把前面章節串埋：LemLib 曲線 → 重置 → ezPID 短距精準。單位一律<strong>英吋／度</strong>。</p>
-
-            <h3 id="ch6-workflow">由推機到寫 Auton（建議工作流）</h3>
-            <p>目標：先令 drive／turn <strong>跟得穩</strong>，再<strong>人手推／開</strong>量真實距離同航向，最後寫入 <code>customs/autons.cpp</code>。</p>
-
-            <div class="callout info">
-                <div class="callout-icon">1️⃣</div>
-                <div class="callout-content">
-                    <h4>1. 調 PID（一次搞掂底盤）</h4>
-                    <ol>
-                        <li>插 SD（可選）、<strong>拔場控</strong>。</li>
-                        <li><strong>X+A</strong> 開 PID tuner（見第七章）。</li>
-                        <li class="hide-on-beta">用 B／Y（±12″）、L1／R1（±90°）調到少震、到位準；<strong>Print</strong> 貼返 <code>initialize()</code>。</li>
-                        <li class="only-beta">用 B／Y（±24″）、L1／R1（±90°）調到少震、到位準；Brain 有 <strong>ezPID</strong>／<strong>LemLib</strong> 兩掣分開調。</li>
-                        <li>可抽 CSV 同 AI 畫 error 曲線（見 SD 卡 CSV）。</li>
-                        <li>線上輔助：<a href="https://pid.ykyle.eu" target="_blank" style="color: var(--accent-blue);">pid.ykyle.eu</a>。</li>
-                    </ol>
-                    <p>未調好 PID 就寫長 auton，量到的數都會被震盪／未到位吃掉。</p>
-                </div>
-            </div>
-
-            <div class="callout info">
-                <div class="callout-icon">2️⃣</div>
-                <div class="callout-content">
-                    <h4>2. 真實推機／開，睇 traveled 同 pose</h4>
-                    <p>練習場、<strong>tuner 關</strong>：</p>
-                    <table class="notion-table">
-                        <tr><th>想睇咩</th><th>點做</th></tr>
-                        <tr><td><strong>直線走了幾吋</strong>（For PID Distance）</td><td>右搖桿切 controller <strong>displayMenu = 1</strong> → <code>D:</code> = <code>ezPID.get_traveled()</code>；<code>T:</code> = 航向</td></tr>
-                        <tr><td><strong>場地座標 X／Y／θ</strong></td><td>右搖桿切 <strong>displayMenu = 2</strong>；或睇 Brain <strong>Dash</strong> pose</td></tr>
-                        <tr><td><strong>清 traveled 重新量</strong></td><td><strong>DOWN</strong>（<code>reset_pid</code> + 回 Dash）或 <strong>UP</strong> cancel／reset</td></tr>
-                        <tr><td><strong>距離牆幾吋</strong>（量 <code>golden</code>）</td><td>Dash <strong>DIST</strong> 四格</td></tr>
-                    </table>
-                    <p><strong>推機量直線</strong>：車放好開局位 → Controller 切 menu 1 → DOWN／UP 清 traveled → 人手慢慢推到下一停點 → 讀 <code>D:</code> 寫入 <code>ezPID.drive(吋, …)</code>（後退用負數）。轉彎睇 θ，用 <code>ezPID.turn(絕對角, …)</code>。</p>
-                    <p><strong>用 pose 寫曲線／長距</strong>：Menu 2 或 Dash 記起點、終點 <code>(x, y, θ)</code> → <code>chassis.moveToPose(...)</code>；參數可用 <a href="https://vex.ykyle.eu/moveToPose" target="_blank" style="color: var(--accent-blue);">moveToPose 模擬器</a>。中段校正見第四章。</p>
-                </div>
-            </div>
-
-            <div class="callout success">
-                <div class="callout-icon">3️⃣</div>
-                <div class="callout-content">
-                    <h4>3. 寫入 auton 程式</h4>
-                    <ol>
-                        <li>在 <code>include/customs/autons.hpp</code> 宣告；<code>src/customs/autons.cpp</code> 實作。</li>
-                        <li>在 <code>src/main.cpp</code> 的 <code>auton_select::init({...})</code> 加 <code>{"顯示名", &amp;你的函數}</code>。</li>
-                        <li>練習場 <strong>←／→</strong> 揀 auton（名會上 Dash／手掣）；<strong>DOWN+B</strong> 跑一次驗證。</li>
-                        <li>一段一段加：量 → 寫 <code>drive</code>／<code>turn</code>／<code>moveToPose</code> → 跑 → 再量下一段。</li>
-                    </ol>
-                </div>
-            </div>
-
-            <div class="code-block-wrapper hide-on-beta">
-                <div class="code-header">📁 註冊 auton（摘要）</div>
-                <div class="code-block">
-<span class="c-co">// include/customs/autons.hpp</span>
-<span class="c-kw">void</span> <span class="c-fn">myRoute</span>();
-
-<span class="c-co">// src/customs/autons.cpp</span>
-<span class="c-kw">void</span> <span class="c-fn">myRoute</span>() {
-    chassis.<span class="c-fn">setPose</span>(<span class="c-st">0</span>, <span class="c-st">0</span>, <span class="c-st">0</span>);
-    ezPID.<span class="c-fn">drive</span>(<span class="c-st">24</span>, <span class="c-st">100</span>, <span class="c-st">2000</span>);
-    ezPID.<span class="c-fn">turn</span>(<span class="c-st">90</span>, <span class="c-st">100</span>, <span class="c-st">1500</span>);
-    chassis.<span class="c-fn">moveToPose</span>(<span class="c-st">24</span>, <span class="c-st">24</span>, <span class="c-st">90</span>, <span class="c-st">3000</span>, {.<span class="c-vr">lead</span> = <span class="c-st">0.4</span>, .<span class="c-vr">maxSpeed</span> = <span class="c-st">100</span>}, <span class="c-kw">false</span>);
-}
-
-<span class="c-co">// src/main.cpp — initialize() 內</span>
-auton_select::<span class="c-fn">init</span>({
-    {<span class="c-st">"My Route"</span>, &amp;myRoute},
-});
-                </div>
-            </div>
-
-            <div class="code-block-wrapper only-beta">
-                <div class="code-header">📁 註冊 auton（2.3.0）</div>
-                <div class="code-block">
-<span class="c-co">// include/customs/autons.hpp</span>
-<span class="c-kw">void</span> <span class="c-fn">myRoute</span>();
-
-<span class="c-co">// src/customs/autons.cpp — (目標, timeout, {maxSpeed})</span>
-<span class="c-kw">void</span> <span class="c-fn">myRoute</span>() {
-    chassis.<span class="c-fn">setPose</span>(<span class="c-st">0</span>, <span class="c-st">0</span>, <span class="c-st">0</span>);
-    ezPID.<span class="c-fn">drive</span>(<span class="c-st">24</span>, <span class="c-st">2000</span>, {<span class="c-st">100</span>});
-    ezPID.<span class="c-fn">turn</span>(<span class="c-st">90</span>, <span class="c-st">1000</span>, {<span class="c-st">100</span>});
-    chassis.<span class="c-fn">moveToPose</span>(<span class="c-st">24</span>, <span class="c-st">24</span>, <span class="c-st">90</span>, <span class="c-st">3000</span>, {.<span class="c-vr">lead</span> = <span class="c-st">0.4</span>, .<span class="c-vr">maxSpeed</span> = <span class="c-st">100</span>}, <span class="c-kw">false</span>);
-}
-
-<span class="c-co">// src/main.cpp — initialize() 內</span>
-auton_select::<span class="c-fn">init</span>({
-    {<span class="c-st">"My Route"</span>, &amp;myRoute},
-});
-                </div>
-            </div>
-
-            <div class="callout warning">
-                <div class="callout-icon">💡</div>
-                <div class="callout-content">
-                    <h4>小提示</h4>
-                    <ul>
-                        <li><code>ezPID.drive</code> 距離 = <strong>沿該次開始時航向</strong> 的英吋，不是場地直線到某點的弦長（要去某 (x,y) 用 <code>moveToPoint</code>／<code>moveToPose</code>）。</li>
-                        <li>推機量距時盡量跟 auton 同一開局／同一航向；轉過彎要重新 <strong>DOWN</strong> 清 traveled 再量下一段直線。</li>
-                        <li>手掣 menu 1 的 <code>D:</code> 同「For PID Distance」同一用途；Brain Dash 方便同時睇 pose／DIST／溫。</li>
-                    </ul>
-                </div>
-            </div>
-
-            <h3 id="ch6-auto-init">1. 開局定位策略：為何放棄「全自動對位」？</h3>
-            <div class="callout danger">
-                <div class="callout-icon">🛑</div>
-                <div class="callout-content">
-                    <h4>不建議使用 auto_init_universal 當開局主力</h4>
-                    <p><code>auto_init_universal</code> 仍在 <code>src/ezlib/relocate.cpp</code>，但實戰<strong>不建議</strong>當開局主力。原因有二：<br>
-                    1. <strong>Offset 測量困難</strong>：要精確量度每顆 Sensor 距離底盤中心的 X／Y 偏差極度困難。<br>
-                    2. <strong>場地公差致命</strong>：正式比賽場地圍牆往往有 ±1 吋以上誤差。依賴邊界測距等同於將場地誤差吃進系統。</p>
-                </div>
-            </div>
-
-            <p><strong>👑 頂級隊伍的標準開局：物理對位 (Physical Alignment)</strong></p>
-            <p>最穩陣、最暴力的做法，是利用機器人平整的車尾或對位治具 <strong>死死地頂住場地牆壁</strong>，然後直接將座標寫死為 0。</p>
-
-            <div class="code-block-wrapper hide-on-beta">
-                <div class="code-block">
-<span class="c-co">// 1. 物理靠實後牆，確保絕對垂直</span>
-<span class="c-co">// 2. 開機後直接將起步點定義為 (0, 0, 0)</span>
-chassis.<span class="c-fn">setPose</span>(<span class="c-st">0</span>, <span class="c-st">0</span>, <span class="c-st">0</span>);
-
-<span class="c-co">// 3. 若需精確出發，用 ezPID 微微推前（單位：英吋）</span>
-ezPID.<span class="c-fn">drive</span>(<span class="c-st">6</span>, <span class="c-st">60</span>, <span class="c-st">800</span>, <span class="c-kw">false</span>);
-
-<span class="c-co">// 4. 開始執行 Auto 路線...</span>
-chassis.<span class="c-fn">moveToPoint</span>(<span class="c-st">0</span>, <span class="c-st">30.41</span>, <span class="c-st">800</span>, {.<span class="c-vr">forwards</span>=<span class="c-kw">true</span>, .<span class="c-vr">maxSpeed</span>=<span class="c-st">127</span>}, <span class="c-kw">false</span>);
-                </div>
-            </div>
-
-            <div class="code-block-wrapper only-beta">
-                <div class="code-block">
-<span class="c-co">// 1. 物理靠實後牆，確保絕對垂直</span>
-<span class="c-co">// 2. 開機後直接將起步點定義為 (0, 0, 0)</span>
-chassis.<span class="c-fn">setPose</span>(<span class="c-st">0</span>, <span class="c-st">0</span>, <span class="c-st">0</span>);
-
-<span class="c-co">// 3. 微推前：drive(吋, timeout, {maxSpeed}) — 唔好寫 drive(6, 60, 800)</span>
-ezPID.<span class="c-fn">drive</span>(<span class="c-st">6</span>, <span class="c-st">800</span>, {<span class="c-st">60</span>});
-
-<span class="c-co">// 4. 開始執行 Auto 路線...</span>
-chassis.<span class="c-fn">moveToPoint</span>(<span class="c-st">0</span>, <span class="c-st">30.41</span>, <span class="c-st">800</span>, {.<span class="c-vr">forwards</span>=<span class="c-kw">true</span>, .<span class="c-vr">maxSpeed</span>=<span class="c-st">127</span>}, <span class="c-kw">false</span>);
-                </div>
-            </div>
-
-            <h3 id="ch6-skills">2. 技能賽 (Skills) 的完美混合連招</h3>
-            <p>標準作業流程：「曲線走位」➔「撞牆重置」➔「相對距離校正」➔「高精度微調」。<span class="only-beta">LemLib 曲線用 Chassis lateral／angular；短轉用 <code>ezPID.turn</code>（兩套 PID 唔共用）。</span></p>
-
-            <div class="code-block-wrapper hide-on-beta">
-                <div class="code-header">📁 autons.cpp 摘錄（stable）</div>
-                <div class="code-block">
-<span class="c-co">// 1. 利用 LemLib 畫出大曲線前往目標點</span>
-chassis.<span class="c-fn">moveToPose</span>(<span class="c-st">115.05</span>, <span class="c-st">47.73</span>, <span class="c-st">-95.96</span>, <span class="c-st">2000</span>, {
-    .<span class="c-vr">forwards</span>=<span class="c-kw">false</span>, .<span class="c-vr">earlyExitRange</span>=<span class="c-st">6</span>, .<span class="c-vr">minSpeed</span>=<span class="c-st">80</span>
-}, <span class="c-kw">false</span>);
-chassis.<span class="c-fn">waitUntilDone</span>();
-
-<span class="c-co">// 2. 撞牆硬重置（消滅累積誤差）</span>
-<span class="c-fn">wallReset</span>(<span class="c-st">'x'</span>, -<span class="c-st">40</span>, <span class="c-st">0</span>, <span class="c-st">500</span>);
-
-<span class="c-co">// 3. 相對校正：右／後感測器修 X／Y（golden 須事先量好）</span>
-chassis.<span class="c-fn">setPose</span>(
-    <span class="c-fn">getRealPose</span>(<span class="c-st">0</span>, <span class="c-st">17.61</span>, dist_right, <span class="c-st">1</span>),
-    <span class="c-fn">getRealPose</span>(<span class="c-st">0</span>, <span class="c-st">8.7</span>, dist_back, -<span class="c-st">1</span>),
-    <span class="c-st">0</span>
-);
-
-<span class="c-co">// 4. ezPID 高精度原地旋轉（絕對航向）</span>
-ezPID.<span class="c-fn">turn</span>(<span class="c-st">77.44</span>, <span class="c-st">100</span>, <span class="c-st">700</span>);
-
-cover.<span class="c-fn">set_value</span>(<span class="c-kw">false</span>);
-intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
-                </div>
-            </div>
-
-            <div class="code-block-wrapper only-beta">
-                <div class="code-header">📁 autons.cpp 摘錄（2.3.0）</div>
-                <div class="code-block">
-<span class="c-co">// 1. LemLib 大曲線（angular／lateral ControllerSettings，唔經 ezPID）</span>
-chassis.<span class="c-fn">moveToPose</span>(<span class="c-st">115.05</span>, <span class="c-st">47.73</span>, <span class="c-st">-95.96</span>, <span class="c-st">2000</span>, {
-    .<span class="c-vr">forwards</span>=<span class="c-kw">false</span>, .<span class="c-vr">earlyExitRange</span>=<span class="c-st">6</span>, .<span class="c-vr">minSpeed</span>=<span class="c-st">80</span>
-}, <span class="c-kw">false</span>);
-chassis.<span class="c-fn">waitUntilDone</span>();
-
-<span class="c-co">// 2. 撞牆硬重置（消滅累積誤差）</span>
-<span class="c-fn">wallReset</span>(<span class="c-st">'x'</span>, -<span class="c-st">40</span>, <span class="c-st">0</span>, <span class="c-st">500</span>);
-
-<span class="c-co">// 3. 相對校正：右／後感測器修 X／Y（golden 須事先量好）</span>
-chassis.<span class="c-fn">setPose</span>(
-    <span class="c-fn">getRealPose</span>(<span class="c-st">0</span>, <span class="c-st">17.61</span>, dist_right, <span class="c-st">1</span>),
-    <span class="c-fn">getRealPose</span>(<span class="c-st">0</span>, <span class="c-st">8.7</span>, dist_back, -<span class="c-st">1</span>),
-    <span class="c-st">0</span>
-);
-
-<span class="c-co">// 4. ezPID 高精度原地旋轉：turn(角度, timeout, {maxSpeed})</span>
-ezPID.<span class="c-fn">turn</span>(<span class="c-st">77.44</span>, <span class="c-st">700</span>, {<span class="c-st">100</span>});
-
-cover.<span class="c-fn">set_value</span>(<span class="c-kw">false</span>);
-intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
-                </div>
-            </div>
-
-            <h3 id="ch6-opcontrol">3. 極度乾淨的遙控期 (Opcontrol)</h3>
-            <p>底盤遙控／PID tuner／練習快捷鍵已收入 <code>src/ezlib/driver.cpp</code>（<code>driver::tick()</code>）。<code>main.cpp</code> 嘅 <code>opcontrol</code> 只負責：開 driver、設 mode／steer scale、每圈 <code>driver::tick()</code>，再用 <code>driver::mechanisms_allowed()</code> 跑你自己嘅機構（氣動喺 <code>customs/controls.cpp</code>）。</p>
-
-            <div class="code-block-wrapper">
-                <div class="code-header">📁 main.cpp → opcontrol()（而家寫法）</div>
-                <div class="code-block">
-<span class="c-kw">void</span> <span class="c-fn">opcontrol</span>() {
-    ezPID.<span class="c-fn">force_idle</span>();
-    driver::<span class="c-fn">begin</span>(); <span class="c-co hide-on-v233">// 開 telemetry task（Dash）</span><span class="c-co only-v233">// 啟動單一 LVGL Brain UI（Dash）</span>
-    driver::<span class="c-fn">set_control_mode</span>(static_cast&lt;driver::ControlMode&gt;(k_control_mode));
-    driver::<span class="c-fn">set_steer_scale</span>(k_steer_scale);
-
-    <span class="c-kw">while</span> (<span class="c-kw">true</span>) {
-        driver::<span class="c-fn">tick</span>(); <span class="c-co">// arcade／tuner／場控 teardown／練習快捷鍵</span>
-
-        <span class="c-kw">if</span> (driver::<span class="c-fn">mechanisms_allowed</span>()) {
-            <span class="c-fn">pneumaticsBtn</span>(); <span class="c-co">// customs/controls.cpp</span>
-            <span class="c-co">// 臂／claw／intake… 只放呢度</span>
-        }
-
-        pros::<span class="c-fn">delay</span>(<span class="c-st">20</span>);
-    }
-}
-                </div>
-            </div>
-
-            <div class="callout info">
-                <div class="callout-icon">📂</div>
-                <div class="callout-content">
-                    <h4>遙控相關檔案</h4>
-                    <ul>
-                        <li><code>main.cpp</code>：<code>k_control_mode</code>／<code>k_steer_scale</code>；機構掣</li>
-                        <li><code>src/ezlib/driver.cpp</code>：搖桿、X+A tuner、suppress arcade、練習 LEFT／RIGHT／DOWN+B</li>
-                        <li><code>customs/controls.cpp</code>：氣動等手制</li>
-                    </ul>
-                </div>
-            </div>
-            
-            <p>耗時運算（防卡死、UI）應放背景 Task。<code>opcontrol</code> 每一轉飛快完成，手掣先有<strong>零延遲</strong>。</p>
-
-            <div class="section-divider"></div>
-
-            <!-- Chapter 7: Telemetry & Shortcuts -->
-            <h2 id="ch7-debug">第七章：實用工具與除錯 (Tools & Debug)</h2>
-            <p>練車階段內建 <strong>Brain Dash</strong>（可揀主題）、PID 調校器、SD CSV、Controller monitor、動畫與場控 teardown。auton 用 headless <code>auton_select</code>。</p>
-
-            <h3 id="ch7-dash">🖥️ Brain Dash（<code>telem_dash</code>）</h3>
-            <p>主題<strong>唔再</strong>寫喺 <code>main.cpp</code>。改 <code>src/ezlib/theme.cpp</code> 兩個 constexpr；<code>ez_init::begin()</code> 會 <code>ez_theme::apply()</code> → <code>set_loading_theme</code>／<code>set_dash_theme</code>。Loading 同 Dash <strong>分開揀</strong>。</p>
-
-            <table class="notion-table only-v200">
-                <tr><th>參數</th><th>值</th><th>效果</th></tr>
-                <tr><td><code>k_loading_theme</code></td><td><code>1</code></td><td>none — 跳過開機動畫</td></tr>
-                <tr><td><code>k_loading_theme</code></td><td><code>2</code></td><td>Type R — 三錶 ignition</td></tr>
-                <tr><td><code>k_loading_theme</code></td><td><code>3</code></td><td>Spear of Longinus — 紅 progress</td></tr>
-                <tr><td><code>k_dash_theme</code></td><td><code>1</code></td><td>Type R — gauge／卡（BATT／pose／DIST／DRV／MCH／RAM）</td></tr>
-                <tr><td><code>k_dash_theme</code></td><td><code>2</code></td><td>Terminal — 黑底綠字文字 Dash</td></tr>
-                <tr><td><code>k_dash_theme</code></td><td><code>3</code></td><td>Light — 白底黑字文字 Dash</td></tr>
-            </table>
-
-            <table class="notion-table since-v201">
-                <tr><th>參數</th><th>值</th><th>效果</th></tr>
-                <tr><td><code>k_loading_theme</code></td><td><code>1</code></td><td>none — 跳過開機動畫</td></tr>
-                <tr><td><code>k_loading_theme</code></td><td><code>2</code></td><td>Type R — 三錶 ignition</td></tr>
-                <tr><td><code>k_loading_theme</code></td><td><code>3</code></td><td>Spear of Longinus — 紅 progress</td></tr>
-                <tr><td><code>k_loading_theme</code></td><td><code>4</code></td><td>KeeTa Rider — splash logo</td></tr>
-                <tr><td><code>k_dash_theme</code></td><td><code>1</code></td><td>Type R — gauge／卡（BATT／pose／DIST／DRV／MCH／RAM）</td></tr>
-                <tr><td><code>k_dash_theme</code></td><td><code>2</code></td><td>Terminal — 黑底綠字文字 Dash</td></tr>
-                <tr><td><code>k_dash_theme</code></td><td><code>3</code></td><td>Light — 白底黑字文字 Dash</td></tr>
-                <tr><td><code>k_dash_theme</code></td><td><code>4</code></td><td>V5Console — 經典 Brain console 風</td></tr>
-            </table>
-
-            <div class="code-block-wrapper">
-                <div class="code-header">📁 src/ezlib/theme.cpp</div>
-                <div class="code-block">
-<span class="c-co">// Loading：1 none / 2 Type R / 3 Spear / 4 KeeTa</span>
-<span class="c-kw">constexpr</span> <span class="c-kw">int</span> k_loading_theme = <span class="c-st">2</span>;
-<span class="c-co">// Dash：1 Type R / 2 Terminal / 3 Light / 4 V5Console</span>
-<span class="c-kw">constexpr</span> <span class="c-kw">int</span> k_dash_theme = <span class="c-st">1</span>;
-                </div>
-            </div>
-            <p>Type R Dash 與 PID 頁互斥顯示；開 PID／動畫時會隱藏 gauge，避免電量錶透出。</p>
-            <div class="callout info">
-                <div class="callout-icon">⌨️</div>
-                <div class="callout-content">
-                    <h4>文字 Dash（主題 2／3）顯示咩</h4>
-                    <p>全屏文字，例如：<code>auton=...</code>、<code>batt=87%</code>、<code>ram=0.12M</code>、pose／dist／drv／mch。右下角隱形 <code>pid</code> 可撳入 PID 頁。</p>
-                </div>
-            </div>
-            <p>溫度對應改 <code>src/customs/dash_config.cpp</code>（宣言喺 <code>include/customs/dash_config.hpp</code>；唔使改 <code>telem_dash.cpp</code>）。Type R 主題下 batt／DIST 顏色按電量與 confidence 提示狀態。<span class="only-v233">2.3.3 起 DIST 顯示最近 5 個讀數嘅中位數、每 0.5 秒轉一次字（方便抄 <code>golden</code>），並喺第一行附上最近一次 <code>getRealPose</code> 結果（失敗會轉紅，例如 <code>R FAR</code>）；無讀數顯示 <code>--</code>。</span></p>
-
-            <h3>📊 量距離：For PID Distance（英吋）</h3>
-            <div class="callout info">
-                <div class="callout-icon">📏</div>
-                <div class="callout-content">
-                    <h4>練習場 displayMenu = 1</h4>
-                    <p>用手推動車子時，Controller 可顯示 <code>ezPID.get_traveled()</code>（For PID Distance）。單位是<strong>英吋</strong>，正是你設定 <code>ezPID.drive()</code> 目標的最佳測量工具。用右搖桿左右切頁切到 menu 1。Brain 上可同時睇 <strong>Dash</strong> pose／DIST／溫。</p>
-                </div>
-            </div>
-
-            <h3 id="ch7-tuner" style="margin-top: 30px;">🎛️ PID 調校器</h3>
-            <div class="callout warning">
-                <div class="callout-icon">📌</div>
-                <div class="callout-content">
-                    <h4>調校次序（一定跟住）</h4>
-                    <ol>
-                        <li><strong>turnPID</strong>（<code>set_turn_constants</code>）— 先用 L1／R1 測 ±90°，令原地轉穩、唔震、唔超衝</li>
-                        <li class="hide-on-beta"><strong>drivePID</strong>（<code>set_drive_constants</code>）— 再用 B／Y 測 ±12″ 直行；轉已經穩先好調推／煞</li>
-                        <li class="only-beta"><strong>drivePID</strong>（<code>set_drive_constants</code>）— 再用 B／Y 測 ±24″ 直行；轉已經穩先好調推／煞</li>
-                        <li><strong>headPID</strong>（<code>set_heading_constants</code>）— 最後調直行時嘅鎖向；drive 未穩就調 head 會互相拖累</li>
-                    </ol>
-                    <p>原因：直行會用到 heading hold；若 turn／drive 仲亂，你唔知係邊套 PID 搞事。</p>
-                    <p class="only-beta">2.3.0：上面三套只影響 <code>ezPID</code>。LemLib <code>moveTo*</code>／<code>turnTo*</code>／<code>swingTo*</code> 用 Brain <strong>LemLib</strong> 掣（ANG／LAT），<strong>唔共用</strong>。</p>
-                </div>
-            </div>
-            <div class="only-v200">
-            <p><code>pidTuner.start()</code> 在 <code>initialize()</code> 呼叫。增益寫在 <code>ezPID</code> 上，與 auton／底盤 motion <strong>同一套</strong>。</p>
-            <p>Brain <strong>PID</strong> 頁（compact UI）：換 field、± 調值、+12／−12、h±90、Print、Ctrl、Pose0、L10／R10（十圈）。亦可 <strong>X+A</strong> 用 controller 調。線上先建立直覺：<a href="https://pid.ykyle.eu" target="_blank" style="color: var(--accent-blue);">pid.ykyle.eu</a>。</p>
-            <p><strong>建議流程（練習場）</strong>：拔場控 → 開機 → <strong>X+A</strong> 開 tuner → <strong>先 turn → 再 drive → 最後 head</strong> → 滿意抄返 <code>initialize()</code> → <strong>X</strong> 退出。</p>
-            </div>
-            <div class="since-v201">
-            <p class="hide-on-beta">想調底盤「推幾硬／煞幾急」：拔場控，手掣 <strong>X+A</strong>（或者 Brain Dash 上嘅 PID 掣）。</p>
-            <p class="only-beta">拔場控後用 Brain 兩個掣分開調：<strong>ezPID</strong>（TURN → DRIVE → HEAD）同 <strong>LemLib</strong>（ANG → LAT）。手掣 <strong>X+A</strong> 亦開 tuner（跟而家模式）。兩套增益<strong>唔共用</strong>；同一套按鍵 B／Y／L1／R1，測試目標跟模式切換（ezPID＝<code>drive</code>／<code>turn</code>；LemLib＝<code>moveToPoint</code>／<code>turnToHeading</code>）。</p>
-            <p>Brain 畫面大概係：</p>
-            <ul>
-                <li><strong>左邊</strong>：而家調緊邊個數、live 讀數、<strong>Dash</strong>（返主畫面）、<strong>Manual</strong>（見下）；<span class="only-beta">左上角標 <strong>ezPID</strong>／<strong>LemLib</strong></span></li>
-                <li><strong>右邊 CONSOLE</strong>：你用程式印出嚟嘅字（見下一節）</li>
-            </ul>
-            <div class="callout success">
-                <div class="callout-icon">🕹️</div>
-                <div class="callout-content">
-                    <h4>Manual mode（暫時手控）</h4>
-                    <p>入咗 PID 頁之後，預設會停 arcade／鎖 tuner 按鍵，唔可以正常推車。撳 Brain 左邊嘅 <strong>Manual</strong> 掣即可<strong>暫時切去手控</strong>：</p>
-                    <ul>
-                        <li>開咗之後掣面顯示 <strong>Manual*</strong>、畫面有粗邊；搖桿恢復推底盤，mechanism 亦可動</li>
-                        <li class="hide-on-beta">用途：測完一次 ±90°／±12″ 之後，用手掣把車推返原位／對牆，唔使退出 tuner</li>
-                        <li class="only-beta">用途：測完一次 ±90°／±24″ 之後，用手掣把車推返原位／對牆，唔使退出 tuner</li>
-                        <li>再撳一次 <strong>Manual</strong> 關返，就繼續用 L1／R1／B／Y 等測 PID</li>
-                        <li>退出 tuner（<strong>Dash</strong>／手掣 <strong>X</strong>）或接上場控會自動關 Manual</li>
-                    </ul>
-                </div>
-            </div>
-            <div class="callout info">
-                <div class="callout-icon">🧪</div>
-                <div class="callout-content">
-                    <h4>第一次調校可以咁做</h4>
-                    <ol>
-                        <li>場地清空，拔裁判線；<strong>X+A</strong> 入 PID</li>
-                        <li><strong>① turnPID</strong>：←→ 揀 turn P／D 等；L1／R1 測 ±90°，調到轉角準、收得定</li>
-                        <li>需要移位就撳 <strong>Manual</strong> 用手掣推返位，再關 Manual 繼續測</li>
-                        <li class="hide-on-beta"><strong>② drivePID</strong>：再揀 drive field；B／Y 測 ±12″，睇超衝／震盪</li>
-                        <li class="only-beta"><strong>② drivePID</strong>：再揀 drive field；B／Y 測 ±24″，睇超衝／震盪。LemLib 曲線另用 Brain <strong>LemLib</strong> 掣調 ANG／LAT</li>
-                        <li><strong>③ headPID</strong>：最後調 heading；直行時車頭唔好左右扭</li>
-                        <li class="hide-on-beta">滿意就 Print／抄畫面，貼返 <code>main.cpp</code> 嘅 <code>set_turn_constants</code>／<code>set_drive_constants</code>／<code>set_heading_constants</code></li>
-                        <li class="only-beta">ezPID 滿意 → Print 貼 <code>set_*_constants</code>；再撳 Brain <strong>LemLib</strong> → 調 ANG／LAT → Print 貼 <code>angular_controller</code>／<code>lateral_controller</code></li>
-                        <li>撳 Brain <strong>Dash</strong> 或手掣 <strong>X</strong> 離開</li>
-                    </ol>
-                </div>
-            </div>
-            </div>
-
-            <p><strong>控制器調校（須拔場控）</strong>：<strong>X+A</strong> 進入（上升沿）；進入時 cancel 運動、停 arcade。<strong>X</strong>（未按住 A）退出。</p>
-            <table class="notion-table">
-                <tr><th>按鍵</th><th>動作</th></tr>
-                <tr><td>LEFT／RIGHT</td><td>上／下一個 PID field，並 <code>set_pose(0,0,0)</code></td></tr>
-                <tr><td>UP／DOWN</td><td>field 數值 ±step</td></tr>
-                <tr><td>A</td><td>pose (0,0,0)（Pose0）</td></tr>
-                <tr class="hide-on-beta"><td>B／Y</td><td><code>drive(+12)</code>／<code>drive(-12)</code> async → 寫 <code>pid_tune_log.csv</code></td></tr>
-                <tr class="only-beta"><td>B／Y</td><td>ezPID：<code>drive(±24)</code> → <code>ezpid_tune.csv</code>；LemLib：<code>moveToPoint</code> ±24″ → <code>lemlib_tune.csv</code></td></tr>
-                <tr class="hide-on-beta"><td>L1／R1</td><td>絕對 turn −90°／+90°</td></tr>
-                <tr class="only-beta"><td>L1／R1</td><td>絕對 heading −90°／+90°（ezPID＝<code>turn</code>；LemLib＝<code>turnToHeading</code>）</td></tr>
-                <tr><td>L2／R2</td><td>左 CCW／右 CW 各轉 10 圈 → <code>findingOffset.csv</code><span class="only-beta">（只喺 ezPID 模式）</span></td></tr>
-                <tr><td>X（單獨）</td><td>退出 tuner</td></tr>
-            </table>
-            <p>十圈實作：每圈 4×(±90°) 絕對 turn（避開 wrap 無法一次轉 360°）。開始時會 <code>set_pose(0,0,0)</code>。調校開啟時肩鍵讓給 L1／R1／L2／R2；關閉後恢復。</p>
-
-            <div class="since-v201">
-            <h3 id="ch7-console" style="margin-top: 30px;">📟 Brain 右邊 CONSOLE（印字俾自己睇）</h3>
-            <p>入咗 PID 頁之後，右邊可以顯示你程式印出嚟嘅字——好似練習簿，方便睇「而家臂喺幾多度」。</p>
-            <div class="code-block-wrapper">
-                <div class="code-header">📁 例：opcontrol 每 0.2 秒更新一行</div>
-                <div class="code-block">
-<span class="c-pp">#include</span> <span class="c-st">"ezlib/console.hpp"</span>
-
-<span class="c-co">// 只留最新一行（適合 live 數值）</span>
-ezlib::<span class="c-fn">set</span>(<span class="c-st">"arm %.1f"</span>, armLift.<span class="c-fn">getPosition</span>());
-
-<span class="c-co">// 想一行行累積可以用 printf</span>
-ezlib::<span class="c-fn">printf</span>(<span class="c-st">"color %d\n"</span>, hue);
-                </div>
-            </div>
-            <div class="callout info">
-                <div class="callout-icon">📝</div>
-                <div class="callout-content">
-                    <h4>記住三句</h4>
-                    <ul>
-                        <li>要睇字 → 先入 PID 頁（右邊先有 CONSOLE）</li>
-                        <li>接咗場控／比賽線 → 印字會自動停，唔會嘈比賽</li>
-                        <li>唔使自己搞畫面刷新；你 call <code>set</code>／<code>printf</code> 就得</li>
-                    </ul>
-                </div>
-            </div>
-            </div>
-
-            <h3 id="ch7-sd" style="margin-top: 30px;">💾 SD 卡 CSV（PID tuner 記錄）</h3>
-            <p>路徑前綴 <code>/usd/</code>（PROS），需插入 microSD。輔助 API 在 <code>sd_log</code>（<code>src/ezlib/sd_log.cpp</code>）：檔案不存在或為空時自動寫 header，之後 <strong>append 累積</strong>。Tuner 測 B／Y／L1／R1／Print 會寫入；唔使自己 call。</p>
-            <ul>
-                <li class="hide-on-beta"><code>/usd/pid_tune_log.csv</code>：約每 <strong>15ms</strong> 一行 <code>drive_tick</code>／<code>turn_tick</code>，結束再寫 <code>drive</code>／<code>turn</code>；Print → <code>print</code>。欄位：增益、error／exit、odom、IMU、<code>traveled</code>。</li>
-                <li class="only-beta"><code>/usd/ezpid_tune.csv</code>（ezPID）同 <code>/usd/lemlib_tune.csv</code>（LemLib）：<strong>欄位完全一樣</strong>，可以分開睇亦可以合併交俾 AI。每行用 <code>func</code> 寫明邊個 function：<code>ezPID.drive</code>、<code>ezPID.turn</code>、<code>lemlib.moveToPoint</code>、<code>lemlib.turnToHeading</code>。</li>
-                <li class="only-beta"><code>phase</code>：<code>tick</code>＝郁緊時約每 15ms 一行；<code>end</code>＝每次測試最後一行總結（<code>result</code>＝settled／timeout／cancelled、<code>duration_ms</code>、<code>final_error</code>、<code>overshoot</code>）；<code>gains</code>＝撳 Print 時嘅增益。</li>
-                <li class="only-beta"><code>session</code>＋<code>run</code>＝邊次開機、第幾次測試（<code>/usd/tune_session.txt</code> 每次開機 +1），同一個 run 嘅 tick 同 end 一齊睇。<code>t_ms</code> 由該次測試開始計。</li>
-                <li class="only-beta"><code>kp/ki/kd</code>＝正在測嘅 PID；<code>head_kp/ki/kd</code>＝直行時一齊跑嘅轉向 PID（ezPID heading／LemLib angular），轉向測試留空。另有 <code>exit_*</code>、<code>slew</code>、<code>max_speed</code>、<code>timeout_ms</code>。</li>
-                <li class="only-beta"><code>error</code>／<code>progress</code> 單位跟 <code>unit</code>（in 或 deg）；<code>heading_drift</code>＝直行時車頭偏咗幾多度；<code>left_mv/right_mv</code>、<code>left_rpm/right_rpm</code>＝摩打電壓同轉速。唔適用嘅欄一律留空，唔會有上一次殘留嘅舊數。</li>
-                <li><code>/usd/findingOffset.csv</code>：L2／R2 十圈（<code>dir</code>＝CW／CCW、<code>rev</code>、<code>quarter</code>、odom／IMU）<span class="only-beta">——只喺 <strong>ezPID</strong> 模式</span>。可用每圈 (x,y) fit 圓估 tracking／旋轉中心偏移。建議 CW 與 CCW 都跑。</li>
-            </ul>
-            <p><strong>取出</strong>：測完關 Brain 電源 → 抽卡 → 複製 CSV（可改名備份）→ 再插卡繼續測。若改過程式 CSV header，請刪 Brain 卡上舊檔再跑。V5 常無 RTC：<code>wall_time</code> 可能是 <code>boot_&lt;millis&gt;</code>；畫圖用 <code>timestamp_ms</code>。</p>
-            <p class="hide-on-beta"><strong>自己畫圖</strong>：篩 <code>event == drive_tick</code>（或 <code>turn_tick</code>），X＝<code>timestamp_ms</code>，Y＝誤差欄；可另畫 <code>traveled</code>／odom／IMU。<strong>同 AI 合作</strong>：把 CSV 交俾 AI，請出 Python（pandas + matplotlib）畫 error vs 時間、比較兩次 +12″ run、或 fit CW／CCW 圓心——圖是輔助，最終以車行為準。</p>
-            <p class="only-beta"><strong>自己畫圖</strong>：篩 <code>func</code> 同 <code>phase == tick</code>，按 <code>session</code>＋<code>run</code> 分組，X＝<code>t_ms</code>，Y＝<code>error</code>。<strong>同 AI 調 PID</strong>：交 CSV 俾 AI，請佢按 <code>func</code> 分開比較每個 run 嘅 <code>end</code> 行（overshoot、duration、final_error）同 tick 曲線，再建議下一組 <code>kp/ki/kd</code>——圖是輔助，最終以車行為準。舊版 <code>pid_tune_log.csv</code>／<code>lemlib_tune_log.csv</code> 唔再寫入，可以刪走。</p>
-
-            <h3 id="ch7-monitor" style="margin-top: 30px;">📱 Controller monitor 與場控 teardown</h3>
-            <p class="hide-on-v233"><code>ez_init::finish()</code> 開 <code>uiTask_fn</code>（controller 三行 + robot 動畫）；Dash 刷新 <code>telemetry_fn</code> 由 <code>driver::begin()</code>（入 <code>opcontrol</code> 時）啟動。Controller <strong>只在字變了才 print 一行</strong>（dirty + round-robin），不定時 <code>clear()</code>——減少 V5 controller 丟字／卡死。Dash／PID 用 <code>ui_pages</code> 切（standalone LVGL）。</p>
-            <p class="only-v233">2.3.2／2.3.3：<code>ez_init::finish()</code> 開嘅 <code>uiTask_fn</code> <strong>只寫 controller 三行</strong>；Brain 畫面（Dash、PID 頁、robot 動畫）全部由 LVGL 自己嘅單一 task 更新（<code>ui_pages::begin()</code>，由 <code>driver::begin()</code> 啟動，舊 <code>telemetry_fn</code> 已取消），其他 task 唔好直接叫 <code>lv_*</code>。Controller <strong>只在字變了才 print 一行</strong>（dirty + round-robin），減少丟字／卡死。另 <code>/usd/boot_debug.log</code> 喺 <code>initialize()</code> 完成後自動改由低優先背景 task 寫卡（約 0.1 秒落卡），避免寫卡拖慢斷線恢復。</p>
-
-            <table class="notion-table">
-                <tr><th>模式</th><th>L0／L1／L2 摘要</th></tr>
-                <tr><td>場控 <code>is_connected()</code></td><td><code>B:% C:%</code>、auton 名、<code>X Y T</code>（整數吋／度）</td></tr>
-                <tr><td>Tuner 開</td><td><code>pidTuner.format_controller</code>（field／值／狀態）</td></tr>
-                <tr><td>練習 menu 0</td><td><code>T:</code>秒、電量、auton 名</td></tr>
-                <tr><td>練習 menu 1</td><td><code>D:</code> traveled（英吋）、<code>T:</code> theta</td></tr>
-                <tr><td>練習 menu 2</td><td><code>X</code>／<code>Y</code>／<code>T</code></td></tr>
-            </table>
-
-            <p><strong>場控接上</strong>：關 PID tuner／console；Dash 保留。仍可用 <strong>UP</strong> 播動畫、<strong>DOWN</strong> 返 Dash。</p>
-
-            <h4 style="color: var(--text-bold); margin-top: 20px; margin-bottom: 10px;">手掣快捷鍵</h4>
-            <table class="notion-table">
-                <tr><th>操作</th><th>作用</th></tr>
-                <tr><td>右搖桿左右</td><td><code>displayMenu</code> 0／1／2（練習場）</td></tr>
-                <tr><td>LEFT／RIGHT</td><td>換 auton 名（練習場；<strong>不</strong> <code>set_pose</code>）</td></tr>
-                <tr><td>UP（按住）</td><td>播動畫（練習場<strong>同場控</strong>）</td></tr>
-                <tr><td>DOWN</td><td>返 Dash；關動畫</td></tr>
-                <tr><td>DOWN+B</td><td>跑 <code>autonomous()</code>（練習場）</td></tr>
-                <tr><td>DOWN+Y</td><td><code>moveToPose(0,0,0,…)</code>（練習場）</td></tr>
-                <tr><td>X+A</td><td>開 PID tuner（練習場）</td></tr>
-            </table>
-
-            <h3 id="ch7-lvgl" style="margin-top: 30px;">🖼️ 動畫（robot frames）</h3>
-            <div class="callout info">
-                <div class="callout-icon">🎬</div>
-                <div class="callout-content">
-                    <h4>點用</h4>
-                    <ul>
-                        <li>按住 <strong>UP</strong>：播 <code>robot01</code>…<code>robot10</code>（練習場同場控都得）</li>
-                        <li><strong>DOWN</strong>：關動畫，返 Dash</li>
-                        <li>實作：一個 <code>lv_img</code> 換 src；開播時隱藏 gauge</li>
-                    </ul>
-                    <p>記憶體：<code>LV_MEM_CUSTOM 1</code>（malloc）。要喺 Brain 印 debug 字，用 <code>ezlib::printf</code>（PID 頁右邊 CONSOLE）。</p>
-                </div>
-            </div>
-
-            <div class="section-divider only-v201"></div>
-
-            <section id="ch8-liftlib" class="only-v201">
-                <h2>第八章：升降臂入門（Liftlib）</h2>
-                <p>想用馬達抬臂／升降？呢個 archive 視圖用 Liftlib。下面由「一粒馬達」開始，再講兩粒點寫。</p>
-
-                <h3>1. 先喺 main.cpp 宣告臂</h3>
-                <p>假設馬達 port <strong>1</strong>、齒比馬達 12T → 臂 84T、軟限位 0°～50°（輸出端度數）：</p>
-                <div class="code-block-wrapper">
-                    <div class="code-header">📁 抄得走：一粒馬達</div>
-                    <div class="code-block">
-<span class="c-kw">constexpr</span> <span class="c-kw">float</span> k_arm_gear = <span class="c-st">12.0f</span> / <span class="c-st">84.0f</span>;
-liftlib::MotorConfig armMotorCfg{<span class="c-st">1</span>, k_arm_gear, pros::E_MOTOR_BRAKE_HOLD, pros::MotorGears::green};
-liftlib::PID armLiftPid(<span class="c-st">5.4f</span>, <span class="c-st">0</span>, <span class="c-st">1.0f</span>, <span class="c-st">2.0f</span>);
-liftlib::Subsystem armLift({armMotorCfg}, armLiftPid, <span class="c-st">0.0f</span>, <span class="c-st">50.0f</span>);
-                    </div>
-                </div>
-
-                <h3>2. initialize() 開機開一次</h3>
-                <div class="code-block-wrapper">
-                    <div class="code-header">📁 initialize() 裏面</div>
-                    <div class="code-block">
-armLift.<span class="c-fn">initialize</span>();
-<span class="c-co">// 抗重力：慢慢加大 10→20→30，直到手放開會停喺半空又唔自己向上</span>
-armLift.<span class="c-fn">setFeedforward</span>(liftlib::Feedforward::<span class="c-fn">constant</span>(<span class="c-st">20.0f</span>));
-armLift.<span class="c-fn">addPosition</span>(<span class="c-st">"max"</span>, <span class="c-st">50</span>);
-armLift.<span class="c-fn">addPosition</span>(<span class="c-st">"mid"</span>, <span class="c-st">25</span>);
-                    </div>
-                </div>
-
-                <h3>3. 手掣例子（Arcade：用右搖桿上下）</h3>
-                <p>Y → 去 max；A → 去 mid；RIGHT_Y 手動升降。放棍就 hold（近底可以 coast）。</p>
-                <div class="code-block-wrapper">
-                    <div class="code-header">📁 opcontrol 裏面（概念）</div>
-                    <div class="code-block">
-<span class="c-kw">if</span> (controller.<span class="c-fn">get_digital_new_press</span>(DIGITAL_Y))
-    armLift.<span class="c-fn">moveTo</span>(<span class="c-st">"max"</span>, <span class="c-kw">true</span>, <span class="c-st">600</span>);
-<span class="c-kw">else if</span> (controller.<span class="c-fn">get_digital_new_press</span>(DIGITAL_A))
-    armLift.<span class="c-fn">moveTo</span>(<span class="c-st">"mid"</span>, <span class="c-kw">true</span>, <span class="c-st">600</span>);
-
-<span class="c-kw">int</span> stick = controller.<span class="c-fn">get_analog</span>(pros::E_CONTROLLER_ANALOG_RIGHT_Y);
-<span class="c-co">// |stick| 夠大 → setOutput；太細 → hold／近 0° 就 setOutput(0)</span>
-<span class="c-co">// 撞到 0／50 要停出力，唔好繼續推（setOutput 自己唔會停喺 soft limit）</span>
-                    </div>
-                </div>
-
-                <h3>4. 兩粒馬達點寫？</h3>
-                <p>Liftlib <strong>唔用</strong> <code>MotorGroup</code>。兩粒就寫兩個 config；要反轉嗰粒用<strong>負 port</strong>：</p>
-                <div class="code-block-wrapper">
-                    <div class="code-header">📁 兩粒馬達（1 同 2，2 反轉）</div>
-                    <div class="code-block">
-liftlib::Subsystem armLift(
-    {
-        {<span class="c-st">1</span>,  k_arm_gear, pros::E_MOTOR_BRAKE_HOLD, pros::MotorGears::green},
-        {<span class="c-st">-2</span>, k_arm_gear, pros::E_MOTOR_BRAKE_HOLD, pros::MotorGears::green},
-    },
-    armLiftPid,
-    <span class="c-st">0.0f</span>, <span class="c-st">50.0f</span>);
-                    </div>
-                </div>
-
-                <div class="callout warning">
-                    <div class="callout-icon">⚠️</div>
-                    <div class="callout-content">
-                        <h4>新手常見踩坑</h4>
-                        <ul>
-                            <li>每一轉（每一 loop）都 call <code>hold()</code> → 容易紅 mon。只喺「由手動轉返自動停」嗰下 call 一次。</li>
-                            <li>手動 <code>setOutput</code> 可以衝過上限 → 自己檢查角度，到頂就停。</li>
-                            <li>齒輪比／軟限位度數要同機械一致；唔啱就會「以為到 50 其實未到」。</li>
-                        </ul>
-                    </div>
-                </div>
-            </section>
-
-            
-            <div class="section-divider only-v202"></div>
-
-            <section id="ch8-liftsys" class="only-v202">
-                <h2>第八章：升降臂入門（ezlib::LiftSys）</h2>
-                <p>內建 <code>ezlib::LiftSys</code>（取代 liftlib 馬達升降，<strong>無氣動</strong>）。單位：輸出端度數；<strong>抬起 = <code>getPosition()</code> 增加</strong>。Port 只寫 <code>1..21</code>，反轉用 <code>reversed = true</code>（唔好負 port；<code>gear_ratio &gt; 0</code>）。</p>
-
-                <h3>1. 宣告（raise／lower 兩套 gains）</h3>
-                <div class="code-block-wrapper">
-                    <div class="code-header">📁 main.cpp（對齊範例）</div>
-                    <div class="code-block">
-<span class="c-kw">constexpr</span> <span class="c-kw">float</span> k_arm_gear = <span class="c-st">12.f</span> / <span class="c-st">60.f</span>;
-
-ezlib::LiftSys armLift(
-    {{<span class="c-st">11</span>, <span class="c-kw">true</span>, k_arm_gear}}, <span class="c-co">// 雙馬達：再加 {port, reversed, gear}</span>
-    ezlib::<span class="c-fn">gains</span>(<span class="c-st">2.5f</span>, <span class="c-st">0</span>, <span class="c-st">6</span>, <span class="c-st">2</span>, <span class="c-st">100</span>, <span class="c-st">20</span>, <span class="c-st">10</span>), <span class="c-co">// raise</span>
-    ezlib::<span class="c-fn">gains</span>(<span class="c-st">2.f</span>, <span class="c-st">0</span>, <span class="c-st">6</span>, <span class="c-st">2</span>, <span class="c-st">60</span>, <span class="c-st">20</span>, <span class="c-st">10</span>),  <span class="c-co">// lower</span>
-    <span class="c-st">0.f</span>, <span class="c-st">480.f</span>); <span class="c-co">// soft min / max</span>
-                    </div>
-                </div>
-                <p><code>ezlib::gains(kp, ki, kd, settle, maxV, kg, slew)</code>。<code>error≥0</code>（抬）用 raise；<code>error&lt;0</code>（落）用 lower。</p>
-
-                <h3>2. initialize()</h3>
-                <div class="code-block-wrapper">
-                    <div class="code-header">📁 initialize()</div>
-                    <div class="code-block">
-armLift.<span class="c-fn">begin</span>();
-armLift.<span class="c-fn">alwaysCoast</span>(<span class="c-kw">true</span>);  <span class="c-co">// 手動永遠 COAST；moveTo／hold 仍然 HOLD</span>
-armLift.<span class="c-fn">setCoastBelow</span>(<span class="c-st">50.f</span>); <span class="c-co">// 低於此角額外 coast（防過熱）</span>
-armLift.<span class="c-fn">addPosition</span>(<span class="c-st">"high"</span>, <span class="c-st">230</span>);
-armLift.<span class="c-fn">addPosition</span>(<span class="c-st">"mid"</span>, <span class="c-st">90</span>);
-<span class="c-co">// armLift.setPositionSource(arm_rot);              // 輸出端 rotation</span>
-<span class="c-co">// armLift.setPositionSource(arm_rot, k_arm_gear); // 馬達軸 rotation</span>
-<span class="c-co">// armLift.setCosineFf(25.f, 0.f);                  // pivot 臂抗重力</span>
-                    </div>
-                </div>
-
-                <div class="callout success">
-                    <div class="callout-icon">🧊</div>
-                    <div class="callout-content">
-                        <h4><code>alwaysCoast</code> vs <code>setCoastBelow</code></h4>
-                        <ul>
-                            <li><code>alwaysCoast(true)</code>：<strong>手動</strong>（teleop／setVoltage）推住郁、鬆掣 → <strong>0V + COAST</strong>。唔會用 HOLD 夾住臂。</li>
-                            <li><code>moveTo</code>／<code>hold</code>／auton 閉環 → 仍然 <strong>HOLD + FF</strong>（唔受 alwaysCoast 影響）。</li>
-                            <li><code>setCoastBelow(deg)</code>：位置低過呢度時額外 coast（例如 auton 完低位唔好 stall 過熱）。</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <h3>3. opcontrol</h3>
-                <div class="code-block-wrapper">
-                    <div class="code-header">📁 掣／stick</div>
-                    <div class="code-block">
-<span class="c-kw">if</span> (controller.<span class="c-fn">get_digital_new_press</span>(DIGITAL_Y))
-    armLift.<span class="c-fn">moveTo</span>(<span class="c-st">"high"</span>, <span class="c-kw">true</span>, <span class="c-st">600</span>);
-<span class="c-kw">if</span> (controller.<span class="c-fn">get_digital_new_press</span>(DIGITAL_A))
-    armLift.<span class="c-fn">moveTo</span>(<span class="c-st">"mid"</span>, <span class="c-kw">true</span>, <span class="c-st">600</span>);
-
-armLift.<span class="c-fn">teleop</span>(
-    controller.<span class="c-fn">get_digital</span>(DIGITAL_R1),
-    controller.<span class="c-fn">get_digital</span>(DIGITAL_R2),
-    <span class="c-st">100.f</span>, <span class="c-st">50.f</span>);
-
-<span class="c-co">// 或者 stick（每幀）：</span>
-<span class="c-co">// armLift.teleopAnalog(controller.get_analog(E_CONTROLLER_ANALOG_RIGHT_Y));</span>
-<span class="c-co">// Move 途中會 ignore stick；Hold 要 stick 過死區先手動接管</span>
-                    </div>
-                </div>
-
-                <h3>4. Auton</h3>
-                <div class="code-block-wrapper">
-                    <div class="code-block">
-armLift.<span class="c-fn">moveTo</span>(<span class="c-st">"high"</span>, <span class="c-kw">true</span>, <span class="c-st">1000</span>);
-armLift.<span class="c-fn">waitUntilDone</span>();
-<span class="c-kw">if</span> (!armLift.<span class="c-fn">isSettled</span>()) { <span class="c-co">/* timeout */</span> }
-                    </div>
-                </div>
-
-                <div class="only-beta">
-                <p><strong>2.3.0：限速 moveTo</strong>——<code>moveTo(目標, 速度, async, timeout)</code>，速度 0–127 係今次 move 嘅最高電壓（唔會超過 gains 嘅 <code>maxV</code>）。到位轉 Hold 後恢復正常上限。舊寫法 <code>moveTo(40, false, 1500)</code> 照用。</p>
-                <div class="code-block-wrapper">
-                    <div class="code-block">
-armLift.<span class="c-fn">moveTo</span>(<span class="c-st">40</span>, <span class="c-st">80</span>, <span class="c-kw">false</span>, <span class="c-st">1500</span>);  <span class="c-co">// 40°，最高 80，阻塞，1.5s timeout</span>
-armLift.<span class="c-fn">moveTo</span>(<span class="c-st">"mid"</span>, <span class="c-st">60</span>, <span class="c-kw">true</span>, <span class="c-st">600</span>); <span class="c-co">// 具名位置都得</span>
-                    </div>
-                </div>
-                </div>
-
-                <div class="callout warning">
-                    <div class="callout-icon">⚠️</div>
-                    <div class="callout-content">
-                        <h4>行為重點（最新）</h4>
-                        <ul>
-                            <li><strong>Soft limit</strong>：手動／PID 都硬擋；反向永遠可拉離。</li>
-                            <li><strong>alwaysCoast</strong>：手動 COAST；閉環 <code>moveTo</code>／<code>hold</code> 仍然 HOLD。</li>
-                            <li><strong>setCoastBelow</strong>：低位防過熱 coast。</li>
-                            <li><strong>teleopAnalog</strong>：<code>moveTo</code> 途中唔搶 stick；Hold 要明顯偏轉先接管。</li>
-                            <li><strong>slew</strong>：gains 入面；細＝起步更軟。</li>
-                            <li><strong>Dash 溫度</strong>：<code>armLift.getTemperature(index)</code>（ctor 馬達次序）。</li>
-                            <li>可選：<code>setPositionSource</code>、<code>setCosineFf</code>、<code>setGainSchedule</code>。</li>
-                        </ul>
-                    </div>
-                </div>
-                <p>完整 API：站內 <a href="/api.html#api-liftsys">API · LiftSys</a>；repo <code>docs/LiftSys.md</code>。</p>
-            </section>
-
-<div class="section-divider"></div>
-
-
-            <div class="section-divider"></div>
-
-            <section id="changelog">
-                <h2>Changelog</h2>
-                <p style="color: var(--text-muted); margin-bottom: 16px;">版本差異集中喺呢度睇。教學正文預設跟 <strong>stable</strong>；右上角可切 <strong>beta</strong> 或舊檔（2.0.1／2.0.0）。</p>
-
-                <h3 style="margin-top: 8px;">beta（EzLib 2.4.0）</h3>
-                <p style="color: var(--text-muted);">Branch <code>Ezlib_2.4.0</code> — distance reset updated。喺 2.3.3 之上。</p>
-                <ul>
-                    <li><code>getRealPose(expected, golden, sensor)</code> 可省略第 4 個參數 <code>side</code>（預設 <code>0</code>）：按當刻 <code>chassis.getPose().theta</code> ＋感應器安裝方向自動判斷北／東 <code>+1</code> 或南／西 <code>-1</code>，唔怕車身轉向後寫錯正負號。</li>
-                    <li>舊 4 參數寫法 <code>getRealPose(expected, golden, sensor, side)</code> 照常兼容（手動傳 <code>+1</code>／<code>-1</code> 覆寫）。如要將車頭重設成新 <code>0°</code>，先 <code>wallReset(..., 0)</code> 或先改角度，再叫 3 參數 <code>getRealPose</code>。</li>
-                    <li><code>/usd/boot_debug.log</code> 嘅 <code>dist_reset</code> 記錄加上實際使用嘅 <code>side=%+d</code>。</li>
-                </ul>
-
-                <h3 style="margin-top: 24px;">beta（EzLib 2.3.3）</h3>
-                <p style="color: var(--text-muted);">Branch <code>Ezlib_2.3.3</code>。喺 2.3.2 之上（以下改動已包含 2.3.2 全部內容）。</p>
-                <ul>
-                    <li><code>ezPID.drive</code> 預設跟<strong>開始嗰刻嘅實際角度</strong>（例：<code>turn(90)</code> 停喺 88°，跟住 <code>drive</code> 保持約 88°）。要鎖死角度，先叫 <code>ezPID.set_target_heading(角度)</code>；之後做 <code>turn</code>／<code>swing</code>／LemLib 動作／<code>setPose</code> 改角度／<code>reset_pid()</code> 或取消即解除。差超過 10° 或外力推偏 &gt;5° 唔會突然大轉。</li>
-                    <li><code>ezPID.drive</code> 只對前進力套用 slew，左右一齊加速、heading 修正即刻疊加，起步唔再推歪。</li>
-                    <li><code>ezPID.swing</code> 新增獨立 <code>set_swing_constants(kP, kI, kD, startI)</code>（冇設用 turn 增益）；鎖定邊改用 <code>HOLD</code> 煞車，完咗還原原本 brake mode。</li>
-                    <li><code>moveToPose</code> 收尾加快：<code>lateralSmallExit</code> 觸發後，離目標 0.7″ 內且差唔多停定就提早完成，唔再等 <code>lateralLargeExit</code> 時間（<code>moveToPoint</code> 冇改）。</li>
-                    <li><code>getRealPose</code> 改為停定車後即場連讀 5 次（約 80 ms）取中位數，唔再用 Dash 慢 filter；差超過上限改為<strong>拒絕修正</strong>（預設 6″，以前會 clamp ±6″）。</li>
-                    <li>新增 <code>setMaxModDistance(吋數)</code> 調修正上限（四個感應器共用，設一次一直有效；0／負數忽略），及 <code>distResetOk(sensor)</code>／<code>distResetText(sensor)</code> 檢查失敗原因；Dash DIST 顯示狀態（<code>OK</code>／<code>N/A</code>／<code>CONF</code>／<code>IMU</code>／<code>SKEW</code>／<code>FAR</code>）並記入 <code>boot_debug.log</code>。</li>
-                    <li>Dash 距離顯示改為最近 5 個讀數中位數、每 0.5 秒轉一次字，方便抄 <code>golden</code>。</li>
-                </ul>
-
-                <h3 style="margin-top: 24px;">beta（EzLib 2.3.2）</h3>
-                <p style="color: var(--text-muted);">Branch <code>Ezlib_2.3.2</code>。喺 2.3.1 之上（已合入 <code>Ezlib_2.3.3</code>）。</p>
-                <ul>
-                    <li><code>ezPID.waitUntilDone()</code>（及下一個 ezPID 動作排隊）改睇<strong>正在行嗰個動作自己嘅 timeout</strong> + 400 ms；修正之前沿用上一個短 ezPID timeout 而截停 async <code>moveToPose</code> 嘅問題。</li>
-                    <li><code>moveToPoint</code>／<code>moveToPose</code> 近目標（&lt;7.5″）唔會再快過呼叫時設嘅 <code>maxSpeed</code>（之前最低會扯到 60）。</li>
-                    <li>Brain 畫面（Dash、PID 頁、動畫）改由 LVGL 自己嘅單一 task 更新（<code>ui_pages::begin()</code>），取消 <code>telemetry_fn</code>，減低跨 task 改畫面風險。</li>
-                    <li><code>boot_debug.log</code> 喺 <code>initialize()</code> 後改由低優先背景 task 寫卡（約 0.1 秒內落卡）。</li>
-                </ul>
-
-                <h3 style="margin-top: 24px;">beta（EzLib 2.3.1）</h3>
-                <p style="color: var(--text-muted);">Branch <code>Ezlib_2.3.1</code>。喺 2.3.0 之上（分拆 PID／early exit 仍然有效）。</p>
-                <ul>
-                    <li><code>moveToPose</code> 新尾參數（有預設，舊寫法兼容）：<code>maxLeadDist=12</code>、<code>headingLockDist=4</code>、<code>minSlipSpeed=40</code>。設 <code>0</code>＝原版 LemLib。</li>
-                    <li>遠距離 cos 轉向偏置；近距離唔再扣 overturn（唔會被轉向食晒前進輸出）。</li>
-                    <li><code>moveToPose</code>／<code>moveToPoint</code> stall exit：目標 3″ 內 300ms 唔郁就結束。<strong><code>ezPID.drive</code> 不加</strong>。</li>
-                    <li><code>moveToPoint</code> 新尾參數 <code>headingLockDist=4</code>：入 7.5″ 後繼續瞄點。</li>
-                    <li><code>ezPID.drive</code>：clamp 直行後用 arcade 比例縮放，全速時航向修正完整。</li>
-                </ul>
-
-                <h3 style="margin-top: 24px;">beta（EzLib 2.3.0）</h3>
-                <p style="color: var(--text-muted);">Branch <code>EzLib_2.3.0_exit</code>。2.2.0 嘅分拆 PID 仍然有效；下面係今次新增。</p>
-                <ul>
-                    <li><strong>Breaking：</strong><code>drive</code>／<code>turn</code> 改成 <code>(目標, timeout, EzPIDMotionParams, async)</code>。舊寫法 <code>drive(17, 127)</code> 會編唔過（127 唔再係速度）。</li>
-                    <li>短寫 <code>{maxSpeed}</code> 或 <code>{maxSpeed, minSpeed, early_exit}</code>。預設 <code>early_exit = 0</code>：settle 然後刹停，同而家 preset auton 一樣。</li>
-                    <li><code>early_exit &gt; 0</code>：內部 PID 目標加長咁多吋／度，行到<strong>所寫目標</strong>先切走，而且<strong>唔</strong> <code>stop_motors</code>。例：<code>drive(17, 1500, {127, 40, 5})</code> 內部瞄 22"，到 17" 切。</li>
-                    <li><code>minSpeed</code> 只喺 <code>early_exit &gt; 0</code> 生效；<code>minSpeed == 0</code> 唔會關閉 early exit（唔跟 LemLib）。</li>
-                    <li>新增 <code>swing(angle, LockSide, timeout=1000, params, async)</code>。<code>turn</code>／<code>swing</code> 預設 timeout <strong>1000</strong> ms（drive 仍係 1500）。<code>TurnDir::shortest</code>／<code>CW</code>／<code>CCW</code> 可放 params。</li>
-                    <li>Brain Dash 兩個掣：<strong>ezPID</strong>（TURN → DRIVE → HEAD）同 <strong>LemLib</strong>（ANG → LAT）。B/Y ±24"。SD 分開：ezPID → <code>/usd/ezpid_tune.csv</code>；LemLib → <code>/usd/lemlib_tune.csv</code>（同一套欄位，每行有 <code>func</code>／<code>phase</code>／<code>session</code>／<code>run</code>）。</li>
-                    <li>Docs：opcontrol 用 <code>driver::tick</code>；主題喺 <code>theme.cpp</code>；Ch.7 補齊 LemLib 同調／SD CSV。</li>
-                    <li><code>LiftSys::moveTo(目標, 速度, async, timeout)</code>：速度 0–127 限今次 move 最高電壓；舊 <code>moveTo(目標, async, timeout)</code> 不變。</li>
-                </ul>
-
-                <h3 style="margin-top: 24px;">2.2.0（上一個 beta）</h3>
-                <ul>
-                    <li><strong>分拆 PID</strong>：取消 LemLib 運動 bind 去 ezPID；<code>moveTo*</code>／<code>turnTo*</code>／<code>swing*</code> 用原生 <code>ControllerSettings</code></li>
-                    <li><code>ezPID.drive</code>／<code>turn</code> 繼續用自己一套增益＋Brain tuner</li>
-                    <li>點解：短距精準同長距曲線唔好共用一套；settle／exit 對齊 LemLib 0.5.6</li>
-                    <li>場控／auton→driver：<code>force_idle</code> 邊界清 busy，避免每 tick <code>force_off</code> 拖慢底盤</li>
-                </ul>
-
-                <h3 style="margin-top: 24px;">stable（現時預設）</h3>
-                <ul>
-                    <li>內建 <code>ezlib::LiftSys</code>（取代 liftlib 馬達升降）：soft limit、raise／lower gains、<code>alwaysCoast</code>、<code>setCoastBelow</code>、<code>teleop</code>／<code>teleopAnalog</code>、<code>moveTo</code>／hold</li>
-                    <li>Dash 溫度改由 <code>customs/dash_config</code> 設定；支援 <code>LiftSys.getTemperature</code></li>
-                    <li>教學改為由宣告／init 起順讀；內嵌 LemLib Drivetrain／OdomSensors／offset；獨立 <a href="/api.html">API 說明書</a></li>
-                    <li>明確優先 <code>ezPID.turn</code>；PID 調校次序 turn → drive → head；場控／busy 用 <code>force_idle</code> 等實務說明</li>
-                    <li>仍然係 <strong>bind 後共用 ezPID</strong> 模型（見第一章）</li>
-                </ul>
-
-                <h3 style="margin-top: 24px;">2.0.1</h3>
-                <ul>
-                    <li>升降臂改用 <strong>Liftlib</strong> 整合教學</li>
-                    <li>Brain 右邊 <strong>CONSOLE</strong>（<code>ezlib::printf</code>／<code>set</code>）</li>
-                    <li>PID 頁同 Dash 互切更穩（唔易爆 mon）</li>
-                </ul>
-
-                <h3 style="margin-top: 24px;">2.0.0</h3>
-                <ul>
-                    <li>LemLib + EzDrive（<code>ezPID</code>）混合底盤；bind 後共用 PID</li>
-                    <li>Brain Dash、PID 調校器、SD CSV、<code>auton_select</code></li>
-                    <li><code>wallReset</code>／<code>getRealPose</code> 中段校正</li>
-                    <li>裁判訪問練習（Judge Interview）</li>
-                </ul>
-            </section>
-
-
-                        <!-- Judge interview quiz -->
-            <section id="ch8-quiz">
-                <h2><span class="only-v200">第八章</span><span class="only-v201">第九章</span><span class="only-v202">第九章</span>：裁判訪問練習（Judge Interview）</h2>
-                <p>用本站已寫的 EzLib 概念自測（安裝 zip、odom offset、優先 <code>ezPID.turn</code>、PID 調校次序、LiftSys <code>alwaysCoast</code>、swing <code>DriveSide</code> 等）。答完即時看對錯；全部做完計分。可選<strong>容易</strong>或<strong>困難</strong>。</p>
-                <div class="callout info">
-                    <div class="callout-icon">🎯</div>
-                    <div class="callout-content">
-                        <h4>及格線：≥90%</h4>
-                        <p>每個難度各 <strong>21</strong> 題；答對率 <strong>≥90%</strong>（至少 <strong>19／21</strong>）→ 判定為<strong>熟用 EzLib</strong>。未達標就返第一／二／七／八章再讀，然後「再試一次」。</p>
-                    </div>
-                </div>
-
-                <div id="judge-quiz" class="judge-quiz" aria-live="polite">
-                    <div class="judge-quiz-bar">
-                        <span id="quiz-progress-label">準備開始</span>
-                        <div class="judge-quiz-meter" aria-hidden="true"><span id="quiz-progress-fill"></span></div>
-                    </div>
-                    <div id="quiz-stage" class="judge-quiz-stage">
-                        <p class="judge-quiz-lead">請先選擇難度，再開始。</p>
-                    </div>
-                </div>
-            </section>
-
-            <div style="margin-top: 80px; padding-top: 20px; border-top: 1px solid var(--border-color); color: var(--text-muted); text-align: center; font-family: 'Fira Code', monospace; font-size: 14px;">
-                // COMPILED SUCCESSFULLY | POWERED BY 15383.
-            </div>
-            
         </div>
+
+        <div class="code-card">
+            <div class="code-card-head"><span>getRealPose 三種實戰寫法</span></div>
+            <pre><code><span class="co">// 1. 中途保留當前 theta（例如 90°）：自動知右感應器朝南 (-1)</span>
+<span class="fn">setMaxModDistance</span>(<span class="num">12</span>); <span class="co">// 可選：放寬上限（預設 6"，4 個感應器共用，用完改返 6）</span>
+<span class="kw">const double</span> y = <span class="fn">getRealPose</span>(<span class="num">24</span>, <span class="num">18.7</span>, dist_right);
+<span class="kw">if</span> (<span class="fn">distResetOk</span>(dist_right)) chassis.<span class="fn">setPose</span>(chassis.<span class="fn">getPose</span>().x, y, chassis.<span class="fn">getPose</span>().theta);
+<span class="fn">setMaxModDistance</span>(<span class="num">6</span>);
+
+<span class="co">// 2. wallReset 之後：theta 已變 0°，直接一行搞掂</span>
+<span class="fn">wallReset</span>(<span class="st">'x'</span>, -<span class="num">30</span>, <span class="num">0</span>, <span class="num">800</span>);
+chassis.<span class="fn">setPose</span>(<span class="fn">getRealPose</span>(<span class="num">0</span>, <span class="num">17.6</span>, dist_left), <span class="num">0</span>, chassis.<span class="fn">getPose</span>().theta);
+
+<span class="co">// 3. 由 -90° 重設成新座標系 0°：先改角度，再叫 3 參數 getRealPose</span>
+chassis.<span class="fn">setPose</span>(<span class="num">0</span>, <span class="num">0</span>, chassis.<span class="fn">getPose</span>().theta - (-<span class="num">90</span>));
+chassis.<span class="fn">setPose</span>(<span class="fn">getRealPose</span>(<span class="num">0</span>, <span class="num">16.92</span>, dist_left), <span class="fn">getRealPose</span>(<span class="num">0</span>, <span class="num">9.21</span>, dist_back), chassis.<span class="fn">getPose</span>().theta);</code></pre>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <tr><th>Dash DIST 狀態</th><th>意思（失敗會轉紅，<code>distResetOk</code> 為 <code>false</code>，並寫入 <code>boot_debug.log</code>）</th></tr>
+                <tr><td><code>OK</code></td><td>校正成功（或誤差 &lt;0.25″ 無需調整）</td></tr>
+                <tr><td><code>N/A</code></td><td>甩線、port 錯，或 120″ 內冇目標</td></tr>
+                <tr><td><code>CONF</code></td><td>信心值太低（60″ 內 &lt;10；60″ 外 &lt;30；200 mm 內感應器唔提供 conf，自動跳過）</td></tr>
+                <tr><td><code>IMU</code></td><td>航向讀數無效（NaN）</td></tr>
+                <tr><td><code>SKEW</code></td><td>同牆歪咗超過 25°</td></tr>
+                <tr><td><code>FAR</code></td><td>同 <code>golden</code> 差超過 <code>setMaxModDistance</code> 上限（預設 6″），直接拒絕防對面車擋住拉歪座標</td></tr>
+            </table>
+        </div>
+
+        <h2 id="ch5-fsm">第五章：乾淨嘅 <code>opcontrol()</code> 與機構狀態機</h2>
+        <p>底盤搖桿、PID tuner 同練習快捷鍵已經收晒入 <code>src/stulib/driver.cpp</code>。<code>opcontrol()</code> 只需啟動單一 LVGL UI（<code>driver::begin()</code>）、每圈叫 <code>driver::tick()</code>，所有機構按鍵一律放喺 <code>driver::mechanisms_allowed()</code> 入面，避免開住 tuner 時撞掣。</p>
+        <div class="code-card">
+            <div class="code-card-head"><span>src/main.cpp · opcontrol()</span></div>
+            <pre><code><span class="kw">void</span> <span class="fn">opcontrol</span>() {
+    stuPID.<span class="fn">force_idle</span>();
+    driver::<span class="fn">begin</span>(); <span class="co">// 啟動單一 LVGL Brain UI（ui_pages::begin）</span>
+    driver::<span class="fn">set_control_mode</span>(<span class="kw">static_cast</span>&lt;driver::ControlMode&gt;(k_control_mode));
+    driver::<span class="fn">set_steer_scale</span>(k_steer_scale);
+
+    <span class="kw">while</span> (<span class="kw">true</span>) {
+        driver::<span class="fn">tick</span>();
+
+        <span class="kw">if</span> (driver::<span class="fn">mechanisms_allowed</span>()) {
+            <span class="fn">pneumaticsBtn</span>(); <span class="co">// customs/controls.cpp：R1/R2 roll, A hook, X toggle</span>
+            <span class="kw">if</span> (controller.<span class="fn">get_digital_new_press</span>(DIGITAL_Y)) armLift.<span class="fn">moveTo</span>(<span class="st">"max"</span>, <span class="kw">true</span>);
+            armLift.<span class="fn">teleopAnalog</span>(controller.<span class="fn">get_analog</span>(pros::E_CONTROLLER_ANALOG_RIGHT_Y), <span class="num">20.f</span>, <span class="num">100.f</span>/<span class="num">127.f</span>, <span class="num">50.f</span>/<span class="num">127.f</span>, <span class="kw">false</span>);
+        }
+        pros::<span class="fn">delay</span>(<span class="num">20</span>);
+    }
+}</code></pre>
+        </div>
+
+        <h2 id="ch6-auton">第六章：實戰 Auton 工作流與連招範例</h2>
+        <ol>
+            <li><strong>先推機量數：</strong>手掣右搖桿切去 <code>menu 1</code> 睇 <code>D:</code>（英吋），或者 <code>menu 2</code> 睇 <code>(X, Y, T)</code>。</li>
+            <li><strong>分拆調好兩套 PID：</strong>用 Brain PID 頁先調 <strong>stuPID</strong>（turn → drive → head），再切 <strong>LemLib</strong> 調 ANG → LAT。</li>
+            <li><strong>分段驗證＋中段重置：</strong>長弧用 <code>moveToPose</code>，撞牆用 <code>wallReset</code>，微調用 3 參數 <code>getRealPose</code>，最後短推用 <code>stuPID.drive</code>。</li>
+        </ol>
+        <div class="code-card">
+            <div class="code-card-head"><span>src/customs/autons.cpp · 混合連招範例</span></div>
+            <pre><code><span class="co">// 1. 曲線走位</span>
+chassis.<span class="fn">moveToPose</span>(<span class="num">48</span>, <span class="num">36</span>, <span class="num">90</span>, <span class="num">1800</span>, {.lead = <span class="num">0.35</span>, .maxSpeed = <span class="num">120</span>}, <span class="kw">false</span>);
+
+<span class="co">// 2. 貼牆＋距離校正（停定車，自動 side）</span>
+<span class="fn">wallReset</span>(<span class="st">'x'</span>, -<span class="num">35</span>, <span class="num">0</span>, <span class="num">800</span>);
+chassis.<span class="fn">setPose</span>(<span class="fn">getRealPose</span>(<span class="num">0</span>, <span class="num">17.61</span>, dist_right), <span class="num">0</span>, chassis.<span class="fn">getPose</span>().theta);
+
+<span class="co">// 3. 精準轉向＋鎖定直行</span>
+stuPID.<span class="fn">turn</span>(<span class="num">77.5</span>, <span class="num">700</span>, {<span class="num">100</span>});
+stuPID.<span class="fn">drive</span>(<span class="num">14</span>, <span class="num">900</span>, {<span class="num">95</span>});</code></pre>
+        </div>
+
+        <h2 id="ch7-tools">第七章：Brain Dash、PID 調校器與除錯</h2>
+        <h3>🖥️ Brain Dash 與主題（<code>src/stulib/theme.cpp</code>）</h3>
+        <p>Loading 動畫（<code>1</code> none／<code>2</code> Type R／<code>3</code> Spear／<code>4</code> KeeTa Rider）同 Dash 樣式（<code>1</code> Type R／<code>2</code> Terminal／<code>3</code> Light／<code>4</code> V5Console）喺 <code>src/stulib/theme.cpp</code> 分開揀。<strong>Dash DIST</strong> 顯示最近 5 個讀數中位數、每 <strong>0.5 秒</strong>更新一次字（停定 1–2 秒好易抄 <code>golden</code>），並喺第一行附上最近一次 <code>getRealPose</code> 結果（失敗轉紅，例如 <code>R FAR</code>）。</p>
+        <p><strong>單一 LVGL Task：</strong>所有 Brain 畫面（Dash、PID 頁、<code>STULIB_ROBOT_ANIM</code> 動畫）全部由 LVGL 自己嘅單一 task（<code>ui_pages::begin()</code>）更新，其他 task <strong>唔好</strong>直接叫 <code>lv_*</code>；<code>uiTask_fn</code> 只負責手掣三行顯示。</p>
+
+        <h3>🎛️ 雙模式 PID 調校器（拔場控後 <code>X+A</code>）</h3>
+        <p>喺 PID 頁內一撳即可切換 <strong>stuPID</strong>（TURN → DRIVE → HEAD）同 <strong>LemLib</strong>（ANG → LAT），仲有 <strong>Manual</strong> 掣暫時切返手控推車歸位。</p>
+        <div class="table-wrap">
+            <table>
+                <tr><th>手掣按鍵</th><th>調校器動作</th></tr>
+                <tr><td><code>LEFT / RIGHT</code></td><td>切換欄位並 <code>set_pose(0,0,0)</code></td></tr>
+                <tr><td><code>UP / DOWN</code></td><td>加減數值</td></tr>
+                <tr><td><code>B / Y</code></td><td>±24″ 直行測試（<code>stuPID.drive</code> 或 <code>moveToPoint</code>）</td></tr>
+                <tr><td><code>L1 / R1</code></td><td>±90° 轉向測試（<code>stuPID.turn</code> 或 <code>turnToHeading</code>）</td></tr>
+                <tr><td><code>L2 / R2</code></td><td><code>10spin(stu)</code> 左右十圈 → <code>/usd/findingOffset.csv</code>（只喺 stuPID 模式）</td></tr>
+                <tr><td><code>X</code>（單獨）</td><td>離開調校器（接場控亦自動退出）</td></tr>
+            </table>
+        </div>
+
+        <h3 id="ch7-sd">💾 SD 卡 CSV 與 Log</h3>
+        <ul>
+            <li><code>/usd/stupid_tune.csv</code>：<code>stuPID</code> 調校記錄（每 15 ms 一行 <code>tick</code>，完咗一行 <code>end</code> 總結 overshoot／duration／final_error，撳 Print 記 <code>gains</code>）。</li>
+            <li><code>/usd/lemlib_tune.csv</code>：LemLib 調校記錄，同 <code>stupid_tune.csv</code> 完全同欄，可直接交畀 AI 畫圖分析。</li>
+            <li><code>/usd/findingOffset.csv</code>：十圈 fit 圓估追蹤輪偏移。</li>
+            <li><code>/usd/boot_debug.log</code>：記錄開機與 <code>dist_reset</code> 結果（含實際 <code>side</code>）；<code>initialize()</code> 後自動轉低優先背景 task 寫卡（~0.1 s）。</li>
+            <li>Brain 右邊 CONSOLE：喺程式叫 <code>stulib::set(...)</code> 或 <code>stulib::printf(...)</code>（接場控自動靜音）。</li>
+        </ul>
+
+        <h2 id="ch8-liftsys">第八章：升降臂（<code>stulib::LiftSys</code>）</h2>
+        <p>單位為輸出端度數（抬起＝角度增加）。Port 只寫 <code>1..21</code>，反轉用 <code>reversed = true</code>；上升同下降可設兩套獨立增益。</p>
+        <div class="code-card">
+            <div class="code-card-head"><span>stulib::LiftSys 完整寫法</span></div>
+            <pre><code><span class="kw">constexpr float</span> k_arm_gear = <span class="num">12.f</span> / <span class="num">60.f</span>;
+stulib::LiftSys armLift(
+    {{<span class="num">9</span>, <span class="kw">false</span>, k_arm_gear}, {<span class="num">3</span>, <span class="kw">false</span>, k_arm_gear}},
+    stulib::<span class="fn">gains</span>(<span class="num">8.f</span>, <span class="num">0</span>, <span class="num">5.f</span>, <span class="num">2.f</span>, <span class="num">100.f</span>, <span class="num">12.f</span>, <span class="num">10.f</span>), <span class="co">// raise</span>
+    stulib::<span class="fn">gains</span>(<span class="num">8.f</span>, <span class="num">0</span>, <span class="num">5.f</span>, <span class="num">2.f</span>, <span class="num">60.f</span>,  <span class="num">12.f</span>, <span class="num">10.f</span>), <span class="co">// lower</span>
+    <span class="num">0.f</span>, <span class="num">85.f</span>);
+
+<span class="co">// initialize()</span>
+armLift.<span class="fn">begin</span>();
+armLift.<span class="fn">alwaysCoast</span>(<span class="kw">false</span>);      <span class="co">// true = 手動永遠 COAST；閉環 moveTo/hold 永遠 HOLD</span>
+armLift.<span class="fn">setCoastBelow</span>(<span class="num">10.f</span>);     <span class="co">// 低於 10° 額外 coast 防過熱</span>
+armLift.<span class="fn">addPosition</span>(<span class="st">"mid"</span>, <span class="num">40</span>);
+armLift.<span class="fn">addPosition</span>(<span class="st">"max"</span>, <span class="num">85</span>);
+armLift.<span class="fn">setPositionSource</span>(arm_rot);
+
+<span class="co">// Auton（含限速 moveTo：speed 0–127 只限今次移動最高電壓）</span>
+armLift.<span class="fn">moveTo</span>(<span class="st">"mid"</span>, <span class="num">60</span>, <span class="kw">true</span>, <span class="num">600</span>);
+armLift.<span class="fn">waitUntilDone</span>();</code></pre>
+        </div>
+
+        <section id="ch9-quiz">
+            <h2>🎤 第九章：裁判訪問自測（StuLib 1.0.0）</h2>
+            <p>全部題目已更新至 <strong>StuLib 1.0.0</strong>（涵蓋 <code>stuPID</code>、分拆 PID、自動 <code>side</code> 距離校正、<code>stupid_tune.csv</code>、單一 LVGL task 與 <code>stulib::LiftSys</code>）。答對率 ≥90% 即達標。</p>
+            <div class="quiz-box">
+                <div class="quiz-bar">
+                    <span id="quiz-progress-label">準備開始</span>
+                    <div class="quiz-meter"><span id="quiz-progress-fill"></span></div>
+                </div>
+                <div id="quiz-stage"></div>
+            </div>
+        </section>
+
+        <section id="archived-space">
+            <h2>📦 Archived 舊版空間 &amp; Changelog</h2>
+            <div class="callout archive">
+                <div class="callout-icon">📦</div>
+                <div class="callout-body">
+                    <h4>需要查舊版 EzLib（2.0.0 – 2.4.0）？</h4>
+                    <p>所有舊版 EzLib 教學、API 速查、版本切換選單同舊版題庫都完整封存喺 <strong>Archived</strong> 空間，一字未刪：</p>
+                    <p style="margin-top:10px;"><a href="/archived/" class="btn btn-archive"><i class="fas fa-box-archive"></i> 進入 Archived 舊版 EzLib 說明書 →</a></p>
+                </div>
+            </div>
+
+            <h3>StuLib 1.0.0（2026-12-29 · Branch <code>StuLib_1.0.0</code>）</h3>
+            <ul>
+                <li>正式更名為 <strong>StuLib（Student Centred Library）</strong>：<code>include/stulib/</code>、<code>src/stulib/</code>、<code>stu_compat</code>、<code>StuDrive</code>、<code>stuPID</code>、<code>stu_init</code>、<code>stu_theme</code>、<code>stulib::LiftSys</code>、<code>stulib::printf</code>、<code>stulib.a</code>。</li>
+                <li>全部 LVGL 介面字眼改為 <code>StuLib</code>／<code>YTT StuLib</code>／<code>stuPID</code>／<code>(stulib::printf here)</code>／<code>L2/R2 10spin(stu)</code>；SD 卡調校 CSV 命名為 <code>/usd/stupid_tune.csv</code>。</li>
+                <li>整合舊版 EzLib 2.3.x – 2.4.0 全套升級：分拆 PID、<code>early_exit</code>、<code>moveToPose</code> 改良與收尾加快、<code>stuPID.drive</code> 預設跟實際角度＋<code>set_target_heading()</code>＋前進 slew、<code>stuPID.swing</code> 專屬 PID＋<code>HOLD</code>、<code>waitUntilDone()</code> 跟動作自身 timeout、<code>getRealPose</code> 即場 5 次中位數＋自動 <code>side</code>＋<code>setMaxModDistance()</code>＋<code>distResetOk()</code>、單一 LVGL task 及背景 <code>boot_debug.log</code>。</li>
+            </ul>
+        </section>
+
+        <footer class="site-footer">
+            <span>StuLib 1.0.0 · Student Centred Library · Team 15383</span>
+            <span><a href="/api.html">API 速查</a> · <a href="/en.html">English</a> · <a href="/archived/">Archived (EzLib)</a></span>
+        </footer>
     </main>
+</div>
 
-    <button id="back-to-top" class="back-to-top"><i class="fas fa-arrow-up"></i></button>
-
-    <!-- JavaScript Logic -->
-    <script src="script.js?v=20261229b"></script>
+<button id="back-top" class="back-top" aria-label="返回頂部"><i class="fas fa-arrow-up"></i></button>
+<script src="script.js?v=20261229s1"></script>
 </body>
 </html>

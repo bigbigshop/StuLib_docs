@@ -1,243 +1,207 @@
 <!DOCTYPE html>
-<html lang="zh-HK" data-lang="zh" data-docs-version="stable">
+<html lang="zh-HK" data-lang="zh">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EzLib API 說明書</title>
+    <title>StuLib 1.0.0 · API 速查手冊</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Noto+Sans+HK:wght@400;500;700;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=20261229b">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+HK:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css?v=20261229s1">
 </head>
 <body>
 
-    <div class="version-bar" aria-label="Docs controls">
-        <span class="version-bar-label">Lang</span>
-        <select id="docs-lang" aria-label="Language">
-            <option value="zh" selected>繁體中文</option>
-            <option value="en">English</option>
-        </select>
-        <span class="version-bar-label">Version</span>
-        <select id="docs-version" aria-label="Select EzLib docs version">
-            <option value="stable" selected>stable</option>
-            <option value="2.4.0">beta (2.4.0)</option>
-            <option value="2.3.3">beta (2.3.3)</option>
-            <option value="2.3.1">beta (2.3.1)</option>
-            <option value="beta">beta (2.3.0)</option>
-            <option value="2.0.1">2.0.1</option>
-            <option value="2.0.0">2.0.0</option>
-        </select>
+<header class="topbar">
+    <div class="topbar-left">
+        <button id="menu-btn" class="menu-btn" aria-label="目錄選單"><i class="fas fa-bars"></i></button>
+        <a href="/" class="brand">
+            <span class="brand-mark">SL</span>
+            <span>StuLib</span>
+            <span class="brand-badge">v1.0.0</span>
+        </a>
+        <nav class="topbar-nav" aria-label="主導航">
+            <a href="/" class="top-link">教學手冊</a>
+            <a href="/api.html" class="top-link active">API 速查</a>
+            <a href="/archived/" class="top-link archive-pill"><i class="fas fa-box-archive"></i> Archived (EzLib)</a>
+        </nav>
     </div>
-
-    <header class="mobile-header">
-        <div class="header-left-group">
-            <button id="mobile-menu-btn" class="mobile-menu-btn" title="選單">
-                <i class="fas fa-bars"></i>
-            </button>
-            <div class="header-title">
-                <span class="page-icon" style="font-size: 20px;">📚</span>
-                <span class="header-text">EzLib API · stable</span>
-            </div>
+    <div class="topbar-right">
+        <div class="lang-switch" aria-label="語言切換">
+            <a href="/api.html" class="active">中文</a>
+            <a href="/api-en.html">EN</a>
         </div>
-    </header>
+        <button id="theme-toggle" class="icon-btn" aria-label="切換深淺模式"><i class="fas fa-moon"></i></button>
+    </div>
+</header>
 
-    <nav class="sidebar">
-        <div class="sidebar-header">API 目錄</div>
-        <div class="sidebar-theme-toggle">
-            <span class="theme-label">暗黑模式</span>
-            <button id="theme-toggle" class="theme-toggle-btn" title="切換暗黑模式">
-                <i class="fas fa-moon"></i>
-            </button>
+<div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+<div class="layout">
+    <aside id="sidebar" class="sidebar">
+        <div class="sidebar-search">
+            <i class="fas fa-magnifying-glass"></i>
+            <input id="sidebar-filter" type="search" placeholder="篩選 API…" aria-label="篩選 API">
         </div>
 
-        <div class="nav-group">
-            <a href="/" class="nav-link">← 返回教學說明書</a>
-            <a href="#api-intro" class="nav-link">概覽</a>
+        <div class="nav-section">
+            <div class="nav-section-title">開始</div>
+            <a href="#api-intro" class="nav-link">概覽與單位</a>
+            <a href="#api-studrive" class="nav-link">StuDrive (stuPID)</a>
+            <a href="#api-chassis" class="nav-link">LemLib Chassis</a>
+            <a href="#api-builders" class="nav-link">建構類與 Odom</a>
         </div>
-        <div class="nav-group">
-            <div style="padding: 0 20px; font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">底盤</div>
-            <a href="#api-ezdrive" class="nav-link">EzDrive (ezPID)</a>
-            <a href="#api-chassis" class="nav-link">LemLib Chassis 常用</a>
-            <a href="#api-builders" class="nav-link">Drivetrain / Odom / TrackingWheel</a>
-        </div>
-        <div class="nav-group">
-            <div style="padding: 0 20px; font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">系統</div>
-            <a href="#api-ezinit" class="nav-link">ez_init / auton_select</a>
-            <a href="#api-tuner" class="nav-link">PidTuner</a>
+
+        <div class="nav-section">
+            <div class="nav-section-title">系統與校正</div>
+            <a href="#api-stuinit" class="nav-link">stu_init / auton_select</a>
             <a href="#api-reset" class="nav-link">wallReset / getRealPose</a>
+            <a href="#api-tuner" class="nav-link">PidTuner &amp; SD CSV</a>
+            <a href="#api-liftsys" class="nav-link">stulib::LiftSys</a>
+            <a href="#api-console" class="nav-link">stulib::printf / set</a>
         </div>
-        <div class="nav-group only-v202">
-            <div style="padding: 0 20px; font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">LiftSys</div>
-            <a href="#api-liftsys" class="nav-link">LiftSys</a>
-            <a href="#api-console" class="nav-link">console / printf</a>
-        </div>
-        <div class="nav-group">
-            <div style="padding: 0 20px; font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">外部</div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">其他</div>
+            <a href="/" class="nav-link">← 返回教學手冊</a>
+            <a href="/archived/api.html" class="nav-link">📦 Archived EzLib API</a>
             <a href="https://lemlib.readthedocs.io/en/stable/api/index.html" class="nav-link" target="_blank">LemLib 官方 API ↗</a>
         </div>
-    </nav>
+    </aside>
 
-    <main class="content-container" id="scroll-area">
-        <div class="page-cover"></div>
-        <div class="page-content">
+    <main class="content">
+        <section class="hero" id="api-intro">
+            <div class="hero-kicker">API REFERENCE · StuLib 1.0.0</div>
+            <h1>StuLib API 速查手冊</h1>
+            <p class="hero-sub">Student Centred Library 完整函式簽名與單位速查。完整步驟教學請看<a href="/">主教學手冊</a>；舊版 EzLib API 請往 <a href="/archived/api.html">Archived</a>。</p>
+            <div class="hero-chips">
+                <span class="chip">距離：英吋 (inches)</span>
+                <span class="chip">航向：絕對度數 (0° = +Y，順時針為正)</span>
+                <span class="chip">timeout：毫秒 (ms)</span>
+                <span class="chip">標頭：include/stulib/</span>
+            </div>
+        </section>
 
-            <section id="api-intro">
-                <h1 class="page-title"><span class="page-icon">📚</span>EzLib API 說明書</h1>
-                <p style="color: var(--text-muted); font-size: 18px; margin-top: -10px; margin-bottom: 20px;">速查：可以 call 咩、單位係咩。教學請返<a href="/">主說明書</a>（由 declare／init 開始）。</p>
-                <div class="callout info">
-                    <div class="callout-icon">📌</div>
-                    <div class="callout-content">
-                        <h4>單位</h4>
-                        <ul>
-                            <li>距離：<strong>英吋</strong></li>
-                            <li>航向：<strong>度</strong>（LemLib：0° 朝 +Y，順時針為正）</li>
-                            <li>timeout：<strong>毫秒</strong></li>
-                        </ul>
-                    </div>
-                </div>
-            </section>
-
-            <div class="section-divider"></div>
-
-            <h2 id="api-ezdrive">ez_compat::EzDrive（全域通常叫 <code>ezPID</code>）</h2>
-            <table class="notion-table">
+        <h2 id="api-studrive">stu_compat::StuDrive（全域 <code>stuPID</code>）</h2>
+        <p>標頭：<code>#include "stulib/stu_compat.hpp"</code>。與 LemLib Chassis PID <strong>完全分拆</strong>，只影響 <code>stuPID.drive</code>／<code>turn</code>／<code>swing</code>。</p>
+        <div class="table-wrap">
+            <table>
                 <tr><th>方法</th><th>說明</th></tr>
-                <tr class="hide-on-beta"><td><code>drive(inches, max_speed, timeout=1500, async=false)</code></td><td>沿當前航向直線；負數＝後退</td></tr>
-                <tr class="hide-on-beta"><td><code>turn(angle_deg, max_speed, timeout=1500, async=false)</code></td><td>轉到<strong>絕對</strong>航向；兩邊 pivot、最短路。<strong>冇 direction／鎖邊</strong></td></tr>
-                <tr class="only-beta"><td><code>drive(inches, timeout=1500, params={}, async=false)</code></td><td>2.3.0。params：<code>{maxSpeed, minSpeed, early_exit}</code>。<code>early_exit=0</code> settle＋刹停；&gt;0 加長目標、到所寫距離切、唔刹</td></tr>
-                <tr class="only-beta"><td><code>turn(angle_deg, timeout=1000, params={}, async=false)</code></td><td>絕對航向。params 可加 <code>TurnDir</code>（shortest／CW／CCW）</td></tr>
-                <tr class="only-beta hide-on-v233"><td><code>swing(angle, LockSide, timeout=1000, params={}, async=false)</code></td><td>鎖 <code>Left</code> 或 <code>Right</code>；自由邊跟 turn PID。early exit 同 turn</td></tr>
-                <tr class="only-v233"><td><code>swing(angle, LockSide, timeout=1000, params={}, async=false)</code></td><td>2.3.3：鎖 <code>Left</code> 或 <code>Right</code>（期間用 <code>HOLD</code> 煞車，完咗還原）；自由邊跟 <code>set_swing_constants</code>（冇設就用 turn PID）。early exit 同 turn</td></tr>
-                <tr class="only-v233"><td><code>set_target_heading(angle)</code></td><td>2.3.3：鎖死之後連續 <code>drive()</code> 嘅目標角度（開始時差 ≤10° 且未被人手推偏 &gt;5° 先修正）；<code>turn</code>／<code>swing</code>／LemLib／<code>setPose</code> 改角度／<code>reset_pid</code>／取消後自動解除</td></tr>
-                <tr><td><code>set_drive_constants(kP, kI, kD, startI)</code></td><td>直行 PID</td></tr>
-                <tr><td><code>set_heading_constants(...)</code></td><td>直行時鎖向</td></tr>
-                <tr class="hide-on-beta"><td><code>set_turn_constants(...)</code></td><td>原地轉向（亦供 bind 後 LemLib 角向）</td></tr>
-                <tr class="only-beta"><td><code>set_turn_constants(...)</code></td><td>只影響 <code>ezPID.turn</code>（LemLib 用 angular ControllerSettings）</td></tr>
-                <tr class="only-v233"><td><code>set_swing_constants(kP, kI, kD, startI)</code></td><td>2.3.3：<code>ezPID.swing</code> 專屬 PID；冇設就沿用 <code>turn</code> 增益</td></tr>
-                <tr><td><code>set_drive_slew(v)</code> / <code>set_turn_slew(v)</code></td><td>加速度限制；turn≥250 約等於唔限</td></tr>
-                <tr><td><code>set_drive_exit_conditions(small, small_ms, big, big_ms, vel_t)</code></td><td>到位帶（吋）</td></tr>
-                <tr><td><code>set_turn_exit_conditions(...)</code></td><td>到位帶（度）</td></tr>
-                <tr><td><code>set_*_velocity_threshold(v)</code></td><td>速度夠慢先算 settle</td></tr>
-                <tr><td><code>set_x_drive(bool)</code></td><td>false＝tank；true 需 xPose 馬達</td></tr>
-                <tr><td><code>force_idle()</code></td><td>清 busy／停運動（auton 邊界常用）</td></tr>
-                <tr><td><code>is_busy()</code></td><td>是否仲喺度郁</td></tr>
-                <tr class="hide-on-v233"><td><code>waitUntil(condition)</code> 等</td><td>見教學第二章 async</td></tr>
-                <tr class="only-v233"><td><code>waitUntil(...)</code> / <code>waitUntilDone()</code></td><td>見教學第二章 async；2.3.2+ 安全時限改睇正在行嗰個動作自己嘅 timeout + 400 ms（包括 LemLib 動作）</td></tr>
+                <tr><td><code>drive(inches, timeout=1500, params={}, async=false)</code></td><td>沿當前實際航向直行（負數＝後退）。<code>params</code> 短寫：<code>{maxSpeed, minSpeed, early_exit}</code>；單次覆寫 PID 用具名 <code>.kP .kI .kD .startI</code>。<code>early_exit &gt; 0</code> 加長內部目標、到所寫距離切出且唔刹停。slew 只限前進力，起步唔推歪。</td></tr>
+                <tr><td><code>turn(angle_deg, timeout=1000, params={}, async=false)</code></td><td>原地兩邊 pivot 轉到<strong>絕對航向</strong>。可於 <code>params</code> 加 <code>TurnDir::shortest</code>（預設）／<code>CW</code>／<code>CCW</code>。</td></tr>
+                <tr><td><code>swing(angle_deg, LockSide, timeout=1000, params={}, async=false)</code></td><td>鎖 <code>LockSide::Left</code> 或 <code>Right</code>（擺轉期間自動 <code>HOLD</code> 煞車，完咗還原）；自由邊跟 <code>set_swing_constants</code>（冇設沿用 turn PID）。</td></tr>
+                <tr><td><code>set_target_heading(angle_deg)</code></td><td>鎖死之後連續 <code>drive()</code> 嘅目標角度（開始時差 ≤10° 且未受外力推偏 &gt;5° 先修正）。行過 <code>turn</code>／<code>swing</code>／LemLib 動作／<code>setPose</code> 改角度／<code>reset_pid()</code>／取消後自動解除。</td></tr>
+                <tr><td><code>set_drive_constants(kP, kI, kD, startI)</code></td><td>直行距離 PID。</td></tr>
+                <tr><td><code>set_heading_constants(kP, kI, kD, startI)</code></td><td>直行時航向糾偏 PID。</td></tr>
+                <tr><td><code>set_turn_constants(kP, kI, kD, startI)</code></td><td><code>stuPID.turn</code> 原地轉向 PID（唔影響 LemLib）。</td></tr>
+                <tr><td><code>set_swing_constants(kP, kI, kD, startI)</code></td><td><code>stuPID.swing</code> 專屬 PID；冇設自動沿用 turn 增益。</td></tr>
+                <tr><td><code>set_drive_slew(v)</code> / <code>set_turn_slew(v)</code></td><td>加速度限制（drive 只限前進力；turn ≥250 ≈ 唔限）。</td></tr>
+                <tr><td><code>set_drive_exit_conditions(s, s_ms, b, b_ms, v_ms)</code></td><td>直行到位帶（吋、毫秒）。</td></tr>
+                <tr><td><code>set_turn_exit_conditions(s, s_ms, b, b_ms, v_ms)</code></td><td>轉向與 swing 到位帶（度、毫秒）。</td></tr>
+                <tr><td><code>set_*_velocity_threshold(v)</code></td><td>每 10 ms 速度慢過此值先算 settle（drive／turn／heading）。</td></tr>
+                <tr><td><code>waitUntil(inches)</code> / <code>waitUntilAngle(deg)</code></td><td>配合 <code>async=true</code> 半途觸發機構。</td></tr>
+                <tr><td><code>waitUntilDone()</code></td><td>等所有動作清完；安全時限跟<strong>正在行嗰個動作自己嘅 timeout + 400 ms</strong>（包括 LemLib 動作）。</td></tr>
+                <tr><td><code>force_idle()</code> / <code>cancel_movement()</code></td><td>清 busy／中止運動（auton 邊界必用 <code>force_idle()</code>）。</td></tr>
+                <tr><td><code>reset_pid()</code> / <code>is_busy()</code> / <code>get_traveled()</code></td><td>重設 PID 與鎖向／查詢狀態／讀累計行駛吋數。</td></tr>
             </table>
-            <p>單次運動可覆寫 PID：見教學「專屬距離的自訂 PID」。</p>
-
-            <div class="section-divider"></div>
-
-            <div class="callout warning only-beta">
-                <div class="callout-icon">🧪</div>
-                <div class="callout-content">
-                    <h4>beta：唔再 bind</h4>
-                    <p><code>moveTo*</code>／<code>turnTo*</code>／<code>swing*</code> 用 Chassis <code>ControllerSettings</code>；<code>ezPID.set_*_constants</code> 只影響 <code>drive</code>／<code>turn</code>。詳見教學 <a href="/?v=beta#beta-split-pid">分拆 PID</a>。</p>
-                </div>
-            </div>
-            <h2 id="api-chassis" class="hide-on-beta">LemLib <code>chassis</code>（bind 後）</h2>
-            <p class="hide-on-beta">建構後經 EzDrive bind，以下運動共用 <code>ezPID</code> 出力。完整參數見 <a href="https://lemlib.readthedocs.io/en/stable/api/chassis.html" target="_blank" style="color: var(--accent-blue);">LemLib Chassis API</a>。</p>
-            <h2 id="api-chassis-beta" class="only-beta">LemLib <code>chassis</code>（原生 PID）</h2>
-            <p class="only-beta">運動走 lateral／angular <code>ControllerSettings</code>。完整參數見 <a href="https://lemlib.readthedocs.io/en/stable/api/chassis.html" target="_blank" style="color: var(--accent-blue);">LemLib Chassis API</a>。</p>
-            <table class="notion-table">
-                <tr><th>方法</th><th>用途</th></tr>
-                <tr><td><code>calibrate()</code></td><td>校準 IMU／追蹤輪（EzLib 多用 <code>ez_init::calibrate()</code>）</td></tr>
-                <tr><td><code>getPose()</code> / <code>setPose(...)</code></td><td>讀／寫位姿</td></tr>
-                <tr><td><code>moveToPoint(x, y, timeout, params{})</code></td><td>直線去點</td></tr>
-                <tr><td><code>moveToPose(x, y, theta, timeout, params{})</code></td><td>曲線到位姿</td></tr>
-                <tr><td><code>turnToHeading</code> / <code>turnToPoint</code></td><td>兩邊 pivot 轉向</td></tr>
-                <tr><td><code>swingToHeading(theta, lockedSide, timeout, params{}, async)</code></td><td>鎖一邊擺到絕對航向</td></tr>
-                <tr><td><code>swingToPoint(x, y, lockedSide, timeout, params{}, async)</code></td><td>鎖一邊擺到面向點</td></tr>
-                <tr><td><code>tank</code> / <code>arcade</code> / <code>curvature</code></td><td>手制（教學 opcontrol）</td></tr>
-            </table>
-            <p><strong>swing</strong> 必填 <code>DriveSide::LEFT</code>／<code>RIGHT</code>（邊邊鎖死）。Params：<code>direction</code>、<code>maxSpeed</code>、<code>minSpeed</code>、<code>earlyExitRange</code>；<code>swingToPoint</code> 另有 <code>forwards</code>。教學見 <a href="/#ch3-swingto">swingTo 單邊擺轉</a>；官方 <a href="https://lemlib.readthedocs.io/en/master/api/chassis.html#_CPPv4N6lemlib7Chassis14swingToHeadingEf9DriveSidei20SwingToHeadingParamsb" target="_blank" style="color: var(--accent-blue);">swingToHeading</a>。</p>
-            <p>其他常用 params：<code>lead</code>、<code>horizontalDrift</code>（<code>MoveToPoseParams</code>）等。</p>
-
-            <div class="section-divider"></div>
-
-            <h2 id="api-builders">建構類（檔案頂部）</h2>
-            <table class="notion-table">
-                <tr><th>類型</th><th>重點參數</th></tr>
-                <tr><td><code>lemlib::Drivetrain</code></td><td>left, right, trackWidth", wheelDiameter, rpm, horizontalDrift</td></tr>
-                <tr><td><code>lemlib::TrackingWheel</code></td><td>encoder*, diameter, <strong>offset"</strong>, gearRatio=1</td></tr>
-                <tr><td><code>lemlib::OdomSensors</code></td><td>vert1, vert2, horiz1, horiz2, imu*（冇就 nullptr）</td></tr>
-                <tr><td><code>lemlib::Chassis</code></td><td>drivetrain, lateralPID, angularPID, sensors, curves…</td></tr>
-                <tr class="hide-on-beta"><td><code>ez_compat::unused_pid()</code></td><td>填 Chassis 建構位；真 PID 用 ezPID setters</td></tr>
-                <tr class="only-beta"><td><code>lemlib::ControllerSettings</code></td><td>Chassis lateral／angular 真增益（beta 必填）</td></tr>
-                <tr class="only-beta"><td><code>ez_compat::unused_pid()</code></td><td>已不建議當正式增益；保留兼容</td></tr>
-            </table>
-            <p>Offset 符號：垂直左−／右＋；水平後−／前＋。詳見教學 <a href="/#ch1-odom">OdomSensors</a>。</p>
-
-            <div class="section-divider"></div>
-
-            <h2 id="api-ezinit">ez_init / auton_select</h2>
-            <table class="notion-table">
-                <tr><th>API</th><th>說明</th></tr>
-                <tr><td><code>ez_init::begin()</code></td><td>開機流程開頭</td></tr>
-                <tr><td><code>ez_init::calibrate()</code></td><td>校準底盤感測</td></tr>
-                <tr><td><code>ez_init::finish()</code></td><td>開機流程結尾（UI 等）</td></tr>
-                <tr><td><code>auton_select::init({{"名", &amp;fn}, ...})</code></td><td>auton 清單；手掣 ←→ 揀</td></tr>
-                <tr><td><code>auton_select::run()</code></td><td>跑已選 routine（見 autonomous）</td></tr>
-            </table>
-
-            <div class="section-divider"></div>
-
-            <h2 id="api-tuner">PidTuner</h2>
-            <table class="notion-table">
-                <tr><th>API</th><th>說明</th></tr>
-                <tr><td><code>PidTuner(ezPID)</code></td><td>建構</td></tr>
-                <tr><td><code>start()</code></td><td>開 Brain／手掣調校 UI；場控接上 teardown</td></tr>
-            </table>
-            <p>場上練習：唔好每 tick <code>force_off</code>；auton 完用 <code>force_idle</code> 清 busy。</p>
-
-            <div class="section-divider"></div>
-
-            <h2 id="api-reset">座標校正</h2>
-            <table class="notion-table">
-                <tr><th>API</th><th>說明</th></tr>
-                <tr><td><code>wallReset(...)</code></td><td>撞牆／對牆後重置位姿（見教學第四章）</td></tr>
-                <tr class="hide-on-v233"><td><code>getRealPose(sensor, offset)</code></td><td>用距離 sens＋安裝偏移估真實座標</td></tr>
-                <tr class="only-v233 hide-on-v240"><td><code>getRealPose(expected, golden, sensor, side)</code></td><td>2.3.3：停定車後即場讀 5 次取中位數（約 80 ms）；差超過上限或讀數唔可信就<strong>拒絕修正</strong>，回傳 <code>expected</code></td></tr>
-                <tr class="only-v240"><td><code>getRealPose(expected, golden, sensor[, side=0])</code></td><td>2.4.0：可省略 <code>side</code>，按當刻 <code>chassis.getPose().theta</code>＋感應器安裝方向自動判斷北／東 <code>+1</code> 或南／西 <code>-1</code>（傳 <code>+1</code>／<code>-1</code> 可覆寫）；停定車即場讀 5 次中位數（約 80 ms），差超過上限拒絕並回傳 <code>expected</code></td></tr>
-                <tr class="only-v233"><td><code>setMaxModDistance(inches)</code></td><td>2.3.3：設定 <code>getRealPose</code> 可接受嘅最大差距（預設 6 吋），4 個感應器共用，直到再改或重開程式；0／負數／NaN 忽略</td></tr>
-                <tr class="only-v233"><td><code>distResetOk(sensor)</code> / <code>distResetText(sensor)</code></td><td>2.3.3：查上一次 <code>getRealPose</code> 成功定失敗（<code>OK</code>／<code>N/A</code>／<code>CONF</code>／<code>IMU</code>／<code>SKEW</code>／<code>FAR</code>）</td></tr>
-            </table>
-            <p><code>SensorOffset</code>：相對底盤中心 {x, y} 吋。</p>
-
-            <div class="section-divider"></div>
-
-            <section id="api-liftsys" class="only-v202">
-                <h2>ezlib::LiftSys</h2>
-                <table class="notion-table">
-                    <tr><th>API</th><th>說明</th></tr>
-                    <tr><td>ctor(motors[], raiseGains, lowerGains, min, max)</td><td>馬達 <code>{port, reversed, gear}</code>；gains 用 <code>ezlib::gains(...)</code></td></tr>
-                    <tr><td><code>begin()</code></td><td>啟動背景 task</td></tr>
-                    <tr><td><code>teleop(...)</code> / <code>teleopAnalog(...)</code></td><td>手動；soft limit。Analog：Move 忽略 stick；Hold 要過死區先接管</td></tr>
-                    <tr><td><code>moveTo(deg_or_name)</code> / <code>waitUntilDone</code></td><td>PID 去位 → HOLD（唔受 alwaysCoast）</td></tr>
-                    <tr class="only-beta"><td><code>moveTo(deg_or_name, speed, async, timeout)</code></td><td>2.3.0：speed 0–127 限今次 move 最高電壓（≤ gains maxV）；Hold 恢復正常</td></tr>
-                    <tr><td><code>hold()</code> / <code>holdAt</code></td><td>抗重力 FF hold</td></tr>
-                    <tr><td><code>alwaysCoast(bool)</code> / <code>getAlwaysCoast()</code></td><td>手動永遠 COAST；閉環仍 HOLD</td></tr>
-                    <tr><td><code>setCoastBelow(deg)</code></td><td>低於此角額外 coast</td></tr>
-                    <tr><td><code>addPosition(name, deg)</code></td><td>具名位置</td></tr>
-                    <tr><td><code>setPositionSource(rot[, gear])</code></td><td>rotation 回饋</td></tr>
-                    <tr><td><code>setCosineFf(kg, offsetDeg)</code></td><td>pivot 臂重力補償</td></tr>
-                    <tr><td><code>getTemperature(index)</code></td><td>ctor 馬達次序；供 Dash</td></tr>
-                </table>
-            </section>
-
-            <section id="api-console" class="since-v201">
-                <h2>CONSOLE</h2>
-                <p><code>#include "ezlib/console.hpp"</code> → <code>ezlib::printf(...)</code> 打去 Brain 右邊 CONSOLE。</p>
-            </section>
-
-            <div style="margin-top: 80px; padding-top: 20px; border-top: 1px solid var(--border-color); color: var(--text-muted); text-align: center; font-family: 'Fira Code', monospace; font-size: 14px;">
-                // API REF | POWERED BY 15383.
-            </div>
         </div>
-    </main>
 
-    <button id="back-to-top" class="back-to-top"><i class="fas fa-arrow-up"></i></button>
-    <script src="script.js?v=20261229b"></script>
+        <h2 id="api-chassis">LemLib <code>chassis</code>（原生分拆 PID）</h2>
+        <p>所有 <code>moveTo*</code>／<code>turnTo*</code>／<code>swingTo*</code> 使用 <code>lemlib::ControllerSettings</code>（<code>lateral_controller</code>／<code>angular_controller</code>），同 <code>stuPID</code> 獨立。</p>
+        <div class="table-wrap">
+            <table>
+                <tr><th>方法</th><th>重點說明</th></tr>
+                <tr><td><code>getPose()</code> / <code>setPose(x, y, theta)</code></td><td>讀寫場地位姿（英吋、度）。</td></tr>
+                <tr><td><code>moveToPoint(x, y, timeout, params{}, async=true)</code></td><td>直線去點。尾參數支援 <code>headingLockDist=4</code>；目標 3″ 內停 300 ms 觸發 stall exit；入 7.5″ 內唔超過 <code>maxSpeed</code>。</td></tr>
+                <tr><td><code>moveToPose(x, y, theta, timeout, params{}, async=true)</code></td><td>曲線到位姿。尾參數預設 <code>maxLeadDist=12</code>、<code>headingLockDist=4</code>、<code>minSlipSpeed=40</code>（設 <code>0</code>＝原版 LemLib）；觸發 <code>lateralSmallExit</code> 後離目標 &lt;0.7″ 兼近乎停定即提早完成；3″ 內停 300 ms 觸發 stall exit。</td></tr>
+                <tr><td><code>turnToHeading</code> / <code>turnToPoint</code></td><td>兩邊 pivot 轉向（支援 <code>direction</code>／<code>minSpeed</code>／<code>earlyExitRange</code>）。</td></tr>
+                <tr><td><code>swingToHeading(theta, DriveSide, timeout, params{}, async)</code></td><td>鎖 <code>DriveSide::LEFT</code> 或 <code>RIGHT</code> 擺到絕對航向。</td></tr>
+                <tr><td><code>swingToPoint(x, y, DriveSide, timeout, params{}, async)</code></td><td>鎖一邊擺到面向場上點（支援 <code>forwards=false</code> 車尾對準）。</td></tr>
+                <tr><td><code>waitUntil(dist)</code> / <code>waitUntilDone()</code></td><td>等待 LemLib 動作進度或結束。</td></tr>
+            </table>
+        </div>
+
+        <h2 id="api-builders">建構類與 Odom</h2>
+        <div class="table-wrap">
+            <table>
+                <tr><th>類型</th><th>重點參數</th></tr>
+                <tr><td><code>lemlib::Drivetrain</code></td><td><code>left, right, trackWidth", wheelDiameter, rpm, horizontalDrift</code></td></tr>
+                <tr><td><code>lemlib::TrackingWheel</code></td><td><code>encoder*, diameter, offset", gearRatio=1</code>（垂直左−右＋；水平後−前＋）</td></tr>
+                <tr><td><code>lemlib::OdomSensors</code></td><td><code>vert1, vert2, horiz1, horiz2, imu*</code>（冇裝傳 <code>nullptr</code>）</td></tr>
+                <tr><td><code>lemlib::ControllerSettings</code></td><td>LemLib 運動用嘅真實 lateral／angular 增益（唔好用 <code>unused_pid()</code>）。</td></tr>
+                <tr><td><code>stu_compat::StuDrive</code></td><td><code>stuPID(chassis, drivetrain)</code></td></tr>
+            </table>
+        </div>
+
+        <h2 id="api-stuinit">stu_init / auton_select / driver</h2>
+        <div class="table-wrap">
+            <table>
+                <tr><th>API</th><th>說明</th></tr>
+                <tr><td><code>stu_init::begin()</code></td><td>開機開頭：套用 <code>stu_theme</code>、清手掣、初始化 <code>boot_debug.log</code>。</td></tr>
+                <tr><td><code>auton_select::init({{"名", &amp;fn}, ...})</code></td><td>註冊 auton 清單；練習場手掣 ←→ 切換。</td></tr>
+                <tr><td><code>stu_init::calibrate()</code></td><td>校準 IMU 與追蹤輪（車身須靜止）。</td></tr>
+                <tr><td><code>stu_init::finish()</code></td><td>開手掣 <code>uiTask_fn</code>，並切換 <code>boot_debug.log</code> 至背景非同步寫卡（~0.1 s）。</td></tr>
+                <tr><td><code>driver::begin()</code></td><td>啟動單一 LVGL Brain UI（<code>ui_pages::begin()</code>）；放喺 <code>opcontrol()</code> 開頭。</td></tr>
+                <tr><td><code>driver::tick()</code> / <code>driver::mechanisms_allowed()</code></td><td>每圈處理遙控／tuner／場控 teardown；機構按鍵只放喺 <code>mechanisms_allowed()</code> 內。</td></tr>
+            </table>
+        </div>
+
+        <h2 id="api-reset">座標校正（<code>stulib/relocate.hpp</code>）</h2>
+        <div class="table-wrap">
+            <table>
+                <tr><th>API</th><th>說明</th></tr>
+                <tr><td><code>wallReset(axis, velocity, theta, timeout_ms=1500)</code></td><td>恆功率撞牆至失速後，將 <code>axis</code>（<code>'x'</code> 寫 <code>Y=0</code>；<code>'y'</code> 寫 <code>X=0</code>）歸零並寫入 <code>theta</code>，之後還原 <code>COAST</code>。</td></tr>
+                <tr><td><code>getRealPose(expected, golden, sensor, side=0)</code></td><td><strong>停定車再 call</strong>（每個感應器 ~80 ms，即場讀 5 次取中位數）。<code>side=0</code> 自動按當刻 <code>chassis.getPose().theta</code>＋感應器安裝方向判斷北／東 <code>+1</code> 或南／西 <code>-1</code>；傳 <code>+1</code>／<code>-1</code> 可覆寫。差超過上限或讀數異常則拒絕並回傳 <code>expected</code>。</td></tr>
+                <tr><td><code>setMaxModDistance(inches)</code></td><td>設定 <code>getRealPose</code> 可接受嘅最大差距（預設 <strong>6 吋</strong>），4 個感應器共用，直到再改或重開程式；忽略 ≤0／NaN。</td></tr>
+                <tr><td><code>distResetOk(sensor)</code></td><td>回傳 <code>bool</code>：查詢該感應器上一次 <code>getRealPose</code> 成功定失敗（選用；中途微調建議配合 <code>if</code>）。</td></tr>
+                <tr><td><code>distResetText(sensor)</code></td><td>回傳短狀態字：<code>""</code>／<code>OK</code>／<code>N/A</code>／<code>CONF</code>／<code>IMU</code>／<code>SKEW</code>／<code>FAR</code>。</td></tr>
+            </table>
+        </div>
+
+        <h2 id="api-tuner">PidTuner &amp; SD 卡日誌</h2>
+        <div class="table-wrap">
+            <table>
+                <tr><th>項目</th><th>說明</th></tr>
+                <tr><td><code>stu_compat::PidTuner pidTuner(stuPID)</code></td><td>Brain／手掣雙模式 PID 調校器（<code>stuPID</code> 與 <code>LemLib</code> 頁內切換；支援 <strong>Manual</strong> 暫時手控；接場控自動關閉）。</td></tr>
+                <tr><td><code>/usd/stupid_tune.csv</code></td><td><code>stuPID</code> 調校 CSV（<code>func</code>、<code>phase</code>、<code>session</code>、<code>run</code>、增益、誤差與馬達數據）。</td></tr>
+                <tr><td><code>/usd/lemlib_tune.csv</code></td><td>LemLib 調校 CSV（同 <code>stupid_tune.csv</code> 完全同欄）。</td></tr>
+                <tr><td><code>/usd/findingOffset.csv</code></td><td><code>L2/R2 10spin(stu)</code> 十圈記錄，用於 fit 圓估計追蹤輪偏移。</td></tr>
+                <tr><td><code>/usd/boot_debug.log</code></td><td>開機與運行事件（含 <code>dist_reset</code> 結果與實際 <code>side</code>）；<code>initialize()</code> 後背景寫卡。</td></tr>
+            </table>
+        </div>
+
+        <h2 id="api-liftsys">stulib::LiftSys（<code>stulib/lift_sys.hpp</code>）</h2>
+        <div class="table-wrap">
+            <table>
+                <tr><th>API</th><th>說明</th></tr>
+                <tr><td><code>LiftSys(motors[], raiseGains, lowerGains, min, max)</code></td><td>port 只寫 <code>1..21</code>，反轉用 <code>reversed=true</code>；增益用 <code>stulib::gains(kp, ki, kd, settle, maxV, kg, slew)</code>。</td></tr>
+                <tr><td><code>begin()</code></td><td>啟動升降臂背景控制 task。</td></tr>
+                <tr><td><code>teleop(up, down, upV, downV)</code> / <code>teleopAnalog(...)</code></td><td>手動控制＋硬軟限位；<code>teleopAnalog</code> 喺 <code>moveTo</code> 期間忽略搖桿，Hold 需過死區先接管。</td></tr>
+                <tr><td><code>moveTo(target, async=false, timeout=1500)</code></td><td>PID 去指定度數或具名位置，到位轉 HOLD＋FF（唔受 <code>alwaysCoast</code> 影響）。</td></tr>
+                <tr><td><code>moveTo(target, speed, async=false, timeout=1500)</code></td><td>限速版：<code>speed</code>（0–127）只限今次移動最高電壓（≤ gains <code>maxV</code>），轉 Hold 後恢復。</td></tr>
+                <tr><td><code>alwaysCoast(bool)</code> / <code>setCoastBelow(deg)</code></td><td>手動永遠 COAST／低於指定角度額外 coast 防過熱。</td></tr>
+                <tr><td><code>addPosition(name, deg)</code> / <code>setPositionSource(rot[, gear])</code> / <code>setCosineFf(kg, off)</code></td><td>具名位置／外接 Rotation 感應器／旋轉臂餘弦抗重力。</td></tr>
+                <tr><td><code>waitUntilDone()</code> / <code>isSettled()</code> / <code>getPosition()</code> / <code>resetPosition()</code> / <code>getTemperature(i)</code></td><td>同步等待、到位查詢、讀寫位置與馬達溫度。</td></tr>
+            </table>
+        </div>
+
+        <h2 id="api-console">Brain CONSOLE（<code>stulib/console.hpp</code>）</h2>
+        <div class="code-card">
+            <div class="code-card-head"><span>stulib/console.hpp</span></div>
+            <pre><code><span class="pp">#include</span> <span class="st">"stulib/console.hpp"</span>
+
+stulib::<span class="fn">set</span>(<span class="st">"arm %.1f"</span>, armLift.<span class="fn">getPosition</span>()); <span class="co">// 覆寫最新一行</span>
+stulib::<span class="fn">printf</span>(<span class="st">"hue %d\n"</span>, hue);                <span class="co">// 逐行累積（PID 頁右邊顯示）</span></code></pre>
+        </div>
+
+        <footer class="site-footer">
+            <span>StuLib 1.0.0 · Student Centred Library · Team 15383</span>
+            <span><a href="/">教學手冊</a> · <a href="/archived/api.html">Archived (EzLib)</a></span>
+        </footer>
+    </main>
+</div>
+
+<button id="back-top" class="back-top" aria-label="返回頂部"><i class="fas fa-arrow-up"></i></button>
+<script src="script.js?v=20261229s1"></script>
 </body>
 </html>
