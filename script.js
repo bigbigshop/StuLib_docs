@@ -17,6 +17,7 @@ function normalizeDocsVersion(v) {
     if (v === '2.0.2' || v === 'stable' || !v) return 'stable';
     if (v === 'beta' || v === '2.3.0') return 'beta';
     if (v === '2.3.1') return '2.3.1';
+    if (v === '2.3.3' || v === '2.3.2') return '2.3.3';
     if (v === '2.0.0' || v === '2.0.1') return v;
     return 'stable';
 }
@@ -56,7 +57,7 @@ function buildDocsUrl(lang, version, hash) {
         if (hash) {
             const target = document.getElementById(hash);
             if (target) {
-                const hidden = target.closest('.only-v200, .only-v201, .only-v202, .only-beta, .only-v231, .hide-on-beta, .since-v201');
+                const hidden = target.closest('.only-v200, .only-v201, .only-v202, .only-beta, .only-v231, .only-v233, .hide-on-beta, .hide-on-v233, .since-v201');
                 if (hidden && getComputedStyle(hidden).display === 'none') {
                     const intro = document.getElementById('intro');
                     const area = document.getElementById('scroll-area');
@@ -980,7 +981,7 @@ const questionBankZhEasy = [
             ? (difficulty === 'hard' ? questionBankEnHard : questionBankEnEasy)
             : (difficulty === 'hard' ? questionBankZhHard : questionBankZhEasy);
         const ver = document.documentElement.getAttribute('data-docs-version');
-        if (ver !== 'beta' && ver !== '2.3.1') return bank;
+        if (ver !== 'beta' && ver !== '2.3.1' && ver !== '2.3.3') return bank;
         const patches = en ? betaPatchesEn : betaPatchesZh;
         return bank.map((item) => {
             const patch = patches[item.q];

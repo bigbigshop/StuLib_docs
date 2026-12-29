@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Noto+Sans+HK:wght@400;500;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=20261207h">
+    <link rel="stylesheet" href="style.css?v=20261229a">
 </head>
 <body>
 
@@ -21,6 +21,7 @@
         <span class="version-bar-label">Version</span>
         <select id="docs-version" aria-label="Select EzLib docs version">
             <option value="stable" selected>stable</option>
+            <option value="2.3.3">beta (2.3.3)</option>
             <option value="2.3.1">beta (2.3.1)</option>
             <option value="beta">beta (2.3.0)</option>
             <option value="2.0.1">2.0.1</option>
@@ -105,11 +106,14 @@
                 <tr class="hide-on-beta"><td><code>turn(angle_deg, max_speed, timeout=1500, async=false)</code></td><td>轉到<strong>絕對</strong>航向；兩邊 pivot、最短路。<strong>冇 direction／鎖邊</strong></td></tr>
                 <tr class="only-beta"><td><code>drive(inches, timeout=1500, params={}, async=false)</code></td><td>2.3.0。params：<code>{maxSpeed, minSpeed, early_exit}</code>。<code>early_exit=0</code> settle＋刹停；&gt;0 加長目標、到所寫距離切、唔刹</td></tr>
                 <tr class="only-beta"><td><code>turn(angle_deg, timeout=1000, params={}, async=false)</code></td><td>絕對航向。params 可加 <code>TurnDir</code>（shortest／CW／CCW）</td></tr>
-                <tr class="only-beta"><td><code>swing(angle, LockSide, timeout=1000, params={}, async=false)</code></td><td>鎖 <code>Left</code> 或 <code>Right</code>；自由邊跟 turn PID。early exit 同 turn</td></tr>
+                <tr class="only-beta hide-on-v233"><td><code>swing(angle, LockSide, timeout=1000, params={}, async=false)</code></td><td>鎖 <code>Left</code> 或 <code>Right</code>；自由邊跟 turn PID。early exit 同 turn</td></tr>
+                <tr class="only-v233"><td><code>swing(angle, LockSide, timeout=1000, params={}, async=false)</code></td><td>2.3.3：鎖 <code>Left</code> 或 <code>Right</code>（期間用 <code>HOLD</code> 煞車，完咗還原）；自由邊跟 <code>set_swing_constants</code>（冇設就用 turn PID）。early exit 同 turn</td></tr>
+                <tr class="only-v233"><td><code>set_target_heading(angle)</code></td><td>2.3.3：鎖死之後連續 <code>drive()</code> 嘅目標角度（開始時差 ≤10° 且未被人手推偏 &gt;5° 先修正）；<code>turn</code>／<code>swing</code>／LemLib／<code>setPose</code> 改角度／<code>reset_pid</code>／取消後自動解除</td></tr>
                 <tr><td><code>set_drive_constants(kP, kI, kD, startI)</code></td><td>直行 PID</td></tr>
                 <tr><td><code>set_heading_constants(...)</code></td><td>直行時鎖向</td></tr>
                 <tr class="hide-on-beta"><td><code>set_turn_constants(...)</code></td><td>原地轉向（亦供 bind 後 LemLib 角向）</td></tr>
                 <tr class="only-beta"><td><code>set_turn_constants(...)</code></td><td>只影響 <code>ezPID.turn</code>（LemLib 用 angular ControllerSettings）</td></tr>
+                <tr class="only-v233"><td><code>set_swing_constants(kP, kI, kD, startI)</code></td><td>2.3.3：<code>ezPID.swing</code> 專屬 PID；冇設就沿用 <code>turn</code> 增益</td></tr>
                 <tr><td><code>set_drive_slew(v)</code> / <code>set_turn_slew(v)</code></td><td>加速度限制；turn≥250 約等於唔限</td></tr>
                 <tr><td><code>set_drive_exit_conditions(small, small_ms, big, big_ms, vel_t)</code></td><td>到位帶（吋）</td></tr>
                 <tr><td><code>set_turn_exit_conditions(...)</code></td><td>到位帶（度）</td></tr>
@@ -117,7 +121,8 @@
                 <tr><td><code>set_x_drive(bool)</code></td><td>false＝tank；true 需 xPose 馬達</td></tr>
                 <tr><td><code>force_idle()</code></td><td>清 busy／停運動（auton 邊界常用）</td></tr>
                 <tr><td><code>is_busy()</code></td><td>是否仲喺度郁</td></tr>
-                <tr><td><code>waitUntil(condition)</code> 等</td><td>見教學第二章 async</td></tr>
+                <tr class="hide-on-v233"><td><code>waitUntil(condition)</code> 等</td><td>見教學第二章 async</td></tr>
+                <tr class="only-v233"><td><code>waitUntil(...)</code> / <code>waitUntilDone()</code></td><td>見教學第二章 async；2.3.2+ 安全時限改睇正在行嗰個動作自己嘅 timeout + 400 ms（包括 LemLib 動作）</td></tr>
             </table>
             <p>單次運動可覆寫 PID：見教學「專屬距離的自訂 PID」。</p>
 
@@ -191,7 +196,10 @@
             <table class="notion-table">
                 <tr><th>API</th><th>說明</th></tr>
                 <tr><td><code>wallReset(...)</code></td><td>撞牆／對牆後重置位姿（見教學第四章）</td></tr>
-                <tr><td><code>getRealPose(sensor, offset)</code></td><td>用距離 sens＋安裝偏移估真實座標</td></tr>
+                <tr class="hide-on-v233"><td><code>getRealPose(sensor, offset)</code></td><td>用距離 sens＋安裝偏移估真實座標</td></tr>
+                <tr class="only-v233"><td><code>getRealPose(expected, golden, sensor, side)</code></td><td>2.3.3：停定車後即場讀 5 次取中位數（約 80 ms）；差超過上限或讀數唔可信就<strong>拒絕修正</strong>，回傳 <code>expected</code></td></tr>
+                <tr class="only-v233"><td><code>setMaxModDistance(inches)</code></td><td>2.3.3：設定 <code>getRealPose</code> 可接受嘅最大差距（預設 6 吋），4 個感應器共用，直到再改或重開程式；0／負數／NaN 忽略</td></tr>
+                <tr class="only-v233"><td><code>distResetOk(sensor)</code> / <code>distResetText(sensor)</code></td><td>2.3.3：查上一次 <code>getRealPose</code> 成功定失敗（<code>OK</code>／<code>N/A</code>／<code>CONF</code>／<code>IMU</code>／<code>SKEW</code>／<code>FAR</code>）</td></tr>
             </table>
             <p><code>SensorOffset</code>：相對底盤中心 {x, y} 吋。</p>
 
@@ -228,6 +236,6 @@
     </main>
 
     <button id="back-to-top" class="back-to-top"><i class="fas fa-arrow-up"></i></button>
-    <script src="script.js?v=20261207h"></script>
+    <script src="script.js?v=20261229a"></script>
 </body>
 </html>

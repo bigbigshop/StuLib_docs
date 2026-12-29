@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Noto+Sans+HK:wght@400;500;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=20261207h">
+    <link rel="stylesheet" href="style.css?v=20261229a">
 </head>
 <body>
 
@@ -21,6 +21,7 @@
         <span class="version-bar-label">Version</span>
         <select id="docs-version" aria-label="Select EzLib docs version">
             <option value="stable" selected>stable</option>
+            <option value="2.3.3">beta (2.3.3)</option>
             <option value="2.3.1">beta (2.3.1)</option>
             <option value="beta">beta (2.3.0)</option>
             <option value="2.0.1">2.0.1</option>
@@ -57,6 +58,7 @@
             <a href="#changelog" class="nav-link">📜 Changelog</a>
             <a href="#beta-split-pid" class="nav-link only-beta">🧪 beta · Split PID</a>
             <a href="#beta-231-motions" class="nav-link only-v231">🧪 2.3.1 · moveTo upgrades</a>
+            <a href="#beta-233-updates" class="nav-link only-v233">🧪 2.3.3 · Heading / Swing / Reset</a>
             <a href="#preface" class="nav-link">⚠️ Preface: Read before use</a>
             <a href="#ch0-start" class="nav-link">🚀 Start here (recommended)</a>
         </div>
@@ -180,7 +182,7 @@
                     <div class="callout-icon">🏷️</div>
                     <div class="callout-content">
                         <h4>Docs channel</h4>
-                        <p>You are on the <strong>stable</strong> tutorial. See the <a href="#changelog">Changelog</a>; top-right also has <strong>beta (2.3.1)</strong> (moveTo upgrades), <strong>beta (2.3.0)</strong> (early exit / split PID), and archives <strong>2.0.1</strong> / <strong>2.0.0</strong>.</p>
+                        <p>You are on the <strong>stable</strong> tutorial. See the <a href="#changelog">Changelog</a>; top-right also has <strong>beta (2.3.3)</strong> (heading / swing / distance reset), <strong>beta (2.3.1)</strong> (moveTo upgrades), <strong>beta (2.3.0)</strong> (early exit / split PID), and archives <strong>2.0.1</strong> / <strong>2.0.0</strong>.</p>
                     </div>
                 </div>
                 <div class="callout warning only-beta">
@@ -195,6 +197,13 @@
                     <div class="callout-content">
                         <h4>beta view (EzLib 2.3.1)</h4>
                         <p>On top of 2.3.0: faster/more accurate <code>moveToPose</code> / <code>moveToPoint</code> (carrot cap, aim-at-point near the target, slip-speed floor, stall exit); <code>ezPID.drive</code> keeps full heading authority at max speed. <strong>No</strong> stall exit on <code>ezPID.drive</code>. Branch <code>Ezlib_2.3.1</code>.</p>
+                    </div>
+                </div>
+                <div class="callout warning only-v233">
+                    <div class="callout-icon">🧪</div>
+                    <div class="callout-content">
+                        <h4>beta view (EzLib 2.3.3 · includes 2.3.2)</h4>
+                        <p>On top of 2.3.1: <code>ezPID.drive</code> holds start heading by default, adds <code>set_target_heading()</code> to lock a heading, and ramps forward slew evenly; <code>ezPID.swing</code> gets dedicated PID (<code>set_swing_constants</code>) + <code>HOLD</code> brake on the locked side; <code>moveToPose</code> finishes faster near target and respects <code>maxSpeed</code>; <code>waitUntilDone()</code> tracks the running motion's own timeout; <code>getRealPose</code> uses a fresh 5-sample median and rejects large jumps (<code>setMaxModDistance</code> / <code>distResetOk</code>); single-task LVGL Brain UI + async <code>boot_debug.log</code>. Branch <code>Ezlib_2.3.3</code>.</p>
                     </div>
                 </div>
                 <div class="callout success only-v200">
@@ -507,7 +516,8 @@ ez_compat::PidTuner pidTuner(ezPID);
     ezPID.<span class="c-fn">set_x_drive</span>(<span class="c-kw">false</span>);
     ezPID.<span class="c-fn">set_drive_constants</span>(<span class="c-st">8.25</span>, <span class="c-st">0</span>, <span class="c-st">42</span>, <span class="c-st">0</span>);
     ezPID.<span class="c-fn">set_heading_constants</span>(<span class="c-st">4</span>, <span class="c-st">0</span>, <span class="c-st">10</span>, <span class="c-st">0</span>);
-    ezPID.<span class="c-fn">set_turn_constants</span>(<span class="c-st">4.1</span>, <span class="c-st">0</span>, <span class="c-st">30</span>, <span class="c-st">15</span>);
+    ezPID.<span class="c-fn">set_turn_constants</span>(<span class="c-st">4.1</span>, <span class="c-st">0</span>, <span class="c-st">30</span>, <span class="c-st">15</span>);<span class="only-v233">
+    ezPID.<span class="c-fn">set_swing_constants</span>(<span class="c-st">4.4</span>, <span class="c-st">0</span>, <span class="c-st">44</span>, <span class="c-st">15</span>); <span class="c-co">// 2.3.3: swing PID (unset = turn; tune on bot)</span></span>
     ezPID.<span class="c-fn">set_drive_slew</span>(<span class="c-st">12</span>);
     ezPID.<span class="c-fn">set_turn_slew</span>(<span class="c-st">255</span>);
     ezPID.<span class="c-fn">set_drive_exit_conditions</span>(<span class="c-st">0.5</span>, <span class="c-st">100</span>, <span class="c-st">2</span>, <span class="c-st">500</span>, <span class="c-st">0</span>);
@@ -597,6 +607,32 @@ ezPID.<span class="c-fn">swing</span>(<span class="c-st">45</span>, LockSide::Le
                 </div>
             </div>
 
+            <div class="callout info only-v233" id="beta-233-updates">
+                <div class="callout-icon">🧪</div>
+                <div class="callout-content">
+                    <h4>2.3.3: <code>drive</code> heading hold, launch slew, and <code>swing</code> PID + HOLD</h4>
+                    <ul>
+                        <li><strong>Default holds actual start heading:</strong> <code>ezPID.drive</code> holds the robot's <strong>actual heading when the move begins</strong> (e.g. if <code>turn(90)</code> settled at 88°, the next <code>drive</code> holds ~88° instead of jerking back to 90°).</li>
+                        <li><strong>Locking a specific heading:</strong> call <code>ezPID.set_target_heading(angle)</code> before <code>drive()</code>. Consecutive <code>drive()</code> calls keep holding that locked heading until cleared by <code>turn</code>, <code>swing</code>, any LemLib motion (<code>moveTo*</code> / <code>turnTo*</code> / <code>swingTo*</code>), a <code>setPose</code> heading change, <code>reset_pid()</code>, or cancel.</li>
+                        <li><strong>Safety guards:</strong> if the robot starts more than <strong>10°</strong> away from the locked heading, or was turned more than <strong>5°</strong> externally, that <code>drive</code> falls back to holding its current start heading to prevent sudden swerves.</li>
+                        <li><strong>Straight launch slew:</strong> <code>set_drive_slew</code> now ramps forward power only so both sides accelerate together and heading correction applies immediately on top, then scales arcade evenly.</li>
+                        <li><strong>Dedicated <code>ezPID.swing</code> PID + HOLD:</strong> tune one-side swings separately with <code>ezPID.set_swing_constants(kP, kI, kD, startI)</code> (unset falls back to turn constants; starter example <code>4.4, 0, 44, 15</code>, tune on robot). The locked side switches to <code>HOLD</code> brake during the swing and restores its previous brake mode afterward.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="code-block-wrapper only-v233">
+                <div class="code-header">📁 2.3.3: locked drive heading &amp; dedicated swing PID</div>
+                <div class="code-block">
+<span class="c-co">// Lock heading: consecutive drives hold 90° until turn / swing / LemLib / setPose heading / reset_pid</span>
+ezPID.<span class="c-fn">set_target_heading</span>(<span class="c-st">90</span>);
+ezPID.<span class="c-fn">drive</span>(<span class="c-st">18</span>, <span class="c-st">1500</span>, {<span class="c-st">100</span>});
+ezPID.<span class="c-fn">drive</span>(-<span class="c-st">12</span>, <span class="c-st">1200</span>, {<span class="c-st">80</span>});
+
+<span class="c-co">// swing: left side brakes with HOLD; uses set_swing_constants (falls back to turn PID)</span>
+ezPID.<span class="c-fn">swing</span>(<span class="c-st">45</span>, LockSide::Left, <span class="c-st">1000</span>, {<span class="c-st">90</span>});
+                </div>
+            </div>
+
             <h3 id="ch2-inline-pid">Hard rule: every distance has its own best PID</h3>
             
             <div class="callout warning">
@@ -660,7 +696,8 @@ ezPID.<span class="c-fn">turn</span>(<span class="c-st">90</span>, <span class="
                 <div class="callout-content">
                     <h4>Important: always wait until done (waitUntilDone)</h4>
                     <p>After using <code>ezPID.waitUntil(inches)</code> for mid-move actions, <strong>you must call <code>ezPID.waitUntilDone()</code></strong>. That ensures the move fully finishes before the next chassis command; otherwise old and new motions collide.</p>
-                    <p><code>ezPID.waitUntilDone()</code> returns when <code>motions_pending == 0</code> and <code>!chassis.isInMotion()</code>, or after a safety timeout with <code>cancel_movement()</code>. For long LemLib moves, use <code>chassis.waitUntilDone()</code>.</p>
+                    <p class="hide-on-v233"><code>ezPID.waitUntilDone()</code> returns when <code>motions_pending == 0</code> and <code>!chassis.isInMotion()</code>, or after a safety timeout with <code>cancel_movement()</code>. For long LemLib moves, use <code>chassis.waitUntilDone()</code>.</p>
+                    <p class="only-v233"><code>ezPID.waitUntilDone()</code> returns when <code>motions_pending == 0</code> and <code>!chassis.isInMotion()</code>, or 400 ms past the <strong>currently running motion's own timeout</strong> (including LemLib motions like <code>moveToPose</code>, so a short earlier ezPID timeout can no longer cut off a longer move).</p>
                 </div>
             </div>
 
@@ -801,7 +838,8 @@ chassis.<span class="c-fn">moveToPose</span>(<span class="c-st">24</span>, <span
                     <h4>2.3.1: moveToPose / moveToPoint / ezPID.drive</h4>
                     <p>Old short form still works: <code>{true, 3, 0.4, 127}</code> uses defaults <code>maxLeadDist=12</code>, <code>headingLockDist=4</code>, <code>minSlipSpeed=40</code>. Stock LemLib: set the last three to <code>0, 0, 0</code>.</p>
                     <p><code>moveToPoint</code> adds trailing <code>headingLockDist</code> (default 4): keep aiming after 7.5″ until 4″. Both LemLib motions stall-exit if still for 300 ms inside 3″; <strong><code>ezPID.drive</code> has no stall exit</strong> (so wall/matchload pushes still work).</p>
-                    <p><code>ezPID.drive</code> clamps lateral first, then scales arcade so heading correction stays full authority at max speed. Heading target remains the start-of-move theta.</p>
+                    <p><code>ezPID.drive</code> clamps lateral first, then scales arcade so heading correction stays full authority at max speed. <span class="hide-on-v233">Heading target remains the start-of-move theta.</span><span class="only-v233">In 2.3.3 slew ramps forward power only for straight launches; default holds start heading, and <code>set_target_heading()</code> locks a target heading.</span></p>
+                    <p class="only-v233"><strong>2.3.2 / 2.3.3 additions:</strong> (1) Within 7.5″ of target, <code>moveToPose</code> / <code>moveToPoint</code> never raise speed above your requested <code>maxSpeed</code> (previously floored at 60). (2) Once <code>lateralSmallExit</code> fires, <code>moveToPose</code> finishes early if within <strong>0.7″</strong> and nearly stopped (&lt;0.03″ per 10 ms), skipping the remaining <code>lateralLargeExit</code> timer (<code>moveToPoint</code> unchanged).</p>
                 </div>
             </div>
             <div class="code-block-wrapper only-v231">
@@ -836,7 +874,8 @@ chassis.<span class="c-fn">turnToPoint</span>(<span class="c-st">24</span>, <spa
             <h3 id="ch3-swingto" style="margin-top: 30px;">4. swingToHeading &amp; swingToPoint</h3>
             <p>A <strong>swing</strong> drives only one half of the drivetrain while the other side is <strong>locked</strong> (pivot on the locked side). Different footprint than <code>turnTo*</code> — useful when you want an arc or to keep one side planted.</p>
             <p class="hide-on-beta">API: <a href="https://lemlib.readthedocs.io/en/master/api/chassis.html#_CPPv4N6lemlib7Chassis14swingToHeadingEf9DriveSidei20SwingToHeadingParamsb" target="_blank" style="color: var(--accent-blue);">swingToHeading</a> / <a href="https://lemlib.readthedocs.io/en/master/api/chassis.html#_CPPv4N6lemlib7Chassis12swingToPointEff9DriveSidei18SwingToPointParamsb" target="_blank" style="color: var(--accent-blue);">swingToPoint</a>. After EzLib bind, angular output still uses <code>ezPID</code> turn gains.</p>
-            <p class="only-beta">API: <a href="https://lemlib.readthedocs.io/en/master/api/chassis.html#_CPPv4N6lemlib7Chassis14swingToHeadingEf9DriveSidei20SwingToHeadingParamsb" target="_blank" style="color: var(--accent-blue);">swingToHeading</a> / <a href="https://lemlib.readthedocs.io/en/master/api/chassis.html#_CPPv4N6lemlib7Chassis12swingToPointEff9DriveSidei18SwingToPointParamsb" target="_blank" style="color: var(--accent-blue);">swingToPoint</a>. On 2.3.0 there is <strong>no bind</strong>: angular uses Chassis <strong>angular</strong> PID. Short locked-side moves can use <code>ezPID.swing</code> (turn PID); LemLib params / longer arcs use <code>chassis.swingTo*</code>.</p>
+            <p class="only-beta hide-on-v233">API: <a href="https://lemlib.readthedocs.io/en/master/api/chassis.html#_CPPv4N6lemlib7Chassis14swingToHeadingEf9DriveSidei20SwingToHeadingParamsb" target="_blank" style="color: var(--accent-blue);">swingToHeading</a> / <a href="https://lemlib.readthedocs.io/en/master/api/chassis.html#_CPPv4N6lemlib7Chassis12swingToPointEff9DriveSidei18SwingToPointParamsb" target="_blank" style="color: var(--accent-blue);">swingToPoint</a>. On 2.3.0 there is <strong>no bind</strong>: angular uses Chassis <strong>angular</strong> PID. Short locked-side moves can use <code>ezPID.swing</code> (turn PID); LemLib params / longer arcs use <code>chassis.swingTo*</code>.</p>
+            <p class="only-v233">API: <a href="https://lemlib.readthedocs.io/en/master/api/chassis.html#_CPPv4N6lemlib7Chassis14swingToHeadingEf9DriveSidei20SwingToHeadingParamsb" target="_blank" style="color: var(--accent-blue);">swingToHeading</a> / <a href="https://lemlib.readthedocs.io/en/master/api/chassis.html#_CPPv4N6lemlib7Chassis12swingToPointEff9DriveSidei18SwingToPointParamsb" target="_blank" style="color: var(--accent-blue);">swingToPoint</a>. Angular uses Chassis <strong>angular</strong> PID. Short locked-side swings can use <code>ezPID.swing</code> (2.3.3 adds dedicated <code>set_swing_constants</code>, fallback turn PID, and <code>HOLD</code> brake on the locked side); LemLib params / longer arcs use <code>chassis.swingTo*</code>.</p>
 
             <figure class="docs-figure">
                 <img src="assets/lemlib/swing-turn.svg" alt="LemLib swing turn diagram: one side locked, other side drives an arc" loading="lazy">
@@ -910,7 +949,8 @@ chassis.<span class="c-fn">swingToPoint</span>(<span class="c-st">7.5</span>, <s
                     <h4>Which turn API? (2.3.0)</h4>
                     <ul>
                         <li><strong>Short turns</strong> → <code>ezPID.turn</code> (default shortest; params can set <code>TurnDir::CW</code> / <code>CCW</code>)</li>
-                        <li><strong>Short locked-side</strong> → <code>ezPID.swing(angle, LockSide, …)</code> (ezPID turn PID)</li>
+                        <li class="hide-on-v233"><strong>Short locked-side</strong> → <code>ezPID.swing(angle, LockSide, …)</code> (ezPID turn PID)</li>
+                        <li class="only-v233"><strong>Short locked-side</strong> → <code>ezPID.swing(angle, LockSide, …)</code> (dedicated <code>set_swing_constants</code> / fallback turn PID + <code>HOLD</code> on locked side)</li>
                         <li>Need LemLib <code>minSpeed</code> / <code>earlyExitRange</code> / face a field point → <code>chassis.turnTo*</code> / <code>swingTo*</code> (angular ControllerSettings)</li>
                         <li>Avoid facing points closer than ~10″</li>
                     </ul>
@@ -943,7 +983,8 @@ chassis.<span class="c-fn">swingToPoint</span>(<span class="c-st">7.5</span>, <s
             <p>After bump: <code>tank(0,0)</code>, short delay, then restore <code>BRAKE_COAST</code>. Usually follow with <code>getRealPose</code> to fix the other axis.</p>
 
             <h3 id="ch4-getrealpose">Sensor relative correction (getRealPose)</h3>
-            <p>Mid-auton fine correction. Meaning is <strong>relative</strong>: <code>expected − (actual_perp − golden) × side</code>, where <code>actual_perp = get_kf_dist × cos(α)</code>, and α is the angle between the beam and wall normal (from <code>chassis</code> θ)—you <strong>do not</strong> need CAD offset from distance sensor to tracking center (<code>golden</code> already includes it).</p>
+            <p class="hide-on-v233">Mid-auton fine correction. Meaning is <strong>relative</strong>: <code>expected − (actual_perp − golden) × side</code>, where <code>actual_perp = get_kf_dist × cos(α)</code>, and α is the angle between the beam and wall normal (from <code>chassis</code> θ)—you <strong>do not</strong> need CAD offset from distance sensor to tracking center (<code>golden</code> already includes it).</p>
+            <p class="only-v233">Mid-auton fine correction. Meaning is <strong>relative</strong>: <code>expected − (actual_perp − golden) × side</code>, where <code>actual_perp = median of 5 fresh readings × cos(α)</code>, and α is the angle between the beam and wall normal (from <code>chassis</code> θ)—you <strong>do not</strong> need CAD offset from distance sensor to tracking center (<code>golden</code> already includes it). <strong>In 2.3.3, stop the robot before calling</strong>; each sensor takes ~80 ms.</p>
 
             <div class="code-block-wrapper">
                 <div class="code-block">
@@ -962,11 +1003,12 @@ chassis.<span class="c-fn">setPose</span>(
                 <tr><th>Parameter</th><th>Setup &amp; meaning</th></tr>
                 <tr><td><code>expected</code></td><td>Where you <strong>expect</strong> that axis to be (e.g. near Y=0 → pass <code>0</code>).</td></tr>
                 <tr><td><code>golden</code></td><td>When the robot is <strong>truly at expected</strong> (measure as square to the wall as possible), the distance the sensor should read (inches). Measure once on practice field and hard-code—<strong>includes mount offset</strong>.</td></tr>
-                <tr><td><code>sensor</code></td><td><code>dist_front</code> / <code>back</code> / <code>left</code> / <code>right</code>. Internally filtered via <code>get_kf_dist</code> (bad reads → <code>999</code> or previous).</td></tr>
+                <tr class="hide-on-v233"><td><code>sensor</code></td><td><code>dist_front</code> / <code>back</code> / <code>left</code> / <code>right</code>. Internally filtered via <code>get_kf_dist</code> (bad reads → <code>999</code> or previous).</td></tr>
+                <tr class="only-v233"><td><code>sensor</code></td><td><code>dist_front</code> / <code>back</code> / <code>left</code> / <code>right</code>. In 2.3.3, reads 5 fresh samples on the spot (20 ms apart, up to 8 tries, min 3 valid) and takes their median—no longer uses the slow Dash filter.</td></tr>
                 <tr><td><code>side</code></td><td><code>+1</code>: sensor faces the <strong>increasing</strong> axis (north/east); <code>-1</code>: south/west.</td></tr>
             </table>
 
-            <div class="callout success">
+            <div class="callout success hide-on-v233">
                 <div class="callout-icon">🛡️</div>
                 <div class="callout-content">
                     <h4>Built-in getRealPose protections</h4>
@@ -977,6 +1019,42 @@ chassis.<span class="c-fn">setPose</span>(
                     5. <strong>Avoid field tolerance</strong>: only asks “how many inches off from practice golden,” so fence install error is not baked into absolute field inches.</p>
                 </div>
             </div>
+
+            <div class="callout success only-v233">
+                <div class="callout-icon">🛡️</div>
+                <div class="callout-content">
+                    <h4>Built-in getRealPose protections (2.3.3)</h4>
+                    <p>1. <strong>Fresh 5-sample median (stop first)</strong>: ~80 ms per sensor, rejects single spikes; requires conf ≥10 within 60″ and ≥30 beyond 60″ (within 200 mm V5 sensors report no confidence, so the check is skipped).<br>
+                    2. <strong>Heading cos projection</strong>: uses current <code>chassis</code> θ + sensor mount for <code>actual_perp = actual × cos(α)</code>; rejects if <code>|α| &gt; 25°</code> or heading is invalid.<br>
+                    3. <strong>Ignore tiny error</strong>: if <code>|diff| &lt; 0.25"</code>, returns <code>expected</code> (counted as <code>OK</code>).<br>
+                    4. <strong>Reject large jumps (no partial clamp)</strong>: if error exceeds the limit (default <strong>6″</strong>), the correction is <strong>rejected</strong> and <code>expected</code> is returned unchanged (so a blocking robot cannot yank your pose). Adjust with <code>setMaxModDistance(inches);</code> (shared by all 4 sensors until changed again or restart; ignores ≤0 / NaN).<br>
+                    5. <strong>Visible failure status</strong>: check <code>distResetOk(sensor)</code> in auton; Dash DIST shows the short failure code in red and logs every reset to <code>/usd/boot_debug.log</code>.</p>
+                </div>
+            </div>
+
+            <div class="code-block-wrapper only-v233">
+                <div class="code-header">📁 2.3.3: custom limit &amp; failure check</div>
+                <div class="code-block">
+<span class="c-co">// Optional: widen limit for a big-drift segment, then restore 6 (or put in initialize() globally)</span>
+<span class="c-fn">setMaxModDistance</span>(<span class="c-st">12</span>);
+
+<span class="c-co">// Keep existing y if reset fails instead of overwriting with expected</span>
+<span class="c-kw">const</span> <span class="c-ty">double</span> y = <span class="c-fn">getRealPose</span>(<span class="c-st">24</span>, <span class="c-st">18.7</span>, dist_right, -<span class="c-st">1</span>);
+<span class="c-kw">if</span> (<span class="c-fn">distResetOk</span>(dist_right)) chassis.<span class="c-fn">setPose</span>(chassis.<span class="c-fn">getPose</span>().x, y, chassis.<span class="c-fn">getPose</span>().theta);
+
+<span class="c-fn">setMaxModDistance</span>(<span class="c-st">6</span>);
+                </div>
+            </div>
+
+            <table class="notion-table only-v233">
+                <tr><th>Dash DIST status</th><th>Meaning (shown in red on failure; <code>distResetOk</code> is <code>false</code>)</th></tr>
+                <tr><td><code>OK</code></td><td>Accepted (or within 0.25″ deadband)</td></tr>
+                <tr><td><code>N/A</code></td><td>Unplugged, wrong port, or nothing within 120″</td></tr>
+                <tr><td><code>CONF</code></td><td>Confidence too low (&lt;10 within 60″; &lt;30 beyond 60″; not checked under 200 mm)</td></tr>
+                <tr><td><code>IMU</code></td><td>Invalid heading (NaN)</td></tr>
+                <tr><td><code>SKEW</code></td><td>Skewed more than 25° off wall normal</td></tr>
+                <tr><td><code>FAR</code></td><td>Differs from <code>golden</code> by more than <code>setMaxModDistance</code> (default 6″), e.g. another robot in front</td></tr>
+            </table>
 
             <table class="notion-table">
                 <tr><th>Question</th><th>Answer</th></tr>
@@ -992,7 +1070,7 @@ chassis.<span class="c-fn">setPose</span>(
                 <tr><td><code>wallReset</code></td><td>~0.8–1.5 s</td><td>Need to hard-lock one axis / do not trust distance</td></tr>
             </table>
 
-            <p>Measuring <code>golden</code>: physically align / jig the bot at the mid-auton reset pose → read that cell’s inches on Brain <strong>Dash DIST</strong> → put it in code. If a new field’s fences differ a lot, remeasure golden instead of rewriting full offset geometry.</p>
+            <p>Measuring <code>golden</code>: physically align / jig the bot at the mid-auton reset pose<span class="only-v233"> (stop for ~1–2 s; in 2.3.3 Dash DIST uses a 5-sample median and updates text every 0.5 s for steady digits)</span> → read that cell’s inches on Brain <strong>Dash DIST</strong> → put it in code. If a new field’s fences differ a lot, remeasure golden instead of rewriting full offset geometry.</p>
 
             <div class="callout info">
                 <div class="callout-icon">⚖️</div>
@@ -1271,7 +1349,7 @@ intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
                 <div class="code-block">
 <span class="c-kw">void</span> <span class="c-fn">opcontrol</span>() {
     ezPID.<span class="c-fn">force_idle</span>();
-    driver::<span class="c-fn">begin</span>(); <span class="c-co">// start telemetry task (Dash)</span>
+    driver::<span class="c-fn">begin</span>(); <span class="c-co hide-on-v233">// start telemetry task (Dash)</span><span class="c-co only-v233">// start single-task LVGL Brain UI (Dash)</span>
     driver::<span class="c-fn">set_control_mode</span>(static_cast&lt;driver::ControlMode&gt;(k_control_mode));
     driver::<span class="c-fn">set_steer_scale</span>(k_steer_scale);
 
@@ -1351,7 +1429,7 @@ intake_motors.<span class="c-fn">move</span>(<span class="c-st">127</span>);
                     <p>Full-screen text, e.g. <code>auton=...</code>, <code>batt=87%</code>, <code>ram=0.12M</code>, pose / dist / drv / mch. Invisible bottom-right <code>pid</code> opens the PID page.</p>
                 </div>
             </div>
-            <p>Map temperatures in <code>src/customs/dash_config.cpp</code> (declared in <code>include/customs/dash_config.hpp</code>; do not edit <code>telem_dash.cpp</code>). On Type R, batt/DIST colors hint status from battery and confidence.</p>
+            <p>Map temperatures in <code>src/customs/dash_config.cpp</code> (declared in <code>include/customs/dash_config.hpp</code>; do not edit <code>telem_dash.cpp</code>). On Type R, batt/DIST colors hint status from battery and confidence.<span class="only-v233"> From 2.3.3, DIST shows the median of the latest 5 readings with text refreshed every 0.5 s (easier to copy <code>golden</code>), shows <code>--</code> when out of range, and appends the last <code>getRealPose</code> result on line 1 (highlighted red on failure, e.g. <code>R FAR</code>).</span></p>
 
             <h3>📊 Measuring distance: For PID Distance (inches)</h3>
             <div class="callout info">
@@ -1482,7 +1560,8 @@ ezlib::<span class="c-fn">printf</span>(<span class="c-st">"color %d\n"</span>, 
             <p class="only-beta"><strong>Plot yourself</strong>: filter by <code>func</code> and <code>phase == tick</code>, group by <code>session</code> + <code>run</code>, X = <code>t_ms</code>, Y = <code>error</code>. <strong>Tune with AI</strong>: hand over the CSV and ask it to compare each run's <code>end</code> row (overshoot, duration, final_error) and tick curve per <code>func</code>, then suggest the next <code>kp/ki/kd</code>—plots help; on-field behavior is ground truth. The old <code>pid_tune_log.csv</code> / <code>lemlib_tune_log.csv</code> are no longer written and can be deleted.</p>
 
             <h3 id="ch7-monitor" style="margin-top: 30px;">📱 Controller monitor &amp; field-control teardown</h3>
-            <p><code>ez_init::finish()</code> starts <code>uiTask_fn</code> (controller three lines + robot anim); Dash refresh <code>telemetry_fn</code> starts from <code>driver::begin()</code> (when entering <code>opcontrol</code>). Controller <strong>prints a line only when text changes</strong> (dirty + round-robin), no timed <code>clear()</code>—reduces V5 controller dropped text / freezes. Dash/PID switch via <code>ui_pages</code> (standalone LVGL).</p>
+            <p class="hide-on-v233"><code>ez_init::finish()</code> starts <code>uiTask_fn</code> (controller three lines + robot anim); Dash refresh <code>telemetry_fn</code> starts from <code>driver::begin()</code> (when entering <code>opcontrol</code>). Controller <strong>prints a line only when text changes</strong> (dirty + round-robin), no timed <code>clear()</code>—reduces V5 controller dropped text / freezes. Dash/PID switch via <code>ui_pages</code> (standalone LVGL).</p>
+            <p class="only-v233">2.3.2 / 2.3.3: <code>ez_init::finish()</code> starts <code>uiTask_fn</code> for the <strong>controller three lines only</strong>. All Brain screens (Dash, PID page, robot anim) now refresh exclusively on LVGL's own task via <code>ui_pages::begin()</code> (started by <code>driver::begin()</code>; <code>telemetry_fn</code> is removed)—do not call <code>lv_*</code> from other tasks. Controller <strong>prints a line only when text changes</strong> (dirty + round-robin). Also, <code>/usd/boot_debug.log</code> switches to a low-priority async writer after <code>initialize()</code> (~0.1 s flush) so SD writes never stall disconnects.</p>
 
             <table class="notion-table">
                 <tr><th>Mode</th><th>L0 / L1 / L2 summary</th></tr>
@@ -1702,7 +1781,28 @@ armLift.<span class="c-fn">moveTo</span>(<span class="c-st">"mid"</span>, <span 
                 <h2>Changelog</h2>
                 <p style="color: var(--text-muted); margin-bottom: 16px;">Version differences live here. Tutorials default to <strong>stable</strong>; use top-right for <strong>beta</strong> or archives 2.0.1 / 2.0.0.</p>
 
-                <h3 style="margin-top: 8px;">beta (EzLib 2.3.1)</h3>
+                <h3 style="margin-top: 8px;">beta (EzLib 2.3.3)</h3>
+                <p style="color: var(--text-muted);">Branch <code>Ezlib_2.3.3</code>. On top of 2.3.2 (includes all 2.3.2 updates below).</p>
+                <ul>
+                    <li><code>ezPID.drive</code> holds the <strong>actual start heading</strong> by default (e.g. <code>turn(90)</code> settles at 88° → next <code>drive</code> holds ~88°). Call <code>ezPID.set_target_heading(angle)</code> to lock a heading across consecutive drives; auto-cleared by <code>turn</code> / <code>swing</code> / LemLib motion / <code>setPose</code> heading change / <code>reset_pid()</code> / cancel. Falls back to start heading if &gt;10° off or turned &gt;5° externally.</li>
+                    <li><code>ezPID.drive</code> applies slew to forward power only, ramping both sides together with immediate heading correction for straight launches.</li>
+                    <li><code>ezPID.swing</code> adds dedicated <code>set_swing_constants(kP, kI, kD, startI)</code> (falls back to turn constants when unset); locked side uses <code>HOLD</code> brake during the swing and restores its previous brake mode afterward.</li>
+                    <li><code>moveToPose</code> finish shortcut: once <code>lateralSmallExit</code> fires, finishes early when within 0.7″ and nearly stopped instead of waiting out <code>lateralLargeExit</code> (<code>moveToPoint</code> unchanged).</li>
+                    <li><code>getRealPose</code> takes 5 fresh readings on the spot (~80 ms) and uses their median instead of the slow Dash filter; offsets beyond the limit are now <strong>rejected</strong> (default 6″, previously clamped ±6″).</li>
+                    <li>New <code>setMaxModDistance(inches)</code> (shared across all 4 sensors, persists until changed or restart; ignores ≤0 / NaN) and <code>distResetOk(sensor)</code> / <code>distResetText(sensor)</code>. Dash DIST shows status codes (<code>OK</code> / <code>N/A</code> / <code>CONF</code> / <code>IMU</code> / <code>SKEW</code> / <code>FAR</code>) and logs to <code>boot_debug.log</code>.</li>
+                    <li>Dash DIST displays the median of the latest 5 readings with text refreshed every 0.5 s for steady <code>golden</code> copying.</li>
+                </ul>
+
+                <h3 style="margin-top: 24px;">beta (EzLib 2.3.2)</h3>
+                <p style="color: var(--text-muted);">Branch <code>Ezlib_2.3.2</code>. On top of 2.3.1 (merged into <code>Ezlib_2.3.3</code>).</p>
+                <ul>
+                    <li><code>ezPID.waitUntilDone()</code> (and queued ezPID calls) now track the <strong>running motion's own timeout</strong> + 400 ms, fixing async <code>moveToPose</code> being cut short by an earlier short ezPID timeout.</li>
+                    <li><code>moveToPoint</code> / <code>moveToPose</code> near target (&lt;7.5″) never exceed the caller's <code>maxSpeed</code> (previously floored at 60).</li>
+                    <li>Brain UI (Dash, PID page, robot anim) now updates exclusively on LVGL's own task (<code>ui_pages::begin()</code>); <code>telemetry_fn</code> removed.</li>
+                    <li><code>boot_debug.log</code> switches to a low-priority async SD writer after <code>initialize()</code> (~0.1 s flush).</li>
+                </ul>
+
+                <h3 style="margin-top: 24px;">beta (EzLib 2.3.1)</h3>
                 <p style="color: var(--text-muted);">Branch <code>Ezlib_2.3.1</code>. On top of 2.3.0 (split PID / early exit still apply).</p>
                 <ul>
                     <li><code>moveToPose</code> trailing params (defaults; old call sites compatible): <code>maxLeadDist=12</code>, <code>headingLockDist=4</code>, <code>minSlipSpeed=40</code>. <code>0</code> = stock LemLib.</li>
@@ -1792,6 +1892,6 @@ armLift.<span class="c-fn">moveTo</span>(<span class="c-st">"mid"</span>, <span 
     <button id="back-to-top" class="back-to-top"><i class="fas fa-arrow-up"></i></button>
 
     <!-- JavaScript Logic -->
-    <script src="script.js?v=20261207h"></script>
+    <script src="script.js?v=20261229a"></script>
 </body>
 </html>

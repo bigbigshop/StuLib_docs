@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Noto+Sans+HK:wght@400;500;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=20261207h">
+    <link rel="stylesheet" href="style.css?v=20261229a">
 </head>
 <body>
 
@@ -21,6 +21,7 @@
         <span class="version-bar-label">Version</span>
         <select id="docs-version" aria-label="Select EzLib docs version">
             <option value="stable" selected>stable</option>
+            <option value="2.3.3">beta (2.3.3)</option>
             <option value="2.3.1">beta (2.3.1)</option>
             <option value="beta">beta (2.3.0)</option>
             <option value="2.0.1">2.0.1</option>
@@ -105,16 +106,20 @@
                 <tr class="hide-on-beta"><td><code>turn(angle_deg, max_speed, timeout=1500, async=false)</code></td><td><strong>Absolute</strong> heading; both-side pivot, shortest path. <strong>No direction / side lock</strong></td></tr>
                 <tr class="only-beta"><td><code>drive(inches, timeout=1500, params={}, async=false)</code></td><td>2.3.0. params: <code>{maxSpeed, minSpeed, early_exit}</code>. <code>early_exit=0</code> settles and stops; &gt;0 stretches the target, exits at the written distance, no stop</td></tr>
                 <tr class="only-beta"><td><code>turn(angle_deg, timeout=1000, params={}, async=false)</code></td><td>Absolute heading. Optional <code>TurnDir</code> (shortest / CW / CCW)</td></tr>
-                <tr class="only-beta"><td><code>swing(angle, LockSide, timeout=1000, params={}, async=false)</code></td><td>Lock <code>Left</code> or <code>Right</code>; free side follows turn PID. Same early-exit rule as turn</td></tr>
+                <tr class="only-beta hide-on-v233"><td><code>swing(angle, LockSide, timeout=1000, params={}, async=false)</code></td><td>Lock <code>Left</code> or <code>Right</code>; free side follows turn PID. Same early-exit rule as turn</td></tr>
+                <tr class="only-v233"><td><code>swing(angle, LockSide, timeout=1000, params={}, async=false)</code></td><td>2.3.3: lock <code>Left</code> or <code>Right</code> (uses <code>HOLD</code> brake while swinging, restores previous mode after); free side uses <code>set_swing_constants</code> (falls back to turn PID)</td></tr>
+                <tr class="only-v233"><td><code>set_target_heading(angle)</code></td><td>2.3.3: lock heading for consecutive <code>drive()</code> calls (corrects if within 10° and not externally turned &gt;5°); auto-cleared by <code>turn</code> / <code>swing</code> / LemLib motion / <code>setPose</code> heading change / <code>reset_pid</code> / cancel</td></tr>
                 <tr><td><code>set_drive_constants(kP, kI, kD, startI)</code></td><td>Linear PID</td></tr>
                 <tr><td><code>set_heading_constants(...)</code></td><td>Heading lock while driving</td></tr>
                 <tr class="hide-on-beta"><td><code>set_turn_constants(...)</code></td><td>In-place turn (+ LemLib angular after bind)</td></tr>
                 <tr class="only-beta"><td><code>set_turn_constants(...)</code></td><td>Only <code>ezPID.turn</code> (LemLib uses angular ControllerSettings)</td></tr>
+                <tr class="only-v233"><td><code>set_swing_constants(kP, kI, kD, startI)</code></td><td>2.3.3: dedicated <code>ezPID.swing</code> PID; unset falls back to turn constants</td></tr>
                 <tr><td><code>set_drive_slew</code> / <code>set_turn_slew</code></td><td>Accel limit; turn ≥250 ≈ unlimited</td></tr>
                 <tr><td><code>set_drive_exit_conditions(...)</code></td><td>Settle bands (inches)</td></tr>
                 <tr><td><code>set_turn_exit_conditions(...)</code></td><td>Settle bands (degrees)</td></tr>
                 <tr><td><code>force_idle()</code></td><td>Clear busy / stop motion</td></tr>
                 <tr><td><code>is_busy()</code></td><td>Motion still running?</td></tr>
+                <tr class="only-v233"><td><code>waitUntilDone()</code></td><td>2.3.2+: waits until motions clear; safety timeout follows the running motion's own timeout + 400 ms (including LemLib motions)</td></tr>
             </table>
 
             <div class="section-divider"></div>
@@ -176,7 +181,10 @@
             <table class="notion-table">
                 <tr><th>API</th><th>Notes</th></tr>
                 <tr><td><code>wallReset(...)</code></td><td>Reset after wall square-up</td></tr>
-                <tr><td><code>getRealPose(sensor, offset)</code></td><td>Distance sensor + mount offset</td></tr>
+                <tr class="hide-on-v233"><td><code>getRealPose(sensor, offset)</code></td><td>Distance sensor + mount offset</td></tr>
+                <tr class="only-v233"><td><code>getRealPose(expected, golden, sensor, side)</code></td><td>2.3.3: stop first; takes 5 fresh readings (~80 ms) and uses their median; rejects corrections beyond limit or on bad signal (returns <code>expected</code>)</td></tr>
+                <tr class="only-v233"><td><code>setMaxModDistance(inches)</code></td><td>2.3.3: max accepted offset for <code>getRealPose</code> (default 6″), shared by all 4 sensors until changed or restart; ignores ≤0 / NaN</td></tr>
+                <tr class="only-v233"><td><code>distResetOk(sensor)</code> / <code>distResetText(sensor)</code></td><td>2.3.3: check whether the last <code>getRealPose</code> succeeded and its short Dash status (<code>OK</code> / <code>N/A</code> / <code>CONF</code> / <code>IMU</code> / <code>SKEW</code> / <code>FAR</code>)</td></tr>
             </table>
 
             <div class="section-divider"></div>
@@ -208,6 +216,6 @@
     </main>
 
     <button id="back-to-top" class="back-to-top"><i class="fas fa-arrow-up"></i></button>
-    <script src="script.js?v=20261207h"></script>
+    <script src="script.js?v=20261229a"></script>
 </body>
 </html>
