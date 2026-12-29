@@ -3586,6 +3586,9 @@ void myFirstAuton() {
     vars: {},
     tankCmd: null,
     previewPath: [],
+    earlyExitPts: [],
+    carryIn: false,
+    elapsedSec: 0,
     beams: [],
     wallFlash: null,
     statusText: '按「▶ 播放」從目前起始位模擬移動',
@@ -3927,21 +3930,21 @@ void myFirstAuton() {
         const a = call.args;
         if (fn === 'drive' && a.length >= 1) {
           const p = parseStructParams(a[2], ['maxSpeed', 'minSpeed', 'early_exit', 'direction']);
-          steps.push({ type: 'drive', distExpr: a[0], timeoutExpr: a[1] || '1500', params: p, raw: s, guard });
+          steps.push({ type: 'drive', source: 'stupids', distExpr: a[0], timeoutExpr: a[1] || '1500', params: p, raw: s, guard });
         } else if (fn === 'turn' && a.length >= 1) {
           const p = parseStructParams(a[2], ['maxSpeed', 'minSpeed', 'early_exit', 'direction']);
-          steps.push({ type: 'turn', angleExpr: a[0], timeoutExpr: a[1] || '1000', params: p, raw: s, guard });
+          steps.push({ type: 'turn', source: 'stupids', angleExpr: a[0], timeoutExpr: a[1] || '1000', params: p, raw: s, guard });
         } else if (fn === 'swing' && a.length >= 2) {
           const p = parseStructParams(a[3], ['maxSpeed', 'minSpeed', 'early_exit', 'direction']);
-          steps.push({ type: 'swing', angleExpr: a[0], lock: parseLockSide(a[1]), timeoutExpr: a[2] || '1000', params: p, raw: s, guard });
+          steps.push({ type: 'swing', source: 'stupids', angleExpr: a[0], lock: parseLockSide(a[1]), timeoutExpr: a[2] || '1000', params: p, raw: s, guard });
         } else if (fn === 'set_target_heading' && a.length >= 1) {
-          steps.push({ type: 'set_target_heading', angleExpr: a[0], raw: s, guard });
+          steps.push({ type: 'set_target_heading', source: 'stupids', angleExpr: a[0], raw: s, guard });
         } else if (fn === 'set_pose' && a.length >= 3) {
-          steps.push({ type: 'set_pose', xExpr: a[0], yExpr: a[1], tExpr: a[2], raw: s, guard });
+          steps.push({ type: 'set_pose', source: 'stupids', xExpr: a[0], yExpr: a[1], tExpr: a[2], raw: s, guard });
         } else if (fn === 'xPose' && a.length >= 3) {
-          steps.push({ type: 'move_to_pose', xExpr: a[0], yExpr: a[1], tExpr: a[2], timeoutExpr: a[4] || '1500', params: { maxSpeed: a[3] || '127', lead: '0.2' }, raw: s, guard });
+          steps.push({ type: 'move_to_pose', source: 'stupids', xExpr: a[0], yExpr: a[1], tExpr: a[2], timeoutExpr: a[4] || '1500', params: { maxSpeed: a[3] || '127', lead: '0.2' }, raw: s, guard });
         } else if (fn === 'waitUntilDone' || fn === 'waitUntil' || fn === 'waitUntilAngle' || fn === 'cancel_movement' || fn === 'force_idle' || fn === 'reset_pid') {
-          steps.push({ type: 'noop_chassis', fn: 'stuPID.' + fn, raw: s, guard });
+          steps.push({ type: 'noop_chassis', source: 'stupids', fn: 'stuPID.' + fn, raw: s, guard });
         } else {
           ignored.push(s);
         }
@@ -3955,32 +3958,32 @@ void myFirstAuton() {
         const a = call.args;
         if (fn === 'moveToPose' && a.length >= 4) {
           const p = parseStructParams(a[4], ['forwards', 'horizontalDrift', 'lead', 'maxSpeed', 'minSpeed', 'earlyExitRange']);
-          steps.push({ type: 'move_to_pose', xExpr: a[0], yExpr: a[1], tExpr: a[2], timeoutExpr: a[3], params: p, raw: s, guard });
+          steps.push({ type: 'move_to_pose', source: 'lemlib', xExpr: a[0], yExpr: a[1], tExpr: a[2], timeoutExpr: a[3], params: p, raw: s, guard });
         } else if (fn === 'moveToPoint' && a.length >= 3) {
           const p = parseStructParams(a[3], ['forwards', 'maxSpeed', 'minSpeed', 'earlyExitRange']);
-          steps.push({ type: 'move_to_point', xExpr: a[0], yExpr: a[1], timeoutExpr: a[2], params: p, raw: s, guard });
+          steps.push({ type: 'move_to_point', source: 'lemlib', xExpr: a[0], yExpr: a[1], timeoutExpr: a[2], params: p, raw: s, guard });
         } else if (fn === 'turnToHeading' && a.length >= 2) {
           const p = parseStructParams(a[2], ['direction', 'maxSpeed', 'minSpeed', 'earlyExitRange']);
-          steps.push({ type: 'turn', angleExpr: a[0], timeoutExpr: a[1], params: p, raw: s, guard });
+          steps.push({ type: 'turn', source: 'lemlib', angleExpr: a[0], timeoutExpr: a[1], params: p, raw: s, guard });
         } else if (fn === 'turnToPoint' && a.length >= 3) {
           const p = parseStructParams(a[3], ['forwards', 'direction', 'maxSpeed', 'minSpeed', 'earlyExitRange']);
-          steps.push({ type: 'turn_to_point', xExpr: a[0], yExpr: a[1], timeoutExpr: a[2], params: p, raw: s, guard });
+          steps.push({ type: 'turn_to_point', source: 'lemlib', xExpr: a[0], yExpr: a[1], timeoutExpr: a[2], params: p, raw: s, guard });
         } else if (fn === 'swingToHeading' && a.length >= 3) {
           const p = parseStructParams(a[3], ['direction', 'maxSpeed', 'minSpeed', 'earlyExitRange']);
-          steps.push({ type: 'swing', angleExpr: a[0], lock: parseLockSide(a[1]), timeoutExpr: a[2], params: p, raw: s, guard });
+          steps.push({ type: 'swing', source: 'lemlib', angleExpr: a[0], lock: parseLockSide(a[1]), timeoutExpr: a[2], params: p, raw: s, guard });
         } else if (fn === 'swingToPoint' && a.length >= 4) {
           const p = parseStructParams(a[4], ['forwards', 'direction', 'maxSpeed', 'minSpeed', 'earlyExitRange']);
-          steps.push({ type: 'swing_to_point', xExpr: a[0], yExpr: a[1], lock: parseLockSide(a[2]), timeoutExpr: a[3], params: p, raw: s, guard });
+          steps.push({ type: 'swing_to_point', source: 'lemlib', xExpr: a[0], yExpr: a[1], lock: parseLockSide(a[2]), timeoutExpr: a[3], params: p, raw: s, guard });
         } else if (fn === 'setPose' && a.length >= 3) {
-          steps.push({ type: 'set_pose', xExpr: a[0], yExpr: a[1], tExpr: a[2], raw: s, guard });
+          steps.push({ type: 'set_pose', source: 'lemlib', xExpr: a[0], yExpr: a[1], tExpr: a[2], raw: s, guard });
         } else if (fn === 'tank' && a.length >= 2) {
-          steps.push({ type: 'tank', lExpr: a[0], rExpr: a[1], raw: s, guard });
+          steps.push({ type: 'tank', source: 'lemlib', lExpr: a[0], rExpr: a[1], raw: s, guard });
         } else if (fn === 'arcade' && a.length >= 2) {
-          steps.push({ type: 'arcade', thExpr: a[0], tuExpr: a[1], raw: s, guard });
+          steps.push({ type: 'arcade', source: 'lemlib', thExpr: a[0], tuExpr: a[1], raw: s, guard });
         } else if (fn === 'cancelMotion' || fn === 'cancelAllMotions') {
-          steps.push({ type: 'cancel_tank', raw: s, guard });
+          steps.push({ type: 'cancel_tank', source: 'lemlib', raw: s, guard });
         } else {
-          steps.push({ type: 'noop_chassis', fn: 'chassis.' + fn, raw: s, guard });
+          steps.push({ type: 'noop_chassis', source: 'lemlib', fn: 'chassis.' + fn, raw: s, guard });
         }
         continue;
       }
@@ -4105,6 +4108,28 @@ void myFirstAuton() {
     };
   }
 
+  // Resolve early_exit / earlyExitRange + minSpeed faithfully to StuDrive & LemLib
+  function resolveEarlyExit(step, ctx) {
+    const p = step.params || {};
+    const isLemLib = step.source === 'lemlib';
+    const rawEe = p.early_exit != null ? evalStuExpr(p.early_exit, ctx).val
+      : (p.earlyExitRange != null ? evalStuExpr(p.earlyExitRange, ctx).val : 0);
+    const earlyExit = Math.max(0, Number.isFinite(rawEe) ? rawEe : 0);
+    const rawMin = p.minSpeed != null ? evalStuExpr(p.minSpeed, ctx).val : 0;
+    const minSpeed = Math.max(0, Number.isFinite(rawMin) ? rawMin : 0);
+    const needsMinSpeedWarn = isLemLib && earlyExit > 0 && minSpeed <= 0;
+    const active = earlyExit > 0 && (!isLemLib || minSpeed > 0);
+    return { earlyExit, minSpeed, active, isLemLib, needsMinSpeedWarn };
+  }
+
+  function motionEase(t, carryIn, carryOut) {
+    const x = clamp(t, 0, 1);
+    if (carryIn && carryOut) return x;
+    if (!carryIn && carryOut) return x * x * (2 - x);       // smooth start, exits moving at speed
+    if (carryIn && !carryOut) return x * (1 + x - x * x);   // enters at speed, brakes smoothly to 0
+    return x * x * (3 - 2 * x);                             // normal smooth start & full stop
+  }
+
   // Dry-run parser output to draw the planned path preview on the floor
   function rebuildAutonPreview() {
     const codeEl = document.getElementById('autonCode');
@@ -4124,12 +4149,14 @@ void myFirstAuton() {
       tankCmd: null
     };
     const path = [{ x: st.x, y: st.y }];
+    const eePts = [];
     const half = ROBOT_SIZE_IN / 2;
 
-    const syncTrue = () => {
+    const syncTrue = (markEarlyExit) => {
       const fp = odomToField(sim.odom.x, sim.odom.y, sim.odom.theta, sim.origin);
       sim.truePose = { x: clamp(fp.x, half, FIELD_IN - half), y: clamp(fp.y, half, FIELD_IN - half), angle: fp.angle };
       path.push({ x: sim.truePose.x, y: sim.truePose.y });
+      if (markEarlyExit) eePts.push({ x: sim.truePose.x, y: sim.truePose.y });
     };
 
     for (const step of parsed.steps) {
@@ -4138,26 +4165,45 @@ void myFirstAuton() {
         if (step.guard.negate ? ok : !ok) continue;
       }
       const ctx = createRuntimeContext(sim, false);
+      const ee = resolveEarlyExit(step, ctx);
+      step._eeBadge = ee.active ? 'early_exit' : (ee.needsMinSpeedWarn ? 'need_min' : '');
+
       if (step.type === 'drive') {
         const d = evalStuExpr(step.distExpr, ctx).val;
         const h = (sim.targetHeading != null && Math.abs(wrapAngle180(sim.targetHeading - sim.odom.theta)) <= 10)
           ? sim.targetHeading : sim.odom.theta;
         sim.targetHeading = null;
+        if (ee.active && ee.earlyExit >= Math.abs(d) && Math.abs(d) > 1e-6) {
+          eePts.push({ x: sim.truePose.x, y: sim.truePose.y });
+          continue;
+        }
         const rad = (h * Math.PI) / 180;
         sim.odom.x += Math.sin(rad) * d;
         sim.odom.y += Math.cos(rad) * d;
         sim.odom.theta = h;
-        syncTrue();
+        syncTrue(ee.active);
       } else if (step.type === 'turn') {
         sim.targetHeading = null;
-        sim.odom.theta = evalStuExpr(step.angleExpr, ctx).val;
-        syncTrue();
+        const tAng = evalStuExpr(step.angleExpr, ctx).val;
+        let dAng = computeTurnDelta(sim.odom.theta, tAng, parseDirVal(step.params && step.params.direction));
+        if (ee.active) {
+          if (ee.earlyExit >= Math.abs(dAng)) { eePts.push({ x: sim.truePose.x, y: sim.truePose.y }); continue; }
+          if (ee.isLemLib) dAng = Math.sign(dAng) * (Math.abs(dAng) - ee.earlyExit);
+        }
+        sim.odom.theta += dAng;
+        syncTrue(ee.active);
       } else if (step.type === 'turn_to_point') {
         sim.targetHeading = null;
         const tx = evalStuExpr(step.xExpr, ctx).val, ty = evalStuExpr(step.yExpr, ctx).val;
         const fw = parseBoolVal(step.params.forwards, true);
-        sim.odom.theta = (Math.atan2(tx - sim.odom.x, ty - sim.odom.y) * 180) / Math.PI + (fw ? 0 : 180);
-        syncTrue();
+        const tAng = (Math.atan2(tx - sim.odom.x, ty - sim.odom.y) * 180) / Math.PI + (fw ? 0 : 180);
+        let dAng = computeTurnDelta(sim.odom.theta, tAng, parseDirVal(step.params && step.params.direction));
+        if (ee.active) {
+          if (ee.earlyExit >= Math.abs(dAng)) { eePts.push({ x: sim.truePose.x, y: sim.truePose.y }); continue; }
+          if (ee.isLemLib) dAng = Math.sign(dAng) * (Math.abs(dAng) - ee.earlyExit);
+        }
+        sim.odom.theta += dAng;
+        syncTrue(ee.active);
       } else if (step.type === 'swing' || step.type === 'swing_to_point') {
         sim.targetHeading = null;
         let tAng = 0;
@@ -4168,7 +4214,11 @@ void myFirstAuton() {
           const fw = parseBoolVal(step.params.forwards, true);
           tAng = (Math.atan2(tx - sim.odom.x, ty - sim.odom.y) * 180) / Math.PI + (fw ? 0 : 180);
         }
-        const dAng = computeTurnDelta(sim.odom.theta, tAng, parseDirVal(step.params.direction));
+        let dAng = computeTurnDelta(sim.odom.theta, tAng, parseDirVal(step.params.direction));
+        if (ee.active) {
+          if (ee.earlyExit >= Math.abs(dAng)) { eePts.push({ x: sim.truePose.x, y: sim.truePose.y }); continue; }
+          if (ee.isLemLib) dAng = Math.sign(dAng) * (Math.abs(dAng) - ee.earlyExit);
+        }
         const rPivot = 6.5;
         const sign = step.lock === 'right' ? 1 : -1;
         const r0 = (sim.odom.theta * Math.PI) / 180;
@@ -4185,8 +4235,8 @@ void myFirstAuton() {
         const rEnd = ((sim.odom.theta + dAng) * Math.PI) / 180;
         sim.odom.x = pivX - sign * rPivot * Math.cos(rEnd);
         sim.odom.y = pivY + sign * rPivot * Math.sin(rEnd);
-        sim.odom.theta = tAng;
-        syncTrue();
+        sim.odom.theta += dAng;
+        syncTrue(ee.active);
       } else if (step.type === 'move_to_pose') {
         sim.targetHeading = null;
         const tx = evalStuExpr(step.xExpr, ctx).val;
@@ -4197,30 +4247,42 @@ void myFirstAuton() {
         const sgn = fw ? 1 : -1;
         const x0 = sim.odom.x, y0 = sim.odom.y, t0 = sim.odom.theta;
         const dist = Math.hypot(tx - x0, ty - y0);
+        if (ee.active && ee.earlyExit >= dist && dist > 0.1) { eePts.push({ x: sim.truePose.x, y: sim.truePose.y }); continue; }
+        const exitU = (ee.active && dist > 0.5) ? clamp((dist - ee.earlyExit) / dist, 0.12, 0.98) : 1.0;
         const handle = dist * clamp(lead * 0.65, 0.15, 0.55);
         const p1x = x0 + sgn * Math.sin((t0 * Math.PI) / 180) * handle;
         const p1y = y0 + sgn * Math.cos((t0 * Math.PI) / 180) * handle;
         const p2x = tx - sgn * Math.sin((tt * Math.PI) / 180) * handle;
         const p2y = ty - sgn * Math.cos((tt * Math.PI) / 180) * handle;
+        let endBx = tx, endBy = ty, endTang = tt;
         for (let k = 1; k <= 12; k++) {
-          const u = k / 12, om = 1 - u;
+          const u = (k / 12) * exitU, om = 1 - u;
           const bx = om*om*om*x0 + 3*om*om*u*p1x + 3*om*u*u*p2x + u*u*u*tx;
           const by = om*om*om*y0 + 3*om*om*u*p1y + 3*om*u*u*p2y + u*u*u*ty;
-          const fp = odomToField(bx, by, tt, sim.origin);
+          const dbx = 3*om*om*(p1x - x0) + 6*om*u*(p2x - p1x) + 3*u*u*(tx - p2x);
+          const dby = 3*om*om*(p1y - y0) + 6*om*u*(p2y - p1y) + 3*u*u*(ty - p2y);
+          endBx = bx; endBy = by;
+          if (u < 0.96 && Math.hypot(dbx, dby) > 0.2) endTang = (Math.atan2(sgn * dbx, sgn * dby) * 180) / Math.PI;
+          else endTang = tt;
+          const fp = odomToField(bx, by, endTang, sim.origin);
           path.push({ x: clamp(fp.x, half, FIELD_IN - half), y: clamp(fp.y, half, FIELD_IN - half) });
         }
-        sim.odom.x = tx; sim.odom.y = ty; sim.odom.theta = tt;
-        syncTrue();
+        sim.odom.x = endBx; sim.odom.y = endBy; sim.odom.theta = endTang;
+        syncTrue(ee.active);
       } else if (step.type === 'move_to_point') {
         sim.targetHeading = null;
         const tx = evalStuExpr(step.xExpr, ctx).val;
         const ty = evalStuExpr(step.yExpr, ctx).val;
         const fw = parseBoolVal(step.params.forwards, true);
-        if (Math.hypot(tx - sim.odom.x, ty - sim.odom.y) > 0.3) {
+        const dist = Math.hypot(tx - sim.odom.x, ty - sim.odom.y);
+        if (ee.active && ee.earlyExit >= dist && dist > 0.1) { eePts.push({ x: sim.truePose.x, y: sim.truePose.y }); continue; }
+        const exitRatio = (ee.active && dist > 0.5) ? clamp((dist - ee.earlyExit) / dist, 0.12, 0.98) : 1.0;
+        if (dist > 0.3) {
           sim.odom.theta = (Math.atan2(tx - sim.odom.x, ty - sim.odom.y) * 180) / Math.PI + (fw ? 0 : 180);
         }
-        sim.odom.x = tx; sim.odom.y = ty;
-        syncTrue();
+        sim.odom.x += (tx - sim.odom.x) * exitRatio;
+        sim.odom.y += (ty - sim.odom.y) * exitRatio;
+        syncTrue(ee.active);
       } else if (step.type === 'set_target_heading') {
         sim.targetHeading = evalStuExpr(step.angleExpr, ctx).val;
       } else if (step.type === 'set_max_mod') {
@@ -4268,6 +4330,7 @@ void myFirstAuton() {
     }
 
     auton.previewPath = path;
+    auton.earlyExitPts = eePts;
     renderAutonStepsList();
   }
 
@@ -4289,7 +4352,10 @@ void myFirstAuton() {
       auton.steps.forEach((st, idx) => {
         const row = document.createElement('div');
         row.className = 'auton-step' + (idx === auton.stepIdx && auton.playing ? ' active' : (idx < auton.stepIdx ? ' done' : ''));
-        row.innerHTML = `<span class="auton-step-idx">${idx + 1}</span><span class="auton-step-txt" title="${st.raw.replace(/"/g, '&quot;')}">${st.raw.replace(/</g, '&lt;')}</span>`;
+        const badge = st._eeBadge === 'early_exit'
+          ? '<span class="chip chip-warn" style="font-size:9.5px;padding:1px 5px;flex-shrink:0;">⚡EE</span>'
+          : (st._eeBadge === 'need_min' ? '<span class="chip chip-err" style="font-size:9.5px;padding:1px 5px;flex-shrink:0;" title="LemLib 的 earlyExitRange 必須配合 minSpeed > 0 先會生效">需minSpeed</span>' : '');
+        row.innerHTML = `<span class="auton-step-idx">${idx + 1}</span><span class="auton-step-txt" title="${st.raw.replace(/"/g, '&quot;')}">${st.raw.replace(/</g, '&lt;')}</span>${badge}`;
         listEl.appendChild(row);
       });
     }
@@ -4373,6 +4439,8 @@ void myFirstAuton() {
     auton.vars = {};
     auton.tankCmd = null;
     auton.stepIdx = -1;
+    auton.carryIn = false;
+    auton.elapsedSec = 0;
     auton.beams = [];
     auton.wallFlash = null;
     auton.lastDistSummary = null;
@@ -4407,7 +4475,8 @@ void myFirstAuton() {
         auton.playing = false;
         auton.paused = false;
         auton.activeMotion = null;
-        auton.statusText = `模擬完成（共 ${auton.steps.length} 個底盤指令，略過 ${auton.ignored.length} 行）`;
+        auton.carryIn = false;
+        auton.statusText = `模擬完成 · ⏱ ${auton.elapsedSec.toFixed(2)}s（${auton.steps.length} 指令，略過 ${auton.ignored.length} 行）`;
         renderAutonStepsList();
         renderAll();
         return false;
@@ -4499,10 +4568,21 @@ void myFirstAuton() {
 
       // Animated steps
       const maxSpeedFactor = clamp((parseFloat(step.params && step.params.maxSpeed) || 127) / 127, 0.2, 1.0);
+      const ee = resolveEarlyExit(step, ctx);
+      const carryIn = auton.carryIn;
+      const carryOut = ee.active;
+      const minBoost = ee.active ? clamp(ee.minSpeed / 127, 0.35, 1.0) : 0;
+      const effSpeed = ee.active ? Math.max(maxSpeedFactor, 0.55 + 0.45 * minBoost) : maxSpeedFactor;
+      const settlePad = ee.active ? 0.0 : 0.16;
       const driftScale = auton.driftEnabled ? 1.048 : 1.0;
       const driftLat = auton.driftEnabled ? 0.032 : 0.0;
 
+      if (ee.needsMinSpeedWarn) {
+        auton.lastDistSummary = { ok: false, text: '⚠️ LemLib earlyExitRange 需配 minSpeed > 0' };
+      }
+
       if (step.type === 'delay') {
+        auton.carryIn = false;
         const ms = clamp(evalStuExpr(step.msExpr, ctx).val, 20, 6000);
         if (auton.tankCmd) {
           const avg = (auton.tankCmd.l + auton.tankCmd.r) / 2;
@@ -4512,10 +4592,11 @@ void myFirstAuton() {
             elapsed: 0,
             duration: ms / 1000,
             vLin: (avg / 127) * 42,
-            vAng: (diff / 127) * 180
+            vAng: (diff / 127) * 180,
+            carryIn: false, carryOut: false
           };
         } else {
-          auton.activeMotion = { kind: 'pause', elapsed: 0, duration: ms / 1000 };
+          auton.activeMotion = { kind: 'pause', elapsed: 0, duration: ms / 1000, carryIn: false, carryOut: false };
         }
         return true;
       }
@@ -4525,8 +4606,13 @@ void myFirstAuton() {
         const holdH = (auton.targetHeading != null && Math.abs(wrapAngle180(auton.targetHeading - auton.odom.theta)) <= 10)
           ? auton.targetHeading : auton.odom.theta;
         auton.targetHeading = null;
-        const timeoutS = clamp((evalStuExpr(step.timeoutExpr, ctx).val || 1500) / 1000, 0.15, 6);
-        const dur = clamp(Math.min(timeoutS, Math.abs(dist) / (46 * maxSpeedFactor) + 0.18), 0.16, 4.5);
+        if (ee.active && ee.earlyExit >= Math.abs(dist) && Math.abs(dist) > 1e-6) {
+          auton.carryIn = true;
+          continue;
+        }
+        const timeoutS = clamp((evalStuExpr(step.timeoutExpr, ctx).val || 1500) / 1000, 0.12, 6);
+        const dur = clamp(Math.min(timeoutS, Math.abs(dist) / ((ee.active ? 58 : 46) * effSpeed) + settlePad), 0.1, 4.5);
+        auton.carryIn = carryOut;
         auton.activeMotion = {
           kind: 'drive',
           elapsed: 0,
@@ -4536,7 +4622,8 @@ void myFirstAuton() {
           dist,
           holdH,
           trueDist: dist * driftScale,
-          latDrift: Math.abs(dist) * driftLat
+          latDrift: Math.abs(dist) * driftLat,
+          carryIn, carryOut
         };
         return true;
       }
@@ -4551,15 +4638,21 @@ void myFirstAuton() {
           const fw = parseBoolVal(step.params.forwards, true);
           targetDeg = (Math.atan2(tx - auton.odom.x, ty - auton.odom.y) * 180) / Math.PI + (fw ? 0 : 180);
         }
-        const delta = computeTurnDelta(auton.odom.theta, targetDeg, parseDirVal(step.params && step.params.direction));
-        const dur = clamp(Math.abs(delta) / (230 * maxSpeedFactor) + 0.14, 0.14, 3.0);
+        let delta = computeTurnDelta(auton.odom.theta, targetDeg, parseDirVal(step.params && step.params.direction));
+        if (ee.active) {
+          if (ee.earlyExit >= Math.abs(delta)) { auton.carryIn = true; continue; }
+          if (ee.isLemLib) delta = Math.sign(delta) * (Math.abs(delta) - ee.earlyExit);
+        }
+        const dur = clamp(Math.abs(delta) / ((ee.active ? 290 : 230) * effSpeed) + (ee.active ? 0.0 : 0.14), 0.08, 3.0);
+        auton.carryIn = carryOut;
         auton.activeMotion = {
           kind: 'turn',
           elapsed: 0,
           duration: dur,
           startOdomTheta: auton.odom.theta,
           startTrueAngle: auton.truePose.angle,
-          delta
+          delta,
+          carryIn, carryOut
         };
         return true;
       }
@@ -4574,7 +4667,11 @@ void myFirstAuton() {
           const fw = parseBoolVal(step.params.forwards, true);
           targetDeg = (Math.atan2(tx - auton.odom.x, ty - auton.odom.y) * 180) / Math.PI + (fw ? 0 : 180);
         }
-        const delta = computeTurnDelta(auton.odom.theta, targetDeg, parseDirVal(step.params && step.params.direction));
+        let delta = computeTurnDelta(auton.odom.theta, targetDeg, parseDirVal(step.params && step.params.direction));
+        if (ee.active) {
+          if (ee.earlyExit >= Math.abs(delta)) { auton.carryIn = true; continue; }
+          if (ee.isLemLib) delta = Math.sign(delta) * (Math.abs(delta) - ee.earlyExit);
+        }
         const rPivot = 6.5;
         const sign = step.lock === 'right' ? 1 : -1;
         const r0 = (auton.odom.theta * Math.PI) / 180;
@@ -4584,7 +4681,8 @@ void myFirstAuton() {
         const truePivY = auton.truePose.y + sign * rPivot * Math.cos(f0);
         const odomPivX = auton.odom.x + sign * rPivot * Math.cos(r0);
         const odomPivY = auton.odom.y - sign * rPivot * Math.sin(r0);
-        const dur = clamp(Math.abs(delta) / (180 * maxSpeedFactor) + 0.16, 0.16, 3.2);
+        const dur = clamp(Math.abs(delta) / ((ee.active ? 225 : 180) * effSpeed) + settlePad, 0.1, 3.2);
+        auton.carryIn = carryOut;
         auton.activeMotion = {
           kind: 'swing',
           elapsed: 0,
@@ -4592,7 +4690,8 @@ void myFirstAuton() {
           startOdomTheta: auton.odom.theta,
           startTrueAngle: auton.truePose.angle,
           delta, rPivot, sign,
-          odomPivX, odomPivY, truePivX, truePivY
+          odomPivX, odomPivY, truePivX, truePivY,
+          carryIn, carryOut
         };
         return true;
       }
@@ -4607,19 +4706,23 @@ void myFirstAuton() {
         const sgn = fw ? 1 : -1;
         const x0 = auton.odom.x, y0 = auton.odom.y, t0 = auton.odom.theta;
         const dist = Math.hypot(tx - x0, ty - y0);
+        if (ee.active && ee.earlyExit >= dist && dist > 0.1) { auton.carryIn = true; continue; }
+        const exitU = (ee.active && dist > 0.5) ? clamp((dist - ee.earlyExit) / dist, 0.12, 0.98) : 1.0;
         const handle = dist * clamp(lead * 0.65, 0.15, 0.55);
         const p1x = x0 + sgn * Math.sin((t0 * Math.PI) / 180) * handle;
         const p1y = y0 + sgn * Math.cos((t0 * Math.PI) / 180) * handle;
         const p2x = tx - sgn * Math.sin((tt * Math.PI) / 180) * handle;
         const p2y = ty - sgn * Math.cos((tt * Math.PI) / 180) * handle;
-        const dur = clamp(dist / (40 * maxSpeedFactor) + 0.24, 0.22, 4.5);
+        const dur = clamp((dist * exitU) / ((ee.active ? 52 : 40) * effSpeed) + (ee.active ? 0.0 : 0.24), 0.12, 4.5);
+        auton.carryIn = carryOut;
         auton.activeMotion = {
           kind: 'bezier',
           elapsed: 0,
           duration: dur,
-          x0, y0, t0, p1x, p1y, p2x, p2y, tx, ty, tt, sgn,
+          x0, y0, t0, p1x, p1y, p2x, p2y, tx, ty, tt, sgn, exitU,
           prevOdom: { x: x0, y: y0, theta: t0 },
-          driftScale
+          driftScale,
+          carryIn, carryOut
         };
         return true;
       }
@@ -4630,10 +4733,13 @@ void myFirstAuton() {
         const ty = evalStuExpr(step.yExpr, ctx).val;
         const fw = parseBoolVal(step.params && step.params.forwards, true);
         const dist = Math.hypot(tx - auton.odom.x, ty - auton.odom.y);
+        if (ee.active && ee.earlyExit >= dist && dist > 0.1) { auton.carryIn = true; continue; }
+        const exitRatio = (ee.active && dist > 0.5) ? clamp((dist - ee.earlyExit) / dist, 0.12, 0.98) : 1.0;
         const aimDeg = dist > 0.3 ? ((Math.atan2(tx - auton.odom.x, ty - auton.odom.y) * 180) / Math.PI + (fw ? 0 : 180)) : auton.odom.theta;
         const turnDelta = computeTurnDelta(auton.odom.theta, aimDeg, 'shortest');
-        const turnDur = Math.abs(turnDelta) > 2 ? clamp(Math.abs(turnDelta) / (230 * maxSpeedFactor), 0.08, 1.0) : 0;
-        const driveDur = clamp(dist / (44 * maxSpeedFactor) + 0.14, 0.14, 4.0);
+        const turnDur = Math.abs(turnDelta) > 2 ? clamp(Math.abs(turnDelta) / (230 * effSpeed), 0.06, 1.0) : 0;
+        const driveDur = clamp((dist * exitRatio) / ((ee.active ? 56 : 44) * effSpeed) + settlePad, 0.08, 4.0);
+        auton.carryIn = carryOut;
         auton.activeMotion = {
           kind: 'move_point',
           elapsed: 0,
@@ -4641,10 +4747,13 @@ void myFirstAuton() {
           duration: turnDur + driveDur,
           startOdom: { ...auton.odom },
           startTrue: { ...auton.truePose },
-          tx, ty, aimDeg, turnDelta,
-          dist,
+          tx: auton.odom.x + (tx - auton.odom.x) * exitRatio,
+          ty: auton.odom.y + (ty - auton.odom.y) * exitRatio,
+          aimDeg, turnDelta,
+          dist: dist * exitRatio,
           sgn: fw ? 1 : -1,
-          driftScale
+          driftScale,
+          carryIn, carryOut
         };
         return true;
       }
@@ -4693,8 +4802,9 @@ void myFirstAuton() {
     const m = auton.activeMotion;
     if (m) {
       m.elapsed += dt;
+      auton.elapsedSec += dt;
       const t = m.duration > 0 ? clamp(m.elapsed / m.duration, 0, 1) : 1;
-      const e = smoothstep(t);
+      const e = motionEase(t, !!m.carryIn, !!m.carryOut);
 
       if (m.kind === 'drive') {
         const radO = (m.holdH * Math.PI) / 180;
@@ -4724,13 +4834,14 @@ void myFirstAuton() {
         auton.truePose.angle = normAngle(curF);
         applyAutonRobotPoseToState(true);
       } else if (m.kind === 'bezier') {
-        const om = 1 - e;
-        const bx = om*om*om*m.x0 + 3*om*om*e*m.p1x + 3*om*e*e*m.p2x + e*e*e*m.tx;
-        const by = om*om*om*m.y0 + 3*om*om*e*m.p1y + 3*om*e*e*m.p2y + e*e*e*m.ty;
-        const dbx = 3*om*om*(m.p1x - m.x0) + 6*om*e*(m.p2x - m.p1x) + 3*e*e*(m.tx - m.p2x);
-        const dby = 3*om*om*(m.p1y - m.y0) + 6*om*e*(m.p2y - m.p1y) + 3*e*e*(m.ty - m.p2y);
+        const u = e * (m.exitU || 1);
+        const om = 1 - u;
+        const bx = om*om*om*m.x0 + 3*om*om*u*m.p1x + 3*om*u*u*m.p2x + u*u*u*m.tx;
+        const by = om*om*om*m.y0 + 3*om*om*u*m.p1y + 3*om*u*u*m.p2y + u*u*u*m.ty;
+        const dbx = 3*om*om*(m.p1x - m.x0) + 6*om*u*(m.p2x - m.p1x) + 3*u*u*(m.tx - m.p2x);
+        const dby = 3*om*om*(m.p1y - m.y0) + 6*om*u*(m.p2y - m.p1y) + 3*u*u*(m.ty - m.p2y);
         let tang = m.tt;
-        if (Math.hypot(dbx, dby) > 0.2 && e < 0.96) {
+        if (Math.hypot(dbx, dby) > 0.2 && u < 0.96) {
           tang = (Math.atan2(m.sgn * dbx, m.sgn * dby) * 180) / Math.PI;
         }
         const dOdomX = bx - m.prevOdom.x;
@@ -4752,7 +4863,7 @@ void myFirstAuton() {
           auton.truePose.angle = normAngle(m.startTrue.angle + m.turnDelta * te);
           applyAutonRobotPoseToState(false);
         } else {
-          const de = smoothstep((m.elapsed - m.turnDur) / Math.max(0.01, m.duration - m.turnDur));
+          const de = motionEase((m.elapsed - m.turnDur) / Math.max(0.01, m.duration - m.turnDur), m.turnDur <= 0 && !!m.carryIn, !!m.carryOut);
           auton.odom.theta = m.aimDeg;
           auton.odom.x = m.startOdom.x + (m.tx - m.startOdom.x) * de;
           auton.odom.y = m.startOdom.y + (m.ty - m.startOdom.y) * de;
@@ -4853,6 +4964,17 @@ void myFirstAuton() {
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 1.5;
       ctx.stroke();
+      // Early-exit handoff markers (amber rings along preview path)
+      (auton.earlyExitPts || []).forEach(ep => {
+        const p = project(ep.x, ep.y, 0.45);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.92)';
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      });
       ctx.restore();
     }
 
