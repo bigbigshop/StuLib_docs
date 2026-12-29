@@ -290,7 +290,7 @@ button, select { font-family: inherit; cursor: pointer; }
 .tab-bar {
   flex: 0 0 auto;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 4px;
   padding: 6px 8px;
   background: var(--surface-alt);
@@ -298,14 +298,15 @@ button, select { font-family: inherit; cursor: pointer; }
 }
 
 .tab-btn {
-  min-height: 38px;
+  min-height: 36px;
   border: 1px solid transparent;
   border-radius: 8px;
   background: transparent;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   padding: 4px 2px;
+  white-space: nowrap;
 }
 .tab-btn.active {
   background: var(--surface);
@@ -554,6 +555,119 @@ button, select { font-family: inherit; cursor: pointer; }
 .start-actions .btn { flex: 1 1 auto; }
 .start-note { font-size: 11px; color: var(--muted); line-height: 1.35; }
 
+/* ===== Auton Tab & StuLib Simulator ===== */
+.auton-code {
+  width: 100%;
+  min-height: 138px;
+  max-height: 240px;
+  resize: vertical;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid #334155;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11.5px;
+  line-height: 1.45;
+  tab-size: 2;
+}
+.auton-code:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.auton-bar { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.auton-bar .btn { flex: 1 1 auto; }
+.auton-preset {
+  flex: 1 1 140px;
+  min-width: 0;
+  height: 30px;
+  padding: 0 7px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.auton-telem {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 7px 9px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  font-size: 11px;
+  line-height: 1.4;
+}
+.auton-telem-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.auton-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; font-weight: 700; color: var(--ink); }
+.chip-ok { background: #dcfce7; color: #166534; }
+.chip-err { background: var(--red-soft); color: var(--red-dark); }
+.auton-steps {
+  max-height: 132px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-right: 2px;
+}
+.auton-step {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 11px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.auton-step.active { background: #dbeafe; border-color: var(--accent); color: #1e3a8a; font-weight: 700; }
+.auton-step.done { opacity: 0.62; }
+.auton-step-idx { font-weight: 800; color: var(--muted); min-width: 18px; }
+.auton-step-txt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.auton-ignored {
+  font-size: 10.5px;
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  max-height: 86px;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+  padding: 5px 7px;
+}
+
+/* ===== Saved Boards Modal ===== */
+.save-form { display: flex; gap: 6px; margin-bottom: 10px; }
+.save-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.save-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.save-tools .btn { flex: 1 1 auto; }
+.save-list { display: flex; flex-direction: column; gap: 6px; max-height: 44dvh; overflow-y: auto; }
+.save-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+}
+.save-item-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.save-item-name { font-size: 13px; font-weight: 800; color: var(--ink); word-break: break-word; }
+.save-item-meta { font-size: 11px; color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; }
+.save-item-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+.save-empty { padding: 18px 10px; text-align: center; color: var(--muted); font-size: 12px; border: 1px dashed var(--border); border-radius: var(--radius-sm); }
+
 .phase-select { height: 32px; padding: 0 8px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); font-size: 12px; font-weight: 600; }
 .seg-ctrl { display: inline-flex; border: 1px solid var(--border); border-radius: 7px; overflow: hidden; background: var(--surface); }
 .seg-btn { border: none; background: transparent; padding: 4px 8px; font-size: 11.5px; font-weight: 700; color: var(--muted); min-height: 28px; }
@@ -593,8 +707,8 @@ button, select { font-family: inherit; cursor: pointer; }
   .score-pill { padding: 2px 7px; gap: 4px; }
   .score-lbl { font-size: 11px; }
   .score-num { font-size: 17px; }
-  .top-actions { gap: 4px; }
-  .top-actions .btn { min-height: 31px; padding: 3px 7px; font-size: 11.5px; }
+  .top-actions { gap: 3px; }
+  .top-actions .btn { min-height: 30px; padding: 3px 6px; font-size: 11px; }
 
   .workspace { flex-direction: column; }
   .field-pane { flex: 0 0 44dvh; padding: 4px 6px 2px; }
@@ -603,8 +717,8 @@ button, select { font-family: inherit; cursor: pointer; }
   .cam-btn { min-height: 26px; min-width: 24px; padding: 1px 4px; font-size: 10.5px; }
 
   .control-pane { flex: 1 1 auto; width: 100%; border-left: none; border-top: 1px solid var(--border); }
-  .tab-bar { padding: 4px 6px; }
-  .tab-btn { min-height: 34px; font-size: 12.5px; }
+  .tab-bar { padding: 4px 5px; gap: 3px; }
+  .tab-btn { min-height: 34px; font-size: 11.5px; padding: 2px 3px; }
   .panel-body { padding: 7px 9px 10px; }
   .tab-section.active { gap: 7px; }
 
@@ -675,6 +789,7 @@ button, select { font-family: inherit; cursor: pointer; }
 
     <div class="top-actions">
       <button type="button" class="btn btn-demo" id="btnDemo">示範</button>
+      <button type="button" class="btn" id="btnSaves" title="儲存、讀取及匯出當前局面">存檔</button>
       <button type="button" class="btn btn-danger" id="btnReset">重設</button>
       <button type="button" class="btn" id="btnInfo">說明</button>
     </div>
@@ -721,13 +836,14 @@ button, select { font-family: inherit; cursor: pointer; }
       </div>
     </section>
 
-    <!-- Right / Bottom: Unified 4-Tab Control Pane -->
+    <!-- Right / Bottom: Unified 5-Tab Control Pane -->
     <aside class="control-pane" aria-label="模擬操控欄">
       <nav class="tab-bar" id="tabBar" role="tablist">
         <button type="button" class="tab-btn active" data-tab="robot" role="tab" aria-selected="true">機械人</button>
         <button type="button" class="tab-btn" data-tab="stack" role="tab" aria-selected="false">堆疊</button>
         <button type="button" class="tab-btn" data-tab="toggle" role="tab" aria-selected="false">Toggle</button>
         <button type="button" class="tab-btn" data-tab="score" role="tab" aria-selected="false">分數</button>
+        <button type="button" class="tab-btn" data-tab="auton" role="tab" aria-selected="false">Auton</button>
       </nav>
 
       <div class="panel-body" id="panelBody">
@@ -922,9 +1038,110 @@ button, select { font-family: inherit; cursor: pointer; }
             </div>
           </details>
         </div>
+
+        <!-- TAB 5: STULIB AUTON PLAYER -->
+        <div class="tab-section" data-section="auton">
+          <div class="section-row">
+            <span class="section-label">StuLib 底盤模擬（<span id="autonRobotLbl">紅 1</span>）</span>
+            <span class="chip" id="autonParseChip">就緒</span>
+          </div>
+
+          <div class="auton-bar">
+            <select class="auton-preset" id="autonRobotSel" aria-label="選擇執行 Auton 的機械人">
+              <option value="R1">紅 1 (R1)</option>
+              <option value="R2">紅 2 (R2)</option>
+              <option value="B1">藍 1 (B1)</option>
+              <option value="B2">藍 2 (B2)</option>
+            </select>
+            <select class="auton-preset" id="autonPresetSel" aria-label="載入示範程式">
+              <option value="">載入 StuLib 範例…</option>
+              <option value="hybrid">混合範例（stuPID + LemLib + 距離校正）</option>
+              <option value="dist">貼牆＋距離校正（漂移糾偏示範）</option>
+              <option value="simple">零基礎純 stuPID 範例</option>
+            </select>
+          </div>
+
+          <textarea id="autonCode" class="auton-code" spellcheck="false" placeholder="貼上 StuLib / LemLib Auton 程式碼，例如：&#10;stuPID.drive(24, 1500, {100});&#10;stuPID.turn(90, 1000, {100});&#10;chassis.moveToPose(24, 36, 90, 1800, {.lead = 0.35, .maxSpeed = 120}, false);&#10;chassis.setPose(getRealPose(0, 18, dist_right), 0, chassis.getPose().theta);&#10;// 吸球、升降臂、氣動等非底盤指令會自動無視"></textarea>
+
+          <div class="auton-bar">
+            <button type="button" class="btn btn-sm btn-primary" id="btnAutonPlay">▶ 播放</button>
+            <button type="button" class="btn btn-sm" id="btnAutonPause" disabled>⏸ 暫停</button>
+            <button type="button" class="btn btn-sm btn-danger" id="btnAutonStop" disabled>⏹ 停止</button>
+            <button type="button" class="btn btn-sm" id="btnAutonReset">↺ 回起點</button>
+          </div>
+
+          <div class="auton-bar" style="justify-content:space-between;">
+            <div class="seg-ctrl" id="autonSpeedSeg" aria-label="播放倍速">
+              <button type="button" class="seg-btn" data-spd="0.5">0.5×</button>
+              <button type="button" class="seg-btn active" data-spd="1">1×</button>
+              <button type="button" class="seg-btn" data-spd="2">2×</button>
+              <button type="button" class="seg-btn" data-spd="4">4×</button>
+            </div>
+            <label class="switch-lbl" title="開啟後每步加入輕微里程漂移並顯示青色 Odom 幽靈框，方便測試 getRealPose／wallReset 糾偏">
+              <input type="checkbox" id="chkAutonDrift"> 模擬漂移
+            </label>
+          </div>
+
+          <div class="auton-telem" id="autonTelem">
+            <div class="auton-telem-row">
+              <span id="autonStatusTxt" style="font-weight:700;">按「▶ 播放」從目前起始位模擬移動</span>
+              <span class="chip" id="autonDistBadge" style="display:none;"></span>
+            </div>
+            <div class="auton-telem-row">
+              <span class="auton-mono" id="autonPoseTxt">Odom: (0.0, 0.0, 0.0°)</span>
+              <span class="auton-mono" id="autonTrueTxt">場地: (9.0, 72.0, 0°)</span>
+            </div>
+            <div class="auton-telem-row">
+              <span class="auton-mono" id="autonSensorTxt" title="此機械人目前四個距離感應器到圍牆的實時讀數（可直接用作 golden 參考值）">DIST F:— R:— B:— L:—</span>
+            </div>
+          </div>
+
+          <details class="adv-details" id="autonStepsDetails" open>
+            <summary>
+              <span>解析步驟清單</span>
+              <span class="chip" id="autonIgnoredChip">0 略過</span>
+            </summary>
+            <div class="adv-inner">
+              <div class="auton-steps" id="autonStepsList"></div>
+              <div id="autonIgnoredWrap" style="display:none;">
+                <div style="font-size:10.5px;font-weight:700;color:var(--muted);margin-bottom:3px;">已自動無視的非底盤程式：</div>
+                <div class="auton-ignored" id="autonIgnoredList"></div>
+              </div>
+            </div>
+          </details>
+        </div>
       </div>
     </aside>
   </main>
+</div>
+
+<!-- ===== Saved Boards Modal ===== -->
+<div class="modal-backdrop" id="saveModal" role="dialog" aria-modal="true" aria-labelledby="saveModalTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="saveModalTitle">💾 局面存檔管理（本機儲存）</h2>
+      <button type="button" class="btn btn-sm" id="btnCloseSave">關閉</button>
+    </div>
+
+    <div class="save-form">
+      <input type="text" id="inpBoardName" class="save-input" placeholder="輸入局面名稱（留空自動命名）" maxlength="48">
+      <button type="button" class="btn btn-primary" id="btnSaveBoard">儲存目前局面</button>
+    </div>
+
+    <div class="save-tools">
+      <button type="button" class="btn btn-sm" id="btnExportCurBoard">⬇ 匯出目前局面 (.json)</button>
+      <button type="button" class="btn btn-sm" id="btnImportBoard">⬆ 匯入局面檔 (.json)</button>
+      <button type="button" class="btn btn-sm" id="btnExportAllBoards">📦 匯出全部存檔</button>
+      <input type="file" id="inpImportFile" accept=".json,application/json" style="display:none;">
+    </div>
+
+    <div class="section-row" style="margin-bottom:6px;">
+      <span class="section-label">已儲存局面（localStorage）</span>
+      <span class="chip" id="saveCountChip">0 個存檔</span>
+    </div>
+    <div class="save-list" id="saveList"></div>
+    <p class="start-note" style="margin:8px 0 0;">局面資料保存在此瀏覽器本機 <code>localStorage</code>（含全部機械人、Pin／Cup、Goal 堆疊、Toggle、階段及起始位）；用「匯出」即可下載 JSON 檔備份或分享畀隊友匯入。</p>
+  </div>
 </div>
 
 <!-- ===== Info Modal ===== -->
@@ -951,6 +1168,18 @@ button, select { font-family: inherit; cursor: pointer; }
       <li><strong>SC3 與交替防呆</strong>：空 Goal 須先放 Pin，之後 Pin／Cup 交替堆疊；嵌入 Goal 或 Cup 不透明面不算 visible（0 分）；Cup 0 分。</li>
       <li><strong>Midfield 機械人</strong>：任何部分進入白色菱形 Midfield，每部 8 分。</li>
       <li><strong>庫存與開賽（SG1）</strong>：共 56 Cup、63 Pin（含 Preload 與 Match Load 簡化抽取）；機械人起始位置為符合 SG1 的近似位置。</li>
+    </ul>
+
+    <h3>StuLib Auton 模擬與距離校正</h3>
+    <ul>
+      <li>切換至 <strong>Auton</strong> 分頁貼上 StuLib／LemLib C++ 自動程式（支援 <code>stuPID.drive</code>／<code>turn</code>／<code>swing</code>／<code>set_target_heading</code>／<code>set_pose</code>、<code>chassis.moveToPose</code>／<code>moveToPoint</code>／<code>turnToHeading</code>／<code>turnToPoint</code>／<code>swingToHeading</code>／<code>swingToPoint</code>／<code>setPose</code>／<code>tank</code>、<code>wallReset</code>、<code>getRealPose</code>、<code>setMaxModDistance</code>、<code>auto_init_universal</code>、<code>if (distResetOk(...))</code> 與 <code>pros::delay</code>）。</li>
+      <li>系統會<strong>自動無視</strong>底盤以外的程式（例如 <code>roll.move</code>、<code>hook.toggle</code>、<code>armLift.moveTo</code>、<code>setIntakeState</code> 等），並在下方列出略過行數。</li>
+      <li>勾選「模擬漂移」會顯示青色虛線 <strong>Odom 幽靈框</strong>；執行 <code>getRealPose</code> 或 <code>wallReset</code> 時會在 3D 場地射出雷射光量度牆壁距離並即時把 Odom 糾偏回真車位。</li>
+    </ul>
+
+    <h3>局面存檔（本機 localStorage）</h3>
+    <ul>
+      <li>按頂欄「<strong>存檔</strong>」可將當前完整局面儲存在本機瀏覽器、隨時讀取或覆蓋，並支援單檔／全備份 <strong>JSON 匯出與匯入</strong>。</li>
     </ul>
 
     <h3>圖例</h3>
@@ -2098,6 +2327,9 @@ button, select { font-family: inherit; cursor: pointer; }
       });
     }
 
+    // 3b. Auton Planned Preview Path & Odom Ghost Box (when drift visible)
+    drawAutonFloorOverlays();
+
     // 4. Depth-Sorted 3D Renderables (Loaders, Goals+Stacks, Loose Pieces/Groups, Robots)
     const drawList = [];
 
@@ -2220,6 +2452,7 @@ button, select { font-family: inherit; cursor: pointer; }
     // 5. Front Perimeter Walls (translucent in 3D so nothing is hidden) + 4 Wall-Top Toggles
     drawPerimeterWalls('front');
     drawToggles3D();
+    drawAutonAirOverlays();
 
     ctx.restore();
   }
@@ -2388,6 +2621,7 @@ button, select { font-family: inherit; cursor: pointer; }
     document.getElementById('btnPopTop').disabled = curStack.length === 0;
 
     const stackList = document.getElementById('stackList');
+    updateAutonTelemetryUI();
     stackList.innerHTML = '';
     if (curStack.length === 0) {
       stackList.innerHTML = '<div class="stack-empty">目前為空，請先加入 Pin（無 Pin 不能放 Cup）</div>';
@@ -2754,6 +2988,7 @@ button, select { font-family: inherit; cursor: pointer; }
   }
 
   function runDemoScoring() {
+    stopAutonPlayback(false);
     state = buildInitialState(true);
     ui.phase = 'driver';
     ui.includeAutoBonus = false;
@@ -2775,6 +3010,7 @@ button, select { font-family: inherit; cursor: pointer; }
   }
 
   function resetAll() {
+    stopAutonPlayback(false);
     state = buildInitialState();
     ui.selectedRobotId = 'R1';
     ui.selectedGoalId = 'g_r1_neutral';
@@ -2918,6 +3154,7 @@ button, select { font-family: inherit; cursor: pointer; }
     const ground = screenToField(sx, sy, 0);
 
     if (hit.kind === 'robot') {
+      stopAutonPlayback(false);
       ui.selectedRobotId = hit.id;
       const r = state.robots[hit.id];
       drag = { type: 'robot', id: hit.id, pointerId: e.pointerId, offX: r.x - ground.x, offY: r.y - ground.y };
@@ -3196,9 +3433,1785 @@ button, select { font-family: inherit; cursor: pointer; }
   document.getElementById('btnCloseInfo').addEventListener('click', () => infoModal.classList.remove('open'));
   infoModal.addEventListener('click', e => { if (e.target === infoModal) infoModal.classList.remove('open'); });
 
+  // =====================================================================
+  // ===== Feature 1: StuLib Auton Movement Player + Distance Reset ======
+  // =====================================================================
+  const AUTON_CODE_KEY = 'override-sim-auton-code-v1';
+  const SENSOR_MOUNT_DEG = { dist_front: 0, dist_right: 90, dist_back: 180, dist_left: 270 };
+  const SENSOR_SHORT = { dist_front: 'F', dist_right: 'R', dist_back: 'B', dist_left: 'L' };
+
+  const AUTON_PRESETS = {
+    hybrid: `// StuLib 混合實戰範例（非底盤指令會自動無視）
+void myHybridAuton() {
+  roll.move(127);                       // 非底盤：自動無視
+  stuPID.drive(28, 1200, {100});
+  armLift.moveTo("mid", true);          // 非底盤：自動無視
+  stuPID.turn(90, 800, {100});
+
+  // LemLib 曲線走位（Odom 座標：+X 右、+Y 前）
+  chassis.moveToPose(26, 48, 90, 1500, {.lead = 0.35, .maxSpeed = 115}, false);
+  hook.toggle();                        // 非底盤：自動無視
+  pros::delay(250);
+
+  // 鎖實右輪 Swing 到 180°，再貼牆校正＋距離校正
+  stuPID.swing(180, LockSide::Right, 900, {100});
+  stuPID.drive(34, 1400, {95});
+  wallReset('x', 45, 180, 900);
+  chassis.setPose(getRealPose(20, 43.0, dist_left), 0, chassis.getPose().theta);
+
+  // 倒車退回中場
+  stuPID.drive(-28, 1200, {95});
+  roll.move(0);                         // 非底盤：自動無視
+}`,
+    dist: `// 建議勾選「模擬漂移」觀看青色 Odom 幽靈框如何被雷射糾偏！
+void distResetDemo() {
+  setMaxModDistance(8);
+  stuPID.drive(24, 1100, {100});
+  stuPID.turn(90, 800, {100});
+  stuPID.drive(30, 1200, {100});
+  pros::delay(200);
+
+  // 停定後雙方向距離感應器自動判斷 side 並 Reset Odom
+  double realX = getRealPose(30.0, 33.0, dist_front);
+  double realY = getRealPose(24.0, 24.0, dist_right);
+  if (distResetOk(dist_front)) {
+    chassis.setPose(realX, realY, chassis.getPose().theta);
+  }
+  pros::delay(300);
+
+  // 校正後精準曲線駛入中場
+  chassis.moveToPose(0, 63, 0, 1600, {.lead = 0.30, .maxSpeed = 110}, false);
+}`,
+    simple: `// 零基礎純 stuPID 範例（無 Odometry、無 Distance）
+void myFirstAuton() {
+  roll.move(127);
+  stuPID.drive(24, 1500, {90});
+  pros::delay(300);
+  stuPID.turn(90, 1000, {100});
+  stuPID.drive(18, 1200, {85});
+  hook.toggle();
+  pros::delay(250);
+  stuPID.swing(0, LockSide::Left, 900, {100});
+  stuPID.drive(20, 1200, {95});
+  roll.move(0);
+}`
+  };
+
+  const auton = {
+    robotId: 'R1',
+    speed: 1,
+    driftEnabled: false,
+    playing: false,
+    paused: false,
+    rafId: null,
+    lastTs: 0,
+    steps: [],
+    ignored: [],
+    stepIdx: -1,
+    activeMotion: null,
+    origin: { x: 9, y: 72, angle: 0 },
+    odom: { x: 0, y: 0, theta: 0 },
+    truePose: { x: 9, y: 72, angle: 0 },
+    targetHeading: null,
+    maxModDistance: 6.0,
+    lastDistRes: { dist_front: null, dist_right: null, dist_back: null, dist_left: null },
+    vars: {},
+    tankCmd: null,
+    previewPath: [],
+    beams: [],
+    wallFlash: null,
+    statusText: '按「▶ 播放」從目前起始位模擬移動',
+    lastDistSummary: null
+  };
+
+  function wrapAngle180(deg) {
+    let a = ((deg + 180) % 360 + 360) % 360 - 180;
+    return a;
+  }
+
+  function computeTurnDelta(fromDeg, toDeg, dir) {
+    let d = wrapAngle180(toDeg - fromDeg);
+    if (dir === 'cw') {
+      d = ((toDeg - fromDeg) % 360 + 360) % 360;
+      if (d < 0.01) d = 0;
+    } else if (dir === 'ccw') {
+      d = -(((fromDeg - toDeg) % 360 + 360) % 360);
+      if (Math.abs(d) < 0.01) d = 0;
+    }
+    return d;
+  }
+
+  // Odom (0° = +Y_odom = initial robot forward, +90° = +X_odom = clockwise right) -> Field (0..144)
+  function odomToField(ox, oy, otheta, origin) {
+    const rad = (origin.angle * Math.PI) / 180;
+    const fx0 = Math.cos(rad), fy0 = Math.sin(rad);      // +Y_odom direction in field
+    const rx0 = -Math.sin(rad), ry0 = Math.cos(rad);     // +X_odom direction in field
+    return {
+      x: origin.x + ox * rx0 + oy * fx0,
+      y: origin.y + ox * ry0 + oy * fy0,
+      angle: normAngle(origin.angle + otheta)
+    };
+  }
+
+  function fieldToOdom(fx, fy, fangle, origin) {
+    const rad = (origin.angle * Math.PI) / 180;
+    const fx0 = Math.cos(rad), fy0 = Math.sin(rad);
+    const rx0 = -Math.sin(rad), ry0 = Math.cos(rad);
+    const dx = fx - origin.x, dy = fy - origin.y;
+    return {
+      x: dx * rx0 + dy * ry0,
+      y: dx * fx0 + dy * fy0,
+      theta: wrapAngle180(fangle - origin.angle)
+    };
+  }
+
+  function reanchorOriginFromTrue(truePose, ox, oy, otheta) {
+    const newOriginAngle = normAngle(truePose.angle - otheta);
+    const rad = (newOriginAngle * Math.PI) / 180;
+    const fx0 = Math.cos(rad), fy0 = Math.sin(rad);
+    const rx0 = -Math.sin(rad), ry0 = Math.cos(rad);
+    return {
+      x: truePose.x - (ox * rx0 + oy * fx0),
+      y: truePose.y - (ox * ry0 + oy * fy0),
+      angle: newOriginAngle
+    };
+  }
+
+  // Raycast from robot perimeter (9" from center) along mountDeg to 144"x144" field wall
+  function raycastWallFromRobot(rx, ry, rangle, mountDeg) {
+    const rad = ((rangle + mountDeg) * Math.PI) / 180;
+    const dx = Math.cos(rad), dy = Math.sin(rad);
+    const half = ROBOT_SIZE_IN / 2;
+    const sx = clamp(rx + dx * half, 0, FIELD_IN);
+    const sy = clamp(ry + dy * half, 0, FIELD_IN);
+    let bestT = Infinity;
+    let wallName = '';
+    if (dx > 1e-6) {
+      const t = (FIELD_IN - sx) / dx;
+      if (t >= -1e-4 && t < bestT) { bestT = Math.max(0, t); wallName = 'E'; }
+    } else if (dx < -1e-6) {
+      const t = (0 - sx) / dx;
+      if (t >= -1e-4 && t < bestT) { bestT = Math.max(0, t); wallName = 'W'; }
+    }
+    if (dy > 1e-6) {
+      const t = (FIELD_IN - sy) / dy;
+      if (t >= -1e-4 && t < bestT) { bestT = Math.max(0, t); wallName = 'S'; }
+    } else if (dy < -1e-6) {
+      const t = (0 - sy) / dy;
+      if (t >= -1e-4 && t < bestT) { bestT = Math.max(0, t); wallName = 'N'; }
+    }
+    if (!Number.isFinite(bestT)) bestT = 0;
+    return {
+      actual: bestT,
+      sx, sy,
+      hx: clamp(sx + dx * bestT, 0, FIELD_IN),
+      hy: clamp(sy + dy * bestT, 0, FIELD_IN),
+      wall: wallName
+    };
+  }
+
+  // Exact port of include/stulib/stu_compat/dist_math.hpp :: dist_fix()
+  function distAutoSide(beamDeg) {
+    if (!Number.isFinite(beamDeg)) return 0;
+    const dir = ((beamDeg % 360) + 360) % 360;
+    const wall = Math.round(dir / 90) % 4; // 0=N, 1=E, 2=S, 3=W
+    return (wall === 0 || wall === 1) ? 1 : -1;
+  }
+
+  function simDistFix(expected, golden, actual, beamDeg, side, maxCorrection) {
+    const out = { result: 'NONE', value: expected, correction: 0, side: 0, actual, golden };
+    if (!Number.isFinite(beamDeg)) { out.result = 'IMU'; return out; }
+    // std::remainder(beamDeg, 90)
+    const skew = beamDeg - 90 * Math.round(beamDeg / 90);
+    if (Math.abs(skew) > 25.0) { out.result = 'SKEW'; return out; }
+    const effSide = (side === 0 || !Number.isFinite(side)) ? distAutoSide(beamDeg) : (side > 0 ? 1 : -1);
+    out.side = effSide;
+    const diff = actual * Math.cos((skew * Math.PI) / 180) - golden;
+    out.correction = -diff * effSide;
+    if (!(Math.abs(diff) <= maxCorrection)) { out.result = 'FAR'; return out; }
+    out.result = 'OK';
+    if (Math.abs(diff) >= 0.25) out.value = expected + out.correction;
+    return out;
+  }
+
+  // --- C++ Statement Splitter & Argument Parser ---
+  function stripCppComments(src) {
+    return src.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/\/\/[^\n]*/g, '');
+  }
+
+  function splitTopLevel(str, sep) {
+    const out = [];
+    let cur = '', dP = 0, dB = 0, dK = 0, inStr = null;
+    for (let i = 0; i < str.length; i++) {
+      const ch = str[i];
+      if (inStr) {
+        cur += ch;
+        if (ch === '\\' && i + 1 < str.length) { cur += str[++i]; continue; }
+        if (ch === inStr) inStr = null;
+        continue;
+      }
+      if (ch === '"' || ch === "'") { inStr = ch; cur += ch; continue; }
+      if (ch === '(') dP++;
+      else if (ch === ')') dP = Math.max(0, dP - 1);
+      else if (ch === '{') dB++;
+      else if (ch === '}') dB = Math.max(0, dB - 1);
+      else if (ch === '[') dK++;
+      else if (ch === ']') dK = Math.max(0, dK - 1);
+      if (ch === sep && dP === 0 && dB === 0 && dK === 0) {
+        out.push(cur.trim());
+        cur = '';
+      } else {
+        cur += ch;
+      }
+    }
+    if (cur.trim()) out.push(cur.trim());
+    return out;
+  }
+
+  function extractCall(stmt, regexPrefix) {
+    const m = stmt.match(regexPrefix);
+    if (!m) return null;
+    const openIdx = m.index + m[0].length - 1;
+    let depth = 0, inStr = null;
+    for (let i = openIdx; i < stmt.length; i++) {
+      const ch = stmt[i];
+      if (inStr) {
+        if (ch === '\\') { i++; continue; }
+        if (ch === inStr) inStr = null;
+        continue;
+      }
+      if (ch === '"' || ch === "'") { inStr = ch; continue; }
+      if (ch === '(') depth++;
+      else if (ch === ')') {
+        depth--;
+        if (depth === 0) {
+          return {
+            match: m,
+            argsRaw: stmt.slice(openIdx + 1, i),
+            args: splitTopLevel(stmt.slice(openIdx + 1, i), ',')
+          };
+        }
+      }
+    }
+    return null;
+  }
+
+  function parseStructParams(raw, positionalKeys) {
+    const obj = {};
+    if (!raw) return obj;
+    const trimmed = raw.trim();
+    if (!trimmed.startsWith('{') || !trimmed.endsWith('}')) return obj;
+    const inner = trimmed.slice(1, -1).trim();
+    if (!inner) return obj;
+    const parts = splitTopLevel(inner, ',');
+    parts.forEach((p, idx) => {
+      const named = p.match(/^\.([a-zA-Z_]\w*)\s*=\s*(.+)$/);
+      if (named) {
+        obj[named[1]] = named[2].trim();
+      } else if (positionalKeys[idx]) {
+        obj[positionalKeys[idx]] = p.trim();
+      }
+    });
+    return obj;
+  }
+
+  function parseBoolVal(s, def) {
+    if (s == null) return def;
+    const t = String(s).trim().toLowerCase();
+    if (t === 'false' || t === '0') return false;
+    if (t === 'true' || t === '1') return true;
+    return def;
+  }
+
+  function parseDirVal(s) {
+    if (!s) return 'shortest';
+    const t = String(s).toUpperCase();
+    if (t.includes('CCW') || t.includes('COUNTER')) return 'ccw';
+    if (t.includes('CW') || t.includes('CLOCKWISE')) return 'cw';
+    return 'shortest';
+  }
+
+  function parseLockSide(s) {
+    const t = String(s || '').toUpperCase();
+    return t.includes('RIGHT') ? 'right' : 'left';
+  }
+
+  function parseStatementsFromCode(code) {
+    const clean = stripCppComments(code || '');
+    const stmts = [];
+    let i = 0;
+    const n = clean.length;
+
+    function readBlockOrStmt(condGuard) {
+      while (i < n && /\s/.test(clean[i])) i++;
+      if (i >= n) return;
+      if (clean[i] === '{') {
+        i++;
+        let depth = 1;
+        let inner = '';
+        while (i < n && depth > 0) {
+          if (clean[i] === '{') depth++;
+          else if (clean[i] === '}') { depth--; if (depth === 0) { i++; break; } }
+          inner += clean[i++];
+        }
+        const sub = parseStatementsFromCode(inner);
+        sub.forEach(s => { s.guard = condGuard || s.guard; stmts.push(s); });
+      } else {
+        let s = '';
+        let dP = 0, dB = 0;
+        while (i < n) {
+          const ch = clean[i++];
+          if (ch === '(') dP++;
+          else if (ch === ')') dP = Math.max(0, dP - 1);
+          else if (ch === '{') dB++;
+          else if (ch === '}') dB = Math.max(0, dB - 1);
+          if (ch === ';' && dP === 0 && dB === 0) break;
+          s += ch;
+        }
+        const t = s.trim();
+        if (t) stmts.push({ raw: t, guard: condGuard || null });
+      }
+    }
+
+    while (i < n) {
+      while (i < n && (/\s/.test(clean[i]) || clean[i] === ';')) i++;
+      if (i >= n) break;
+      // Preprocessor directives
+      if (clean[i] === '#') {
+        while (i < n && clean[i] !== '\n') i++;
+        continue;
+      }
+      // Handle `if (distResetOk(dist_...))`
+      const rest = clean.slice(i);
+      const ifM = rest.match(/^if\s*\(\s*(!?)\s*distResetOk\s*\(\s*(dist_(?:front|right|back|left))\s*\)\s*\)/);
+      if (ifM) {
+        i += ifM[0].length;
+        readBlockOrStmt({ sensor: ifM[2], negate: ifM[1] === '!' });
+        continue;
+      }
+      // Skip function header like `void myAuton() {` (unwrap body!)
+      const fnM = rest.match(/^(?:(?:static|inline|virtual|extern)\s+)*(?:void|int|double|float|bool)\s+[a-zA-Z_]\w*\s*\([^)]*\)\s*\{/);
+      if (fnM) {
+        i += fnM[0].length - 1;
+        readBlockOrStmt(null);
+        continue;
+      }
+      // Regular statement up to `;` or stray `{` / `}`
+      let cur = '', dP = 0, dB = 0;
+      let hitBrace = false;
+      while (i < n) {
+        const ch = clean[i++];
+        if (ch === '(') dP++;
+        else if (ch === ')') dP = Math.max(0, dP - 1);
+        else if (ch === '{') {
+          if (dP === 0 && dB === 0 && !cur.includes('=')) {
+            hitBrace = true;
+            break;
+          }
+          dB++;
+        } else if (ch === '}') {
+          if (dP === 0 && dB === 0) break;
+          dB = Math.max(0, dB - 1);
+        } else if (ch === ';' && dP === 0 && dB === 0) {
+          break;
+        }
+        cur += ch;
+      }
+      const trimmed = cur.trim();
+      if (hitBrace) {
+        // Unknown control block (e.g. generic if/while/for): record header as ignored and skip/unwrap safely
+        if (trimmed) stmts.push({ raw: trimmed + ' { ... }', guard: null, forceIgnore: true });
+        let depth = 1;
+        while (i < n && depth > 0) {
+          if (clean[i] === '{') depth++;
+          else if (clean[i] === '}') depth--;
+          i++;
+        }
+      } else if (trimmed) {
+        stmts.push({ raw: trimmed, guard: null });
+      }
+    }
+    return stmts;
+  }
+
+  function parseStuLibProgram(code) {
+    const rawStmts = parseStatementsFromCode(code);
+    const steps = [];
+    const ignored = [];
+
+    for (const item of rawStmts) {
+      const s = item.raw.replace(/\s+/g, ' ').trim();
+      if (!s) continue;
+      if (item.forceIgnore) { ignored.push(s); continue; }
+      const guard = item.guard || null;
+
+      // 1. Variable assignment with getRealPose: `double x = getRealPose(...)`
+      const varM = s.match(/^(?:(?:const|auto|double|float|int)\s+)?([a-zA-Z_]\w*)\s*=\s*(getRealPose\s*\([\s\S]+\))$/);
+      if (varM) {
+        steps.push({ type: 'assign_real_pose', varName: varM[1], expr: varM[2], raw: s, guard });
+        continue;
+      }
+
+      // 2. stuPID / ezPID commands
+      let call = extractCall(s, /^(?:stuPID|ezPID)\.(drive|turn|swing|set_target_heading|set_pose|xPose|waitUntilDone|waitUntil|waitUntilAngle|cancel_movement|force_idle|reset_pid)\s*\(/);
+      if (call) {
+        const fn = call.match[1];
+        const a = call.args;
+        if (fn === 'drive' && a.length >= 1) {
+          const p = parseStructParams(a[2], ['maxSpeed', 'minSpeed', 'early_exit', 'direction']);
+          steps.push({ type: 'drive', distExpr: a[0], timeoutExpr: a[1] || '1500', params: p, raw: s, guard });
+        } else if (fn === 'turn' && a.length >= 1) {
+          const p = parseStructParams(a[2], ['maxSpeed', 'minSpeed', 'early_exit', 'direction']);
+          steps.push({ type: 'turn', angleExpr: a[0], timeoutExpr: a[1] || '1000', params: p, raw: s, guard });
+        } else if (fn === 'swing' && a.length >= 2) {
+          const p = parseStructParams(a[3], ['maxSpeed', 'minSpeed', 'early_exit', 'direction']);
+          steps.push({ type: 'swing', angleExpr: a[0], lock: parseLockSide(a[1]), timeoutExpr: a[2] || '1000', params: p, raw: s, guard });
+        } else if (fn === 'set_target_heading' && a.length >= 1) {
+          steps.push({ type: 'set_target_heading', angleExpr: a[0], raw: s, guard });
+        } else if (fn === 'set_pose' && a.length >= 3) {
+          steps.push({ type: 'set_pose', xExpr: a[0], yExpr: a[1], tExpr: a[2], raw: s, guard });
+        } else if (fn === 'xPose' && a.length >= 3) {
+          steps.push({ type: 'move_to_pose', xExpr: a[0], yExpr: a[1], tExpr: a[2], timeoutExpr: a[4] || '1500', params: { maxSpeed: a[3] || '127', lead: '0.2' }, raw: s, guard });
+        } else if (fn === 'waitUntilDone' || fn === 'waitUntil' || fn === 'waitUntilAngle' || fn === 'cancel_movement' || fn === 'force_idle' || fn === 'reset_pid') {
+          steps.push({ type: 'noop_chassis', fn: 'stuPID.' + fn, raw: s, guard });
+        } else {
+          ignored.push(s);
+        }
+        continue;
+      }
+
+      // 3. LemLib chassis commands
+      call = extractCall(s, /^chassis\.(moveToPose|moveToPoint|turnToHeading|turnToPoint|swingToHeading|swingToPoint|setPose|tank|arcade|waitUntilDone|waitUntil|cancelMotion|cancelAllMotions)\s*\(/);
+      if (call) {
+        const fn = call.match[1];
+        const a = call.args;
+        if (fn === 'moveToPose' && a.length >= 4) {
+          const p = parseStructParams(a[4], ['forwards', 'horizontalDrift', 'lead', 'maxSpeed', 'minSpeed', 'earlyExitRange']);
+          steps.push({ type: 'move_to_pose', xExpr: a[0], yExpr: a[1], tExpr: a[2], timeoutExpr: a[3], params: p, raw: s, guard });
+        } else if (fn === 'moveToPoint' && a.length >= 3) {
+          const p = parseStructParams(a[3], ['forwards', 'maxSpeed', 'minSpeed', 'earlyExitRange']);
+          steps.push({ type: 'move_to_point', xExpr: a[0], yExpr: a[1], timeoutExpr: a[2], params: p, raw: s, guard });
+        } else if (fn === 'turnToHeading' && a.length >= 2) {
+          const p = parseStructParams(a[2], ['direction', 'maxSpeed', 'minSpeed', 'earlyExitRange']);
+          steps.push({ type: 'turn', angleExpr: a[0], timeoutExpr: a[1], params: p, raw: s, guard });
+        } else if (fn === 'turnToPoint' && a.length >= 3) {
+          const p = parseStructParams(a[3], ['forwards', 'direction', 'maxSpeed', 'minSpeed', 'earlyExitRange']);
+          steps.push({ type: 'turn_to_point', xExpr: a[0], yExpr: a[1], timeoutExpr: a[2], params: p, raw: s, guard });
+        } else if (fn === 'swingToHeading' && a.length >= 3) {
+          const p = parseStructParams(a[3], ['direction', 'maxSpeed', 'minSpeed', 'earlyExitRange']);
+          steps.push({ type: 'swing', angleExpr: a[0], lock: parseLockSide(a[1]), timeoutExpr: a[2], params: p, raw: s, guard });
+        } else if (fn === 'swingToPoint' && a.length >= 4) {
+          const p = parseStructParams(a[4], ['forwards', 'direction', 'maxSpeed', 'minSpeed', 'earlyExitRange']);
+          steps.push({ type: 'swing_to_point', xExpr: a[0], yExpr: a[1], lock: parseLockSide(a[2]), timeoutExpr: a[3], params: p, raw: s, guard });
+        } else if (fn === 'setPose' && a.length >= 3) {
+          steps.push({ type: 'set_pose', xExpr: a[0], yExpr: a[1], tExpr: a[2], raw: s, guard });
+        } else if (fn === 'tank' && a.length >= 2) {
+          steps.push({ type: 'tank', lExpr: a[0], rExpr: a[1], raw: s, guard });
+        } else if (fn === 'arcade' && a.length >= 2) {
+          steps.push({ type: 'arcade', thExpr: a[0], tuExpr: a[1], raw: s, guard });
+        } else if (fn === 'cancelMotion' || fn === 'cancelAllMotions') {
+          steps.push({ type: 'cancel_tank', raw: s, guard });
+        } else {
+          steps.push({ type: 'noop_chassis', fn: 'chassis.' + fn, raw: s, guard });
+        }
+        continue;
+      }
+
+      // 4. Relocate / Distance sensor Odom reset commands
+      call = extractCall(s, /^wallReset\s*\(/);
+      if (call && call.args.length >= 3) {
+        steps.push({ type: 'wall_reset', axisRaw: call.args[0], velExpr: call.args[1], thetaExpr: call.args[2], timeoutExpr: call.args[3] || '1500', raw: s, guard });
+        continue;
+      }
+      call = extractCall(s, /^setMaxModDistance\s*\(/);
+      if (call && call.args.length >= 1) {
+        steps.push({ type: 'set_max_mod', valExpr: call.args[0], raw: s, guard });
+        continue;
+      }
+      call = extractCall(s, /^auto_init_universal\s*\(/);
+      if (call && call.args.length >= 1) {
+        steps.push({ type: 'auto_init', thetaExpr: call.args[0], maskRaw: call.args[1] || 'USE_AUTO', raw: s, guard });
+        continue;
+      }
+      call = extractCall(s, /^getRealPose\s*\(/);
+      if (call && call.args.length >= 3) {
+        steps.push({ type: 'get_real_pose_only', expr: s, raw: s, guard });
+        continue;
+      }
+
+      // 5. Delay
+      call = extractCall(s, /^(?:pros::)?delay\s*\(/);
+      if (call && call.args.length >= 1) {
+        steps.push({ type: 'delay', msExpr: call.args[0], raw: s, guard });
+        continue;
+      }
+
+      // Everything else (mechanisms, lifts, pneumatics, logging, return, etc.) -> safely ignore!
+      ignored.push(s);
+    }
+
+    return { steps, ignored };
+  }
+
+  // Evaluate numeric C++ expressions including chassis.getPose().x/y/theta, vars, and nested getRealPose(...)
+  function evalStuExpr(expr, ctxObj) {
+    if (expr == null) return { val: 0, distFixes: [] };
+    const distFixes = [];
+    let str = String(expr).trim();
+
+    // Resolve nested getRealPose(...) calls first
+    let safety = 0;
+    while (str.includes('getRealPose') && safety++ < 8) {
+      const m = str.match(/getRealPose\s*\(/);
+      if (!m) break;
+      const openIdx = m.index + m[0].length - 1;
+      let d = 0, closeIdx = -1;
+      for (let i = openIdx; i < str.length; i++) {
+        if (str[i] === '(') d++;
+        else if (str[i] === ')') { d--; if (d === 0) { closeIdx = i; break; } }
+      }
+      if (closeIdx < 0) break;
+      const args = splitTopLevel(str.slice(openIdx + 1, closeIdx), ',');
+      const expRes = evalStuExpr(args[0], ctxObj);
+      const golRes = evalStuExpr(args[1], ctxObj);
+      const sensorName = (args[2] || '').trim();
+      const sideRes = args[3] != null ? evalStuExpr(args[3], ctxObj) : { val: 0 };
+      const fixRes = ctxObj.execGetRealPose(expRes.val, golRes.val, sensorName, Math.round(sideRes.val));
+      distFixes.push(fixRes);
+      str = str.slice(0, m.index) + '(' + fixRes.value + ')' + str.slice(closeIdx + 1);
+    }
+
+    // Substitute chassis.getPose().x / y / theta
+    str = str
+      .replace(/chassis\.getPose\s*\(\s*\)\.x/g, `(${ctxObj.odom.x})`)
+      .replace(/chassis\.getPose\s*\(\s*\)\.y/g, `(${ctxObj.odom.y})`)
+      .replace(/chassis\.getPose\s*\(\s*\)\.theta/g, `(${ctxObj.odom.theta})`);
+
+    // Substitute known local numeric variables
+    for (const [k, v] of Object.entries(ctxObj.vars || {})) {
+      str = str.replace(new RegExp(`\\b${k}\\b`, 'g'), `(${v})`);
+    }
+    // Strip trailing C++ float suffix like `100.f` or `20.5f`
+    str = str.replace(/(\d+(?:\.\d*)?|\.\d+)[fF]\b/g, '$1');
+
+    // Only allow safe math characters
+    if (!/^[\d\s.+\-*/()eE]+$/.test(str)) return { val: 0, distFixes };
+    try {
+      const val = Function(`"use strict"; return (${str});`)();
+      return { val: Number.isFinite(val) ? val : 0, distFixes };
+    } catch (_) {
+      return { val: 0, distFixes };
+    }
+  }
+
+  function createRuntimeContext(simObj, emitVisuals) {
+    return {
+      odom: simObj.odom,
+      vars: simObj.vars,
+      execGetRealPose(expected, golden, sensorName, side) {
+        const mountDeg = SENSOR_MOUNT_DEG[sensorName];
+        if (mountDeg == null) {
+          return { result: 'N/A', value: expected, correction: 0, side: 0, sensorName, actual: 0, golden };
+        }
+        const ray = raycastWallFromRobot(simObj.truePose.x, simObj.truePose.y, simObj.truePose.angle, mountDeg);
+        const beamDeg = simObj.odom.theta + mountDeg;
+        const fix = simDistFix(expected, golden, ray.actual, beamDeg, side, simObj.maxModDistance);
+        fix.sensorName = sensorName;
+        fix.ray = ray;
+        simObj.lastDistRes[sensorName] = fix;
+        if (emitVisuals) {
+          const ok = fix.result === 'OK';
+          auton.beams.push({
+            sx: ray.sx, sy: ray.sy, hx: ray.hx, hy: ray.hy,
+            ok,
+            label: `${SENSOR_SHORT[sensorName]} ${fix.result} · ${ray.actual.toFixed(1)}"${ok ? ` (${fix.correction >= 0 ? '+' : ''}${fix.correction.toFixed(1)}")` : ''}`,
+            expiresAt: performance.now() + 2600
+          });
+          auton.lastDistSummary = {
+            ok,
+            text: `${SENSOR_SHORT[sensorName]} ${fix.result} (實測 ${ray.actual.toFixed(1)}" / golden ${golden.toFixed(1)}")`
+          };
+        }
+        return fix;
+      }
+    };
+  }
+
+  // Dry-run parser output to draw the planned path preview on the floor
+  function rebuildAutonPreview() {
+    const codeEl = document.getElementById('autonCode');
+    const parsed = parseStuLibProgram(codeEl ? codeEl.value : '');
+    auton.steps = parsed.steps;
+    auton.ignored = parsed.ignored;
+
+    const st = robotStarts[auton.robotId] || ROBOT_INIT_DEFAULT.find(r => r.id === auton.robotId) || { x: 9, y: 72, angle: 0 };
+    const sim = {
+      origin: { x: st.x, y: st.y, angle: st.angle },
+      odom: { x: 0, y: 0, theta: 0 },
+      truePose: { x: st.x, y: st.y, angle: st.angle },
+      targetHeading: null,
+      maxModDistance: 6.0,
+      lastDistRes: {},
+      vars: {},
+      tankCmd: null
+    };
+    const path = [{ x: st.x, y: st.y }];
+    const half = ROBOT_SIZE_IN / 2;
+
+    const syncTrue = () => {
+      const fp = odomToField(sim.odom.x, sim.odom.y, sim.odom.theta, sim.origin);
+      sim.truePose = { x: clamp(fp.x, half, FIELD_IN - half), y: clamp(fp.y, half, FIELD_IN - half), angle: fp.angle };
+      path.push({ x: sim.truePose.x, y: sim.truePose.y });
+    };
+
+    for (const step of parsed.steps) {
+      if (step.guard) {
+        const ok = sim.lastDistRes[step.guard.sensor]?.result === 'OK';
+        if (step.guard.negate ? ok : !ok) continue;
+      }
+      const ctx = createRuntimeContext(sim, false);
+      if (step.type === 'drive') {
+        const d = evalStuExpr(step.distExpr, ctx).val;
+        const h = (sim.targetHeading != null && Math.abs(wrapAngle180(sim.targetHeading - sim.odom.theta)) <= 10)
+          ? sim.targetHeading : sim.odom.theta;
+        sim.targetHeading = null;
+        const rad = (h * Math.PI) / 180;
+        sim.odom.x += Math.sin(rad) * d;
+        sim.odom.y += Math.cos(rad) * d;
+        sim.odom.theta = h;
+        syncTrue();
+      } else if (step.type === 'turn') {
+        sim.targetHeading = null;
+        sim.odom.theta = evalStuExpr(step.angleExpr, ctx).val;
+        syncTrue();
+      } else if (step.type === 'turn_to_point') {
+        sim.targetHeading = null;
+        const tx = evalStuExpr(step.xExpr, ctx).val, ty = evalStuExpr(step.yExpr, ctx).val;
+        const fw = parseBoolVal(step.params.forwards, true);
+        sim.odom.theta = (Math.atan2(tx - sim.odom.x, ty - sim.odom.y) * 180) / Math.PI + (fw ? 0 : 180);
+        syncTrue();
+      } else if (step.type === 'swing' || step.type === 'swing_to_point') {
+        sim.targetHeading = null;
+        let tAng = 0;
+        if (step.type === 'swing') {
+          tAng = evalStuExpr(step.angleExpr, ctx).val;
+        } else {
+          const tx = evalStuExpr(step.xExpr, ctx).val, ty = evalStuExpr(step.yExpr, ctx).val;
+          const fw = parseBoolVal(step.params.forwards, true);
+          tAng = (Math.atan2(tx - sim.odom.x, ty - sim.odom.y) * 180) / Math.PI + (fw ? 0 : 180);
+        }
+        const dAng = computeTurnDelta(sim.odom.theta, tAng, parseDirVal(step.params.direction));
+        const rPivot = 6.5;
+        const sign = step.lock === 'right' ? 1 : -1;
+        const r0 = (sim.odom.theta * Math.PI) / 180;
+        const pivX = sim.odom.x + sign * rPivot * Math.cos(r0);
+        const pivY = sim.odom.y - sign * rPivot * Math.sin(r0);
+        for (let k = 1; k <= 8; k++) {
+          const th = sim.odom.theta + dAng * (k / 8);
+          const rk = (th * Math.PI) / 180;
+          const ox = pivX - sign * rPivot * Math.cos(rk);
+          const oy = pivY + sign * rPivot * Math.sin(rk);
+          const fp = odomToField(ox, oy, th, sim.origin);
+          path.push({ x: clamp(fp.x, half, FIELD_IN - half), y: clamp(fp.y, half, FIELD_IN - half) });
+        }
+        const rEnd = ((sim.odom.theta + dAng) * Math.PI) / 180;
+        sim.odom.x = pivX - sign * rPivot * Math.cos(rEnd);
+        sim.odom.y = pivY + sign * rPivot * Math.sin(rEnd);
+        sim.odom.theta = tAng;
+        syncTrue();
+      } else if (step.type === 'move_to_pose') {
+        sim.targetHeading = null;
+        const tx = evalStuExpr(step.xExpr, ctx).val;
+        const ty = evalStuExpr(step.yExpr, ctx).val;
+        const tt = evalStuExpr(step.tExpr, ctx).val;
+        const fw = parseBoolVal(step.params.forwards, true);
+        const lead = clamp(parseFloat(step.params.lead) || 0.5, 0.1, 0.9);
+        const sgn = fw ? 1 : -1;
+        const x0 = sim.odom.x, y0 = sim.odom.y, t0 = sim.odom.theta;
+        const dist = Math.hypot(tx - x0, ty - y0);
+        const handle = dist * clamp(lead * 0.65, 0.15, 0.55);
+        const p1x = x0 + sgn * Math.sin((t0 * Math.PI) / 180) * handle;
+        const p1y = y0 + sgn * Math.cos((t0 * Math.PI) / 180) * handle;
+        const p2x = tx - sgn * Math.sin((tt * Math.PI) / 180) * handle;
+        const p2y = ty - sgn * Math.cos((tt * Math.PI) / 180) * handle;
+        for (let k = 1; k <= 12; k++) {
+          const u = k / 12, om = 1 - u;
+          const bx = om*om*om*x0 + 3*om*om*u*p1x + 3*om*u*u*p2x + u*u*u*tx;
+          const by = om*om*om*y0 + 3*om*om*u*p1y + 3*om*u*u*p2y + u*u*u*ty;
+          const fp = odomToField(bx, by, tt, sim.origin);
+          path.push({ x: clamp(fp.x, half, FIELD_IN - half), y: clamp(fp.y, half, FIELD_IN - half) });
+        }
+        sim.odom.x = tx; sim.odom.y = ty; sim.odom.theta = tt;
+        syncTrue();
+      } else if (step.type === 'move_to_point') {
+        sim.targetHeading = null;
+        const tx = evalStuExpr(step.xExpr, ctx).val;
+        const ty = evalStuExpr(step.yExpr, ctx).val;
+        const fw = parseBoolVal(step.params.forwards, true);
+        if (Math.hypot(tx - sim.odom.x, ty - sim.odom.y) > 0.3) {
+          sim.odom.theta = (Math.atan2(tx - sim.odom.x, ty - sim.odom.y) * 180) / Math.PI + (fw ? 0 : 180);
+        }
+        sim.odom.x = tx; sim.odom.y = ty;
+        syncTrue();
+      } else if (step.type === 'set_target_heading') {
+        sim.targetHeading = evalStuExpr(step.angleExpr, ctx).val;
+      } else if (step.type === 'set_max_mod') {
+        const v = evalStuExpr(step.valExpr, ctx).val;
+        if (v > 0) sim.maxModDistance = v;
+      } else if (step.type === 'assign_real_pose') {
+        sim.vars[step.varName] = evalStuExpr(step.expr, ctx).val;
+      } else if (step.type === 'get_real_pose_only') {
+        evalStuExpr(step.expr, ctx);
+      } else if (step.type === 'set_pose') {
+        const nx = evalStuExpr(step.xExpr, ctx).val;
+        const ny = evalStuExpr(step.yExpr, ctx).val;
+        const nt = evalStuExpr(step.tExpr, ctx).val;
+        sim.odom.x = nx; sim.odom.y = ny; sim.odom.theta = nt;
+        sim.origin = reanchorOriginFromTrue(sim.truePose, nx, ny, nt);
+      } else if (step.type === 'wall_reset') {
+        const vel = evalStuExpr(step.velExpr, ctx).val;
+        const th = evalStuExpr(step.thetaExpr, ctx).val;
+        const dirDeg = vel >= 0 ? sim.truePose.angle : normAngle(sim.truePose.angle + 180);
+        const ray = raycastWallFromRobot(sim.truePose.x, sim.truePose.y, dirDeg, 0);
+        const moveD = Math.min(ray.actual, 36);
+        const rad = (dirDeg * Math.PI) / 180;
+        sim.truePose.x = clamp(sim.truePose.x + Math.cos(rad) * moveD, half, FIELD_IN - half);
+        sim.truePose.y = clamp(sim.truePose.y + Math.sin(rad) * moveD, half, FIELD_IN - half);
+        sim.truePose.angle = normAngle(Math.round(sim.truePose.angle / 90) * 90);
+        path.push({ x: sim.truePose.x, y: sim.truePose.y });
+        const axis = String(step.axisRaw || '').toLowerCase();
+        if (axis.includes('y')) sim.odom.x = 0;
+        else if (axis.includes('x')) sim.odom.y = 0;
+        sim.odom.theta = th;
+        sim.origin = reanchorOriginFromTrue(sim.truePose, sim.odom.x, sim.odom.y, sim.odom.theta);
+      } else if (step.type === 'tank') {
+        sim.tankCmd = { l: evalStuExpr(step.lExpr, ctx).val, r: evalStuExpr(step.rExpr, ctx).val };
+      } else if (step.type === 'cancel_tank') {
+        sim.tankCmd = null;
+      } else if (step.type === 'delay' && sim.tankCmd) {
+        const ms = clamp(evalStuExpr(step.msExpr, ctx).val, 0, 5000);
+        const avg = (sim.tankCmd.l + sim.tankCmd.r) / 2;
+        const dist = (avg / 127) * 42 * (ms / 1000);
+        const rad = (sim.odom.theta * Math.PI) / 180;
+        sim.odom.x += Math.sin(rad) * dist;
+        sim.odom.y += Math.cos(rad) * dist;
+        syncTrue();
+      }
+    }
+
+    auton.previewPath = path;
+    renderAutonStepsList();
+  }
+
+  function renderAutonStepsList() {
+    const parseChip = document.getElementById('autonParseChip');
+    const ignChip = document.getElementById('autonIgnoredChip');
+    const listEl = document.getElementById('autonStepsList');
+    const ignWrap = document.getElementById('autonIgnoredWrap');
+    const ignList = document.getElementById('autonIgnoredList');
+    if (!listEl) return;
+
+    if (parseChip) parseChip.textContent = `${auton.steps.length} 指令`;
+    if (ignChip) ignChip.textContent = `${auton.ignored.length} 略過`;
+
+    listEl.innerHTML = '';
+    if (!auton.steps.length) {
+      listEl.innerHTML = '<div style="font-size:11px;color:var(--muted);padding:4px 2px;">未偵測到 StuLib／LemLib 底盤移動指令。</div>';
+    } else {
+      auton.steps.forEach((st, idx) => {
+        const row = document.createElement('div');
+        row.className = 'auton-step' + (idx === auton.stepIdx && auton.playing ? ' active' : (idx < auton.stepIdx ? ' done' : ''));
+        row.innerHTML = `<span class="auton-step-idx">${idx + 1}</span><span class="auton-step-txt" title="${st.raw.replace(/"/g, '&quot;')}">${st.raw.replace(/</g, '&lt;')}</span>`;
+        listEl.appendChild(row);
+      });
+    }
+
+    if (auton.ignored.length) {
+      ignWrap.style.display = 'block';
+      ignList.textContent = auton.ignored.map((ln, i) => `${i + 1}. ${ln}`).join('\n');
+    } else {
+      ignWrap.style.display = 'none';
+    }
+  }
+
+  function updateAutonTelemetryUI() {
+    const r = state && state.robots && state.robots[auton.robotId];
+    if (!r) return;
+    const lbl = document.getElementById('autonRobotLbl');
+    if (lbl) lbl.textContent = r.name;
+    const sel = document.getElementById('autonRobotSel');
+    if (sel && sel.value !== auton.robotId) sel.value = auton.robotId;
+
+    const statusEl = document.getElementById('autonStatusTxt');
+    if (statusEl) statusEl.textContent = auton.statusText;
+    const poseEl = document.getElementById('autonPoseTxt');
+    if (poseEl) poseEl.textContent = `Odom: (${auton.odom.x.toFixed(1)}, ${auton.odom.y.toFixed(1)}, ${auton.odom.theta.toFixed(1)}°)`;
+    const trueEl = document.getElementById('autonTrueTxt');
+    if (trueEl) trueEl.textContent = `場地: (${r.x.toFixed(1)}", ${r.y.toFixed(1)}", ${normAngle(r.angle)}°)`;
+
+    const fRay = raycastWallFromRobot(r.x, r.y, r.angle, 0);
+    const rRay = raycastWallFromRobot(r.x, r.y, r.angle, 90);
+    const bRay = raycastWallFromRobot(r.x, r.y, r.angle, 180);
+    const lRay = raycastWallFromRobot(r.x, r.y, r.angle, 270);
+    const sensEl = document.getElementById('autonSensorTxt');
+    if (sensEl) sensEl.textContent = `DIST F:${fRay.actual.toFixed(1)}" R:${rRay.actual.toFixed(1)}" B:${bRay.actual.toFixed(1)}" L:${lRay.actual.toFixed(1)}"`;
+
+    const badge = document.getElementById('autonDistBadge');
+    if (badge) {
+      if (auton.lastDistSummary) {
+        badge.style.display = 'inline-block';
+        badge.className = 'chip ' + (auton.lastDistSummary.ok ? 'chip-ok' : 'chip-err');
+        badge.textContent = auton.lastDistSummary.text;
+      } else {
+        badge.style.display = 'none';
+      }
+    }
+
+    const btnPlay = document.getElementById('btnAutonPlay');
+    const btnPause = document.getElementById('btnAutonPause');
+    const btnStop = document.getElementById('btnAutonStop');
+    if (btnPlay) btnPlay.textContent = (auton.playing && auton.paused) ? '▶ 繼續' : '▶ 播放';
+    if (btnPause) btnPause.disabled = !auton.playing || auton.paused;
+    if (btnStop) btnStop.disabled = !auton.playing;
+  }
+
+  function stopAutonPlayback(resetStatus) {
+    if (auton.rafId) { cancelAnimationFrame(auton.rafId); auton.rafId = null; }
+    auton.playing = false;
+    auton.paused = false;
+    auton.activeMotion = null;
+    if (resetStatus) {
+      auton.stepIdx = -1;
+      auton.statusText = '已停止模擬';
+      renderAutonStepsList();
+    }
+    updateAutonTelemetryUI();
+  }
+
+  function resetAutonRobotToStart() {
+    stopAutonPlayback(false);
+    const st = robotStarts[auton.robotId] || ROBOT_INIT_DEFAULT.find(r => r.id === auton.robotId);
+    if (!st) return;
+    const r = state.robots[auton.robotId];
+    r.x = st.x; r.y = st.y; r.angle = st.angle;
+    r.trail = [{ x: st.x, y: st.y }];
+    auton.origin = { x: st.x, y: st.y, angle: st.angle };
+    auton.odom = { x: 0, y: 0, theta: 0 };
+    auton.truePose = { x: st.x, y: st.y, angle: st.angle };
+    auton.targetHeading = null;
+    auton.maxModDistance = 6.0;
+    auton.lastDistRes = {};
+    auton.vars = {};
+    auton.tankCmd = null;
+    auton.stepIdx = -1;
+    auton.beams = [];
+    auton.wallFlash = null;
+    auton.lastDistSummary = null;
+    auton.statusText = `已將 ${r.name} 放回起始位`;
+    rebuildAutonPreview();
+    renderAll();
+  }
+
+  function applyAutonRobotPoseToState(addTrailPoint) {
+    const r = state.robots[auton.robotId];
+    if (!r) return;
+    const half = ROBOT_SIZE_IN / 2;
+    auton.truePose.x = clamp(auton.truePose.x, half, FIELD_IN - half);
+    auton.truePose.y = clamp(auton.truePose.y, half, FIELD_IN - half);
+    auton.truePose.angle = normAngle(auton.truePose.angle);
+    r.x = auton.truePose.x;
+    r.y = auton.truePose.y;
+    r.angle = auton.truePose.angle;
+    if (addTrailPoint) {
+      const last = r.trail[r.trail.length - 1];
+      if (!last || Math.hypot(last.x - r.x, last.y - r.y) > 0.7) {
+        r.trail.push({ x: r.x, y: r.y });
+        if (r.trail.length > 600) r.trail.shift();
+      }
+    }
+  }
+
+  function startNextAutonStep() {
+    while (true) {
+      auton.stepIdx++;
+      if (auton.stepIdx >= auton.steps.length) {
+        auton.playing = false;
+        auton.paused = false;
+        auton.activeMotion = null;
+        auton.statusText = `模擬完成（共 ${auton.steps.length} 個底盤指令，略過 ${auton.ignored.length} 行）`;
+        renderAutonStepsList();
+        renderAll();
+        return false;
+      }
+      const step = auton.steps[auton.stepIdx];
+      if (step.guard) {
+        const ok = auton.lastDistRes[step.guard.sensor]?.result === 'OK';
+        if (step.guard.negate ? ok : !ok) continue;
+      }
+
+      auton.statusText = `第 ${auton.stepIdx + 1}/${auton.steps.length} 步 · ${step.raw}`;
+      renderAutonStepsList();
+      const ctx = createRuntimeContext(auton, true);
+      const half = ROBOT_SIZE_IN / 2;
+
+      // Instant steps
+      if (step.type === 'noop_chassis') continue;
+      if (step.type === 'cancel_tank') { auton.tankCmd = null; continue; }
+      if (step.type === 'tank') {
+        auton.tankCmd = { l: evalStuExpr(step.lExpr, ctx).val, r: evalStuExpr(step.rExpr, ctx).val };
+        continue;
+      }
+      if (step.type === 'arcade') {
+        const th = evalStuExpr(step.thExpr, ctx).val, tu = evalStuExpr(step.tuExpr, ctx).val;
+        auton.tankCmd = { l: th + tu, r: th - tu };
+        continue;
+      }
+      if (step.type === 'set_target_heading') {
+        auton.targetHeading = evalStuExpr(step.angleExpr, ctx).val;
+        continue;
+      }
+      if (step.type === 'set_max_mod') {
+        const v = evalStuExpr(step.valExpr, ctx).val;
+        if (v > 0) auton.maxModDistance = v;
+        continue;
+      }
+      if (step.type === 'assign_real_pose') {
+        const res = evalStuExpr(step.expr, ctx);
+        auton.vars[step.varName] = res.val;
+        // Brief pause so user sees the 3D laser beam flash
+        auton.activeMotion = { kind: 'pause', elapsed: 0, duration: 0.28 };
+        return true;
+      }
+      if (step.type === 'get_real_pose_only') {
+        evalStuExpr(step.expr, ctx);
+        auton.activeMotion = { kind: 'pause', elapsed: 0, duration: 0.28 };
+        return true;
+      }
+      if (step.type === 'set_pose') {
+        const rx = evalStuExpr(step.xExpr, ctx);
+        const ry = evalStuExpr(step.yExpr, ctx);
+        const rt = evalStuExpr(step.tExpr, ctx);
+        const allFixes = [...rx.distFixes, ...ry.distFixes, ...rt.distFixes];
+        const anyFailedFix = allFixes.length > 0 && allFixes.every(f => f.result !== 'OK');
+        auton.odom.x = rx.val;
+        auton.odom.y = ry.val;
+        auton.odom.theta = rt.val;
+        auton.targetHeading = null;
+        // Re-anchor origin to true pose unless ALL getRealPose fixes failed (then keep drift!)
+        if (!anyFailedFix) {
+          auton.origin = reanchorOriginFromTrue(auton.truePose, rx.val, ry.val, rt.val);
+        }
+        if (allFixes.length > 0) {
+          auton.activeMotion = { kind: 'pause', elapsed: 0, duration: 0.36 };
+          return true;
+        }
+        continue;
+      }
+      if (step.type === 'auto_init') {
+        const th = evalStuExpr(step.thetaExpr, ctx).val;
+        const sensors = ['dist_front', 'dist_right', 'dist_back', 'dist_left'];
+        sensors.forEach(sn => {
+          const ray = raycastWallFromRobot(auton.truePose.x, auton.truePose.y, auton.truePose.angle, SENSOR_MOUNT_DEG[sn]);
+          auton.beams.push({
+            sx: ray.sx, sy: ray.sy, hx: ray.hx, hy: ray.hy,
+            ok: true,
+            label: `${SENSOR_SHORT[sn]} INIT ${ray.actual.toFixed(1)}"`,
+            expiresAt: performance.now() + 2200
+          });
+        });
+        auton.odom.x = auton.truePose.x;
+        auton.odom.y = FIELD_IN - auton.truePose.y;
+        auton.odom.theta = th;
+        auton.origin = reanchorOriginFromTrue(auton.truePose, auton.odom.x, auton.odom.y, auton.odom.theta);
+        auton.lastDistSummary = { ok: true, text: `auto_init OK (θ=${th.toFixed(0)}°)` };
+        auton.activeMotion = { kind: 'pause', elapsed: 0, duration: 0.4 };
+        return true;
+      }
+
+      // Animated steps
+      const maxSpeedFactor = clamp((parseFloat(step.params && step.params.maxSpeed) || 127) / 127, 0.2, 1.0);
+      const driftScale = auton.driftEnabled ? 1.048 : 1.0;
+      const driftLat = auton.driftEnabled ? 0.032 : 0.0;
+
+      if (step.type === 'delay') {
+        const ms = clamp(evalStuExpr(step.msExpr, ctx).val, 20, 6000);
+        if (auton.tankCmd) {
+          const avg = (auton.tankCmd.l + auton.tankCmd.r) / 2;
+          const diff = (auton.tankCmd.l - auton.tankCmd.r) / 2;
+          auton.activeMotion = {
+            kind: 'tank_delay',
+            elapsed: 0,
+            duration: ms / 1000,
+            vLin: (avg / 127) * 42,
+            vAng: (diff / 127) * 180
+          };
+        } else {
+          auton.activeMotion = { kind: 'pause', elapsed: 0, duration: ms / 1000 };
+        }
+        return true;
+      }
+
+      if (step.type === 'drive') {
+        const dist = evalStuExpr(step.distExpr, ctx).val;
+        const holdH = (auton.targetHeading != null && Math.abs(wrapAngle180(auton.targetHeading - auton.odom.theta)) <= 10)
+          ? auton.targetHeading : auton.odom.theta;
+        auton.targetHeading = null;
+        const timeoutS = clamp((evalStuExpr(step.timeoutExpr, ctx).val || 1500) / 1000, 0.15, 6);
+        const dur = clamp(Math.min(timeoutS, Math.abs(dist) / (46 * maxSpeedFactor) + 0.18), 0.16, 4.5);
+        auton.activeMotion = {
+          kind: 'drive',
+          elapsed: 0,
+          duration: dur,
+          startOdom: { ...auton.odom },
+          startTrue: { ...auton.truePose },
+          dist,
+          holdH,
+          trueDist: dist * driftScale,
+          latDrift: Math.abs(dist) * driftLat
+        };
+        return true;
+      }
+
+      if (step.type === 'turn' || step.type === 'turn_to_point') {
+        auton.targetHeading = null;
+        let targetDeg = 0;
+        if (step.type === 'turn') {
+          targetDeg = evalStuExpr(step.angleExpr, ctx).val;
+        } else {
+          const tx = evalStuExpr(step.xExpr, ctx).val, ty = evalStuExpr(step.yExpr, ctx).val;
+          const fw = parseBoolVal(step.params.forwards, true);
+          targetDeg = (Math.atan2(tx - auton.odom.x, ty - auton.odom.y) * 180) / Math.PI + (fw ? 0 : 180);
+        }
+        const delta = computeTurnDelta(auton.odom.theta, targetDeg, parseDirVal(step.params && step.params.direction));
+        const dur = clamp(Math.abs(delta) / (230 * maxSpeedFactor) + 0.14, 0.14, 3.0);
+        auton.activeMotion = {
+          kind: 'turn',
+          elapsed: 0,
+          duration: dur,
+          startOdomTheta: auton.odom.theta,
+          startTrueAngle: auton.truePose.angle,
+          delta
+        };
+        return true;
+      }
+
+      if (step.type === 'swing' || step.type === 'swing_to_point') {
+        auton.targetHeading = null;
+        let targetDeg = 0;
+        if (step.type === 'swing') {
+          targetDeg = evalStuExpr(step.angleExpr, ctx).val;
+        } else {
+          const tx = evalStuExpr(step.xExpr, ctx).val, ty = evalStuExpr(step.yExpr, ctx).val;
+          const fw = parseBoolVal(step.params.forwards, true);
+          targetDeg = (Math.atan2(tx - auton.odom.x, ty - auton.odom.y) * 180) / Math.PI + (fw ? 0 : 180);
+        }
+        const delta = computeTurnDelta(auton.odom.theta, targetDeg, parseDirVal(step.params && step.params.direction));
+        const rPivot = 6.5;
+        const sign = step.lock === 'right' ? 1 : -1;
+        const r0 = (auton.odom.theta * Math.PI) / 180;
+        const f0 = (auton.truePose.angle * Math.PI) / 180;
+        // True pivot in field frame: right vector = (-sin(f0), cos(f0))
+        const truePivX = auton.truePose.x + sign * rPivot * (-Math.sin(f0));
+        const truePivY = auton.truePose.y + sign * rPivot * Math.cos(f0);
+        const odomPivX = auton.odom.x + sign * rPivot * Math.cos(r0);
+        const odomPivY = auton.odom.y - sign * rPivot * Math.sin(r0);
+        const dur = clamp(Math.abs(delta) / (180 * maxSpeedFactor) + 0.16, 0.16, 3.2);
+        auton.activeMotion = {
+          kind: 'swing',
+          elapsed: 0,
+          duration: dur,
+          startOdomTheta: auton.odom.theta,
+          startTrueAngle: auton.truePose.angle,
+          delta, rPivot, sign,
+          odomPivX, odomPivY, truePivX, truePivY
+        };
+        return true;
+      }
+
+      if (step.type === 'move_to_pose') {
+        auton.targetHeading = null;
+        const tx = evalStuExpr(step.xExpr, ctx).val;
+        const ty = evalStuExpr(step.yExpr, ctx).val;
+        const tt = evalStuExpr(step.tExpr, ctx).val;
+        const fw = parseBoolVal(step.params && step.params.forwards, true);
+        const lead = clamp(parseFloat(step.params && step.params.lead) || 0.5, 0.1, 0.9);
+        const sgn = fw ? 1 : -1;
+        const x0 = auton.odom.x, y0 = auton.odom.y, t0 = auton.odom.theta;
+        const dist = Math.hypot(tx - x0, ty - y0);
+        const handle = dist * clamp(lead * 0.65, 0.15, 0.55);
+        const p1x = x0 + sgn * Math.sin((t0 * Math.PI) / 180) * handle;
+        const p1y = y0 + sgn * Math.cos((t0 * Math.PI) / 180) * handle;
+        const p2x = tx - sgn * Math.sin((tt * Math.PI) / 180) * handle;
+        const p2y = ty - sgn * Math.cos((tt * Math.PI) / 180) * handle;
+        const dur = clamp(dist / (40 * maxSpeedFactor) + 0.24, 0.22, 4.5);
+        auton.activeMotion = {
+          kind: 'bezier',
+          elapsed: 0,
+          duration: dur,
+          x0, y0, t0, p1x, p1y, p2x, p2y, tx, ty, tt, sgn,
+          prevOdom: { x: x0, y: y0, theta: t0 },
+          driftScale
+        };
+        return true;
+      }
+
+      if (step.type === 'move_to_point') {
+        auton.targetHeading = null;
+        const tx = evalStuExpr(step.xExpr, ctx).val;
+        const ty = evalStuExpr(step.yExpr, ctx).val;
+        const fw = parseBoolVal(step.params && step.params.forwards, true);
+        const dist = Math.hypot(tx - auton.odom.x, ty - auton.odom.y);
+        const aimDeg = dist > 0.3 ? ((Math.atan2(tx - auton.odom.x, ty - auton.odom.y) * 180) / Math.PI + (fw ? 0 : 180)) : auton.odom.theta;
+        const turnDelta = computeTurnDelta(auton.odom.theta, aimDeg, 'shortest');
+        const turnDur = Math.abs(turnDelta) > 2 ? clamp(Math.abs(turnDelta) / (230 * maxSpeedFactor), 0.08, 1.0) : 0;
+        const driveDur = clamp(dist / (44 * maxSpeedFactor) + 0.14, 0.14, 4.0);
+        auton.activeMotion = {
+          kind: 'move_point',
+          elapsed: 0,
+          turnDur,
+          duration: turnDur + driveDur,
+          startOdom: { ...auton.odom },
+          startTrue: { ...auton.truePose },
+          tx, ty, aimDeg, turnDelta,
+          dist,
+          sgn: fw ? 1 : -1,
+          driftScale
+        };
+        return true;
+      }
+
+      if (step.type === 'wall_reset') {
+        auton.targetHeading = null;
+        const vel = evalStuExpr(step.velExpr, ctx).val;
+        const targetTheta = evalStuExpr(step.thetaExpr, ctx).val;
+        const timeoutS = clamp((evalStuExpr(step.timeoutExpr, ctx).val || 1500) / 1000, 0.25, 3.0);
+        const dirDeg = vel >= 0 ? auton.truePose.angle : normAngle(auton.truePose.angle + 180);
+        const ray = raycastWallFromRobot(auton.truePose.x, auton.truePose.y, dirDeg, 0);
+        const travel = Math.min(ray.actual, Math.max(12, Math.abs(vel) * 0.55));
+        const dur = clamp(Math.min(timeoutS, travel / 24 + 0.28), 0.28, 2.2);
+        const rad = (dirDeg * Math.PI) / 180;
+        const endX = clamp(auton.truePose.x + Math.cos(rad) * travel, half, FIELD_IN - half);
+        const endY = clamp(auton.truePose.y + Math.sin(rad) * travel, half, FIELD_IN - half);
+        const squaredAngle = normAngle(Math.round(auton.truePose.angle / 90) * 90);
+        auton.activeMotion = {
+          kind: 'wall_reset',
+          elapsed: 0,
+          duration: dur,
+          startTrue: { ...auton.truePose },
+          endX, endY, squaredAngle,
+          axis: String(step.axisRaw || '').toLowerCase(),
+          targetTheta,
+          ray
+        };
+        return true;
+      }
+    }
+  }
+
+  function smoothstep(t) {
+    const x = clamp(t, 0, 1);
+    return x * x * (3 - 2 * x);
+  }
+
+  function stepAutonTick(ts) {
+    if (!auton.playing || auton.paused) return;
+    const rawDt = Math.min(0.05, Math.max(0.001, (ts - auton.lastTs) / 1000));
+    auton.lastTs = ts;
+    const dt = rawDt * auton.speed;
+
+    if (!auton.activeMotion && !startNextAutonStep()) return;
+
+    const m = auton.activeMotion;
+    if (m) {
+      m.elapsed += dt;
+      const t = m.duration > 0 ? clamp(m.elapsed / m.duration, 0, 1) : 1;
+      const e = smoothstep(t);
+
+      if (m.kind === 'drive') {
+        const radO = (m.holdH * Math.PI) / 180;
+        auton.odom.x = m.startOdom.x + Math.sin(radO) * m.dist * e;
+        auton.odom.y = m.startOdom.y + Math.cos(radO) * m.dist * e;
+        auton.odom.theta = m.holdH;
+
+        const radF = (m.startTrue.angle * Math.PI) / 180;
+        const rx = -Math.sin(radF), ry = Math.cos(radF);
+        auton.truePose.x = m.startTrue.x + Math.cos(radF) * m.trueDist * e + rx * m.latDrift * e;
+        auton.truePose.y = m.startTrue.y + Math.sin(radF) * m.trueDist * e + ry * m.latDrift * e;
+        applyAutonRobotPoseToState(true);
+      } else if (m.kind === 'turn') {
+        auton.odom.theta = m.startOdomTheta + m.delta * e;
+        auton.truePose.angle = normAngle(m.startTrueAngle + m.delta * e);
+        applyAutonRobotPoseToState(false);
+      } else if (m.kind === 'swing') {
+        const curO = m.startOdomTheta + m.delta * e;
+        const curF = m.startTrueAngle + m.delta * e;
+        const ro = (curO * Math.PI) / 180;
+        const rf = (curF * Math.PI) / 180;
+        auton.odom.x = m.odomPivX - m.sign * m.rPivot * Math.cos(ro);
+        auton.odom.y = m.odomPivY + m.sign * m.rPivot * Math.sin(ro);
+        auton.odom.theta = curO;
+        auton.truePose.x = m.truePivX - m.sign * m.rPivot * (-Math.sin(rf));
+        auton.truePose.y = m.truePivY - m.sign * m.rPivot * Math.cos(rf);
+        auton.truePose.angle = normAngle(curF);
+        applyAutonRobotPoseToState(true);
+      } else if (m.kind === 'bezier') {
+        const om = 1 - e;
+        const bx = om*om*om*m.x0 + 3*om*om*e*m.p1x + 3*om*e*e*m.p2x + e*e*e*m.tx;
+        const by = om*om*om*m.y0 + 3*om*om*e*m.p1y + 3*om*e*e*m.p2y + e*e*e*m.ty;
+        const dbx = 3*om*om*(m.p1x - m.x0) + 6*om*e*(m.p2x - m.p1x) + 3*e*e*(m.tx - m.p2x);
+        const dby = 3*om*om*(m.p1y - m.y0) + 6*om*e*(m.p2y - m.p1y) + 3*e*e*(m.ty - m.p2y);
+        let tang = m.tt;
+        if (Math.hypot(dbx, dby) > 0.2 && e < 0.96) {
+          tang = (Math.atan2(m.sgn * dbx, m.sgn * dby) * 180) / Math.PI;
+        }
+        const dOdomX = bx - m.prevOdom.x;
+        const dOdomY = by - m.prevOdom.y;
+        const dOdomT = wrapAngle180(tang - m.prevOdom.theta);
+        const rad0 = (auton.origin.angle * Math.PI) / 180;
+        const fx0 = Math.cos(rad0), fy0 = Math.sin(rad0);
+        const rx0 = -Math.sin(rad0), ry0 = Math.cos(rad0);
+        auton.truePose.x += (dOdomX * rx0 + dOdomY * fx0) * m.driftScale;
+        auton.truePose.y += (dOdomX * ry0 + dOdomY * fy0) * m.driftScale;
+        auton.truePose.angle = normAngle(auton.truePose.angle + dOdomT);
+        auton.odom.x = bx; auton.odom.y = by; auton.odom.theta = tang;
+        m.prevOdom = { x: bx, y: by, theta: tang };
+        applyAutonRobotPoseToState(true);
+      } else if (m.kind === 'move_point') {
+        if (m.elapsed <= m.turnDur && m.turnDur > 0) {
+          const te = smoothstep(m.elapsed / m.turnDur);
+          auton.odom.theta = m.startOdom.theta + m.turnDelta * te;
+          auton.truePose.angle = normAngle(m.startTrue.angle + m.turnDelta * te);
+          applyAutonRobotPoseToState(false);
+        } else {
+          const de = smoothstep((m.elapsed - m.turnDur) / Math.max(0.01, m.duration - m.turnDur));
+          auton.odom.theta = m.aimDeg;
+          auton.odom.x = m.startOdom.x + (m.tx - m.startOdom.x) * de;
+          auton.odom.y = m.startOdom.y + (m.ty - m.startOdom.y) * de;
+          const fAng = normAngle(m.startTrue.angle + m.turnDelta);
+          const radF = (fAng * Math.PI) / 180;
+          auton.truePose.angle = fAng;
+          auton.truePose.x = m.startTrue.x + Math.cos(radF) * (m.sgn * m.dist * m.driftScale) * de;
+          auton.truePose.y = m.startTrue.y + Math.sin(radF) * (m.sgn * m.dist * m.driftScale) * de;
+          applyAutonRobotPoseToState(true);
+        }
+      } else if (m.kind === 'tank_delay') {
+        const stepDist = m.vLin * dt;
+        const stepAng = m.vAng * dt;
+        auton.odom.theta += stepAng;
+        const radO = (auton.odom.theta * Math.PI) / 180;
+        auton.odom.x += Math.sin(radO) * stepDist;
+        auton.odom.y += Math.cos(radO) * stepDist;
+        auton.truePose.angle = normAngle(auton.truePose.angle + stepAng);
+        const radF = (auton.truePose.angle * Math.PI) / 180;
+        auton.truePose.x += Math.cos(radF) * stepDist;
+        auton.truePose.y += Math.sin(radF) * stepDist;
+        applyAutonRobotPoseToState(true);
+      } else if (m.kind === 'wall_reset') {
+        auton.truePose.x = m.startTrue.x + (m.endX - m.startTrue.x) * e;
+        auton.truePose.y = m.startTrue.y + (m.endY - m.startTrue.y) * e;
+        const dA = wrapAngle180(m.squaredAngle - m.startTrue.angle);
+        auton.truePose.angle = normAngle(m.startTrue.angle + dA * e);
+        applyAutonRobotPoseToState(true);
+        if (t >= 1) {
+          if (m.axis.includes('y')) auton.odom.x = 0;
+          else if (m.axis.includes('x')) auton.odom.y = 0;
+          auton.odom.theta = m.targetTheta;
+          auton.origin = reanchorOriginFromTrue(auton.truePose, auton.odom.x, auton.odom.y, auton.odom.theta);
+          auton.wallFlash = {
+            x: m.ray.hx, y: m.ray.hy,
+            label: `wallReset('${m.axis.includes('y') ? 'y' : 'x'}') OK · θ=${m.targetTheta}°`,
+            expiresAt: performance.now() + 2000
+          };
+          auton.lastDistSummary = { ok: true, text: `wallReset OK (θ=${m.targetTheta}°)` };
+        }
+      }
+
+      if (t >= 1) {
+        auton.activeMotion = null;
+        startNextAutonStep();
+      }
+    }
+
+    renderAll();
+    if (auton.playing && !auton.paused) {
+      auton.rafId = requestAnimationFrame(stepAutonTick);
+    }
+  }
+
+  function startAutonPlayback() {
+    if (auton.playing && auton.paused) {
+      auton.paused = false;
+      auton.lastTs = performance.now();
+      updateAutonTelemetryUI();
+      auton.rafId = requestAnimationFrame(stepAutonTick);
+      return;
+    }
+    rebuildAutonPreview();
+    if (!auton.steps.length) {
+      showTempToast('未偵測到 StuLib／LemLib 底盤移動指令，請貼上包含 stuPID 或 chassis 移動的程式', true);
+      return;
+    }
+    resetAutonRobotToStart();
+    ui.selectedRobotId = auton.robotId;
+    auton.playing = true;
+    auton.paused = false;
+    auton.stepIdx = -1;
+    auton.activeMotion = null;
+    auton.lastTs = performance.now();
+    if (startNextAutonStep()) {
+      renderAll();
+      auton.rafId = requestAnimationFrame(stepAutonTick);
+    }
+  }
+
+  function drawAutonFloorOverlays() {
+    // Preview path when on Auton tab or playing
+    if ((ui.activeTab === 'auton' || auton.playing) && auton.previewPath.length >= 2) {
+      for (let i = 1; i < auton.previewPath.length; i++) {
+        drawLine3(
+          { x: auton.previewPath[i - 1].x, y: auton.previewPath[i - 1].y, z: 0.28 },
+          { x: auton.previewPath[i].x, y: auton.previewPath[i].y, z: 0.28 },
+          'rgba(99, 102, 241, 0.58)', 2.4, [5, 5]
+        );
+      }
+      const endPt = auton.previewPath[auton.previewPath.length - 1];
+      const pe = project(endPt.x, endPt.y, 0.4);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(pe.x, pe.y, 5, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(99, 102, 241, 0.85)';
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Odom Ghost Box (shown when Odom belief differs noticeably from true robot pose)
+    if (auton.driftEnabled && (auton.playing || auton.stepIdx >= 0)) {
+      const ghostField = odomToField(auton.odom.x, auton.odom.y, auton.odom.theta, auton.origin);
+      const r = state.robots[auton.robotId];
+      if (r && (Math.hypot(ghostField.x - r.x, ghostField.y - r.y) > 0.35 || Math.abs(wrapAngle180(ghostField.angle - r.angle)) > 1.5)) {
+        const gc = getRobotCorners({ x: ghostField.x, y: ghostField.y, angle: ghostField.angle })
+          .map(p => ({ x: p.x, y: p.y, z: 0.35 }));
+        drawPoly(gc, 'rgba(6, 182, 212, 0.16)', '#0891b2', 2.2);
+        const pg = project(ghostField.x, ghostField.y, 1.5);
+        ctx.save();
+        ctx.fillStyle = '#0e7490';
+        ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+        ctx.lineWidth = 2.6;
+        ctx.font = '800 10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.strokeText('Odom', pg.x, pg.y);
+        ctx.fillText('Odom', pg.x, pg.y);
+        ctx.restore();
+      }
+    }
+  }
+
+  function drawAutonAirOverlays() {
+    const now = performance.now();
+    auton.beams = auton.beams.filter(b => b.expiresAt > now);
+    for (const b of auton.beams) {
+      const col = b.ok ? '#16a34a' : '#ef4444';
+      const glow = b.ok ? 'rgba(34,197,94,0.35)' : 'rgba(239,68,68,0.35)';
+      drawLine3({ x: b.sx, y: b.sy, z: 5.5 }, { x: b.hx, y: b.hy, z: 5.5 }, glow, 6.5);
+      drawLine3({ x: b.sx, y: b.sy, z: 5.5 }, { x: b.hx, y: b.hy, z: 5.5 }, col, 2.4, [6, 3]);
+      const ph = project(b.hx, b.hy, 5.5);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(ph.x, ph.y, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = col;
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      const pm = project((b.sx + b.hx) * 0.5, (b.sy + b.hy) * 0.5, 8.2);
+      ctx.font = '800 10.5px sans-serif';
+      const tw = ctx.measureText(b.label).width + 10;
+      ctx.fillStyle = b.ok ? 'rgba(22,101,52,0.92)' : 'rgba(153,27,27,0.92)';
+      ctx.beginPath();
+      ctx.roundRect(pm.x - tw / 2, pm.y - 9, tw, 18, 6);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(b.label, pm.x, pm.y);
+      ctx.restore();
+    }
+
+    if (auton.wallFlash && auton.wallFlash.expiresAt > now) {
+      const wf = auton.wallFlash;
+      const pw = project(wf.x, wf.y, 7.5);
+      ctx.save();
+      ctx.font = '800 10.5px sans-serif';
+      const tw = ctx.measureText(wf.label).width + 12;
+      ctx.fillStyle = 'rgba(180,83,9,0.94)';
+      ctx.beginPath();
+      ctx.roundRect(pw.x - tw / 2, pw.y - 10, tw, 20, 6);
+      ctx.fill();
+      ctx.fillStyle = '#fef3c7';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(wf.label, pw.x, pw.y);
+      ctx.restore();
+    }
+  }
+
+  // =====================================================================
+  // ===== Feature 2: Saved Boards Manager (localStorage + JSON) =========
+  // =====================================================================
+  const BOARDS_STORAGE_KEY = 'override-sim-saved-boards-v1';
+
+  function loadSavedBoards() {
+    try {
+      const raw = localStorage.getItem(BOARDS_STORAGE_KEY);
+      if (!raw) return [];
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function persistSavedBoards(list) {
+    try {
+      localStorage.setItem(BOARDS_STORAGE_KEY, JSON.stringify(list));
+      return true;
+    } catch (_) {
+      showTempToast('本機儲存空間已滿或被封鎖，建議改用「匯出 JSON」備份', true);
+      return false;
+    }
+  }
+
+  function buildBoardSnapshot(nameOverride) {
+    const sc = computeFullScoring();
+    const now = new Date();
+    const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    const name = (nameOverride || '').trim() || `局面 ${hhmm}（紅 ${sc.displayRed}:${sc.displayBlue} 藍）`;
+    return {
+      id: 'board_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      name,
+      savedAt: now.toISOString(),
+      scoreRed: sc.displayRed,
+      scoreBlue: sc.displayBlue,
+      version: 1,
+      snapshot: {
+        state: JSON.parse(JSON.stringify(state)),
+        ui: {
+          phase: ui.phase,
+          awpTier: ui.awpTier,
+          includeAutoBonus: ui.includeAutoBonus,
+          selectedRobotId: ui.selectedRobotId,
+          selectedGoalId: ui.selectedGoalId
+        },
+        robotStarts: JSON.parse(JSON.stringify(robotStarts))
+      }
+    };
+  }
+
+  function applyBoardSnapshot(record) {
+    if (!record || !record.snapshot || !record.snapshot.state) {
+      showTempToast('存檔格式無效，無法讀取局面', true);
+      return false;
+    }
+    const snap = record.snapshot;
+    const st = snap.state;
+    if (!st.robots || !st.toggles || !st.goals || !Array.isArray(st.pieces) || !st.supply) {
+      showTempToast('存檔缺少必要場地欄位，無法讀取', true);
+      return false;
+    }
+    stopAutonPlayback(false);
+    state = JSON.parse(JSON.stringify(st));
+    // Recompute nextObjId above any loaded id
+    let maxId = 1;
+    const bumpId = (id) => {
+      const m = String(id || '').match(/(\d+)$/);
+      if (m) maxId = Math.max(maxId, parseInt(m[1], 10) + 1);
+    };
+    state.pieces.forEach(p => bumpId(p.id));
+    Object.values(state.goals).forEach(arr => Array.isArray(arr) && arr.forEach(o => bumpId(o.id)));
+    nextObjId = Math.max(nextObjId, maxId);
+
+    if (snap.ui) {
+      if (snap.ui.phase) ui.phase = snap.ui.phase;
+      if (snap.ui.awpTier) ui.awpTier = snap.ui.awpTier;
+      ui.includeAutoBonus = !!snap.ui.includeAutoBonus;
+      if (snap.ui.selectedRobotId && state.robots[snap.ui.selectedRobotId]) ui.selectedRobotId = snap.ui.selectedRobotId;
+      if (snap.ui.selectedGoalId && state.goals[snap.ui.selectedGoalId]) ui.selectedGoalId = snap.ui.selectedGoalId;
+    }
+    if (snap.robotStarts) {
+      ROBOT_INIT_DEFAULT.forEach(def => {
+        const rs = snap.robotStarts[def.id];
+        if (rs && Number.isFinite(Number(rs.x)) && Number.isFinite(Number(rs.y))) {
+          robotStarts[def.id] = { x: Number(rs.x), y: Number(rs.y), angle: normAngle(rs.angle) };
+        }
+      });
+      saveRobotStarts();
+    }
+    ui.selectedPieceId = null;
+    ui.warnDismissed = false;
+    document.getElementById('chkIncludeAutoBonus').checked = ui.includeAutoBonus;
+    document.querySelectorAll('#awpTierSeg .seg-btn').forEach(x => x.classList.toggle('active', x.dataset.tier === ui.awpTier));
+    renderAll();
+    showTempToast(`已讀取局面「${record.name || '未命名'}」`, false);
+    return true;
+  }
+
+  function downloadJsonFile(filename, dataObj) {
+    const blob = new Blob([JSON.stringify(dataObj, null, 2)], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function formatSavedTime(iso) {
+    try {
+      const d = new Date(iso);
+      return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function renderSavedBoardsModal() {
+    const list = loadSavedBoards();
+    const listEl = document.getElementById('saveList');
+    const chip = document.getElementById('saveCountChip');
+    if (chip) chip.textContent = `${list.length} 個存檔`;
+    if (!listEl) return;
+    listEl.innerHTML = '';
+
+    if (!list.length) {
+      listEl.innerHTML = '<div class="save-empty">暫無本機存檔。按上方「儲存目前局面」即可保存當前場地擺位與分數。</div>';
+      return;
+    }
+
+    list.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'save-item';
+      const head = document.createElement('div');
+      head.className = 'save-item-head';
+      head.innerHTML = `<span class="save-item-name"></span><span class="chip">紅 ${item.scoreRed ?? 0} : ${item.scoreBlue ?? 0} 藍</span>`;
+      head.querySelector('.save-item-name').textContent = item.name || '未命名局面';
+
+      const meta = document.createElement('div');
+      meta.className = 'save-item-meta';
+      meta.textContent = `儲存時間：${formatSavedTime(item.savedAt)}`;
+
+      const acts = document.createElement('div');
+      acts.className = 'save-item-actions';
+
+      const btnLoad = document.createElement('button');
+      btnLoad.type = 'button';
+      btnLoad.className = 'btn btn-sm btn-primary';
+      btnLoad.textContent = '讀取';
+      btnLoad.addEventListener('click', () => {
+        if (applyBoardSnapshot(item)) saveModal.classList.remove('open');
+      });
+
+      const btnExp = document.createElement('button');
+      btnExp.type = 'button';
+      btnExp.className = 'btn btn-sm';
+      btnExp.textContent = '匯出';
+      btnExp.addEventListener('click', () => {
+        const safeName = (item.name || 'board').replace(/[^\w\u4e00-\u9fff-]+/g, '_').slice(0, 32);
+        downloadJsonFile(`override-${safeName}.json`, item);
+        showTempToast(`已匯出「${item.name}」為 JSON 檔`, false);
+      });
+
+      const btnOver = document.createElement('button');
+      btnOver.type = 'button';
+      btnOver.className = 'btn btn-sm';
+      btnOver.textContent = '覆蓋';
+      btnOver.addEventListener('click', () => {
+        const updated = buildBoardSnapshot(item.name);
+        updated.id = item.id;
+        const cur = loadSavedBoards().map(x => x.id === item.id ? updated : x);
+        if (persistSavedBoards(cur)) {
+          renderSavedBoardsModal();
+          showTempToast(`已用目前場地覆蓋「${item.name}」`, false);
+        }
+      });
+
+      const btnDel = document.createElement('button');
+      btnDel.type = 'button';
+      btnDel.className = 'btn btn-sm btn-danger';
+      btnDel.textContent = '刪除';
+      btnDel.addEventListener('click', () => {
+        const cur = loadSavedBoards().filter(x => x.id !== item.id);
+        if (persistSavedBoards(cur)) {
+          renderSavedBoardsModal();
+          showTempToast(`已刪除存檔「${item.name}」`, false);
+        }
+      });
+
+      acts.append(btnLoad, btnExp, btnOver, btnDel);
+      card.append(head, meta, acts);
+      listEl.appendChild(card);
+    });
+  }
+
+  // --- Wire Auton Tab Controls ---
+  const autonCodeEl = document.getElementById('autonCode');
+  try {
+    const savedCode = localStorage.getItem(AUTON_CODE_KEY);
+    autonCodeEl.value = (savedCode && savedCode.trim()) ? savedCode : AUTON_PRESETS.hybrid;
+  } catch (_) {
+    autonCodeEl.value = AUTON_PRESETS.hybrid;
+  }
+  autonCodeEl.addEventListener('input', () => {
+    try { localStorage.setItem(AUTON_CODE_KEY, autonCodeEl.value); } catch (_) {}
+    rebuildAutonPreview();
+    renderAll();
+  });
+
+  document.getElementById('autonRobotSel').addEventListener('change', e => {
+    stopAutonPlayback(false);
+    auton.robotId = e.target.value;
+    ui.selectedRobotId = auton.robotId;
+    rebuildAutonPreview();
+    renderAll();
+  });
+
+  document.getElementById('autonPresetSel').addEventListener('change', e => {
+    const key = e.target.value;
+    if (!key || !AUTON_PRESETS[key]) return;
+    stopAutonPlayback(false);
+    autonCodeEl.value = AUTON_PRESETS[key];
+    try { localStorage.setItem(AUTON_CODE_KEY, autonCodeEl.value); } catch (_) {}
+    if (key === 'dist') {
+      auton.driftEnabled = true;
+      document.getElementById('chkAutonDrift').checked = true;
+    }
+    e.target.value = '';
+    rebuildAutonPreview();
+    renderAll();
+  });
+
+  document.getElementById('btnAutonPlay').addEventListener('click', startAutonPlayback);
+  document.getElementById('btnAutonPause').addEventListener('click', () => {
+    if (!auton.playing) return;
+    auton.paused = true;
+    if (auton.rafId) { cancelAnimationFrame(auton.rafId); auton.rafId = null; }
+    auton.statusText = '已暫停（按「▶ 繼續」恢復播放）';
+    updateAutonTelemetryUI();
+  });
+  document.getElementById('btnAutonStop').addEventListener('click', () => stopAutonPlayback(true));
+  document.getElementById('btnAutonReset').addEventListener('click', resetAutonRobotToStart);
+
+  document.getElementById('autonSpeedSeg').addEventListener('click', e => {
+    const b = e.target.closest('[data-spd]');
+    if (!b) return;
+    auton.speed = parseFloat(b.dataset.spd) || 1;
+    document.querySelectorAll('#autonSpeedSeg .seg-btn').forEach(x => x.classList.toggle('active', x === b));
+  });
+  document.getElementById('chkAutonDrift').addEventListener('change', e => {
+    auton.driftEnabled = e.target.checked;
+    renderAll();
+  });
+
+  // --- Wire Saved Boards Modal ---
+  const saveModal = document.getElementById('saveModal');
+  document.getElementById('btnSaves').addEventListener('click', () => {
+    renderSavedBoardsModal();
+    saveModal.classList.add('open');
+  });
+  document.getElementById('btnCloseSave').addEventListener('click', () => saveModal.classList.remove('open'));
+  saveModal.addEventListener('click', e => { if (e.target === saveModal) saveModal.classList.remove('open'); });
+
+  document.getElementById('btnSaveBoard').addEventListener('click', () => {
+    const inp = document.getElementById('inpBoardName');
+    const rec = buildBoardSnapshot(inp.value);
+    const list = loadSavedBoards();
+    list.unshift(rec);
+    if (persistSavedBoards(list)) {
+      inp.value = '';
+      renderSavedBoardsModal();
+      showTempToast(`已儲存局面「${rec.name}」到本機`, false);
+    }
+  });
+
+  document.getElementById('btnExportCurBoard').addEventListener('click', () => {
+    const inp = document.getElementById('inpBoardName');
+    const rec = buildBoardSnapshot(inp.value);
+    const safeName = rec.name.replace(/[^\w\u4e00-\u9fff-]+/g, '_').slice(0, 32);
+    downloadJsonFile(`override-${safeName}.json`, rec);
+    showTempToast(`已匯出目前局面為 JSON 檔`, false);
+  });
+
+  document.getElementById('btnExportAllBoards').addEventListener('click', () => {
+    const list = loadSavedBoards();
+    if (!list.length) {
+      showTempToast('本機未有任何存檔，可先儲存或匯出目前局面', true);
+      return;
+    }
+    downloadJsonFile(`override-boards-backup-${new Date().toISOString().slice(0, 10)}.json`, {
+      type: 'override-sim-backup',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      boards: list
+    });
+    showTempToast(`已匯出全部 ${list.length} 個本機存檔`, false);
+  });
+
+  const inpImportFile = document.getElementById('inpImportFile');
+  document.getElementById('btnImportBoard').addEventListener('click', () => inpImportFile.click());
+  inpImportFile.addEventListener('change', e => {
+    const file = e.target.files && e.target.files[0];
+    inpImportFile.value = '';
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || ''));
+        if (parsed && parsed.type === 'override-sim-backup' && Array.isArray(parsed.boards)) {
+          const cur = loadSavedBoards();
+          const ids = new Set(cur.map(x => x.id));
+          let added = 0;
+          parsed.boards.forEach(b => {
+            if (b && b.snapshot && b.snapshot.state) {
+              if (!b.id || ids.has(b.id)) b.id = 'board_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+              cur.unshift(b);
+              ids.add(b.id);
+              added++;
+            }
+          });
+          if (added > 0 && persistSavedBoards(cur)) {
+            renderSavedBoardsModal();
+            showTempToast(`已匯入備份檔（新增 ${added} 個存檔）`, false);
+          } else {
+            showTempToast('備份檔內冇找到有效局面資料', true);
+          }
+        } else if (parsed && parsed.snapshot && parsed.snapshot.state) {
+          const list = loadSavedBoards();
+          const rec = Object.assign({}, parsed, {
+            id: 'board_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            savedAt: parsed.savedAt || new Date().toISOString()
+          });
+          list.unshift(rec);
+          persistSavedBoards(list);
+          renderSavedBoardsModal();
+          if (applyBoardSnapshot(rec)) saveModal.classList.remove('open');
+        } else {
+          showTempToast('JSON 格式不符，請選擇由此模擬器匯出的局面檔', true);
+        }
+      } catch (_) {
+        showTempToast('無法解析 JSON 檔案，請檢查檔案內容', true);
+      }
+    };
+    reader.readAsText(file);
+  });
+
   window.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { infoModal.classList.remove('open'); return; }
-    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+    if (e.key === 'Escape') { infoModal.classList.remove('open'); saveModal.classList.remove('open'); return; }
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
     if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { e.preventDefault(); moveRobot(ui.selectedRobotId, 0, -3); }
     else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { e.preventDefault(); moveRobot(ui.selectedRobotId, 0, 3); }
     else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); moveRobot(ui.selectedRobotId, -3, 0); }
@@ -3230,11 +5243,34 @@ button, select { font-family: inherit; cursor: pointer; }
     getRobotStarts: () => JSON.parse(JSON.stringify(robotStarts)),
     setRobotStart: (rid, x, y, angle) => { setRobotStart(rid, x, y, angle, true); renderAll(); },
     resetRobotStarts: (rid) => { resetRobotStarts(rid || null); renderAll(); },
+    parseStuLibProgram,
+    startAutonPlayback,
+    stopAutonPlayback,
+    getAuton: () => ({
+      playing: auton.playing,
+      stepIdx: auton.stepIdx,
+      stepsCount: auton.steps.length,
+      ignoredCount: auton.ignored.length,
+      odom: { ...auton.odom },
+      truePose: { ...auton.truePose },
+      lastDistSummary: auton.lastDistSummary,
+      beamsCount: auton.beams.length
+    }),
+    saveBoardNow: (name) => {
+      const rec = buildBoardSnapshot(name);
+      const list = loadSavedBoards();
+      list.unshift(rec);
+      persistSavedBoards(list);
+      return rec;
+    },
+    loadSavedBoards,
+    applyBoardSnapshot,
     runDemoScoring,
     resetAll
   };
 
   state = buildInitialState();
+  rebuildAutonPreview();
   updateZoomButtons();
   resizeCanvas();
   renderAll();
