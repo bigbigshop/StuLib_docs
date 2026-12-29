@@ -72,7 +72,7 @@
             <div class="nav-section-title">Reset, Controls &amp; Auton</div>
             <a href="#ch4-reset" class="nav-link">📏 Ch.4 · Pose Reset</a>
             <a href="#ch4-getrealpose" class="nav-link">✨ getRealPose Auto-Side</a>
-            <a href="#ch5-fsm" class="nav-link">🎮 Ch.5 · opcontrol &amp; FSM</a>
+            <a href="#ch5-fsm" class="nav-link">🎮 Ch.5 · opcontrol &amp; Control Modes</a>
             <a href="#ch6-auton" class="nav-link">📖 Ch.6 · Auton Workflow</a>
         </div>
 
@@ -81,6 +81,7 @@
             <a href="#ch7-tools" class="nav-link">🛠️ Ch.7 · Dash &amp; Tuner</a>
             <a href="#ch7-sd" class="nav-link">💾 SD CSV &amp; Debugging</a>
             <a href="#ch8-liftsys" class="nav-link">🦾 Ch.8 · LiftSys Arm</a>
+            <a href="#ch8-lift-control" class="nav-link">🎛️ Lift: Buttons vs Stick</a>
             <a href="#ch9-quiz" class="nav-link">🎤 Ch.9 · Judge Quiz</a>
             <a href="#archived-space" class="nav-link">📦 Archived &amp; Changelog</a>
         </div>
@@ -488,20 +489,29 @@ chassis.<span class="fn">setPose</span>(<span class="fn">getRealPose</span>(<spa
 
         <h2 id="ch5-fsm">Chapter 5: Clean <code>opcontrol()</code>, Drive Mode &amp; Mechanisms</h2>
         <p>Sticks, PID tuner, and practice shortcuts live in <code>src/stulib/driver.cpp</code>. Call <code>driver::begin()</code> once, <code>driver::tick()</code> every loop, and guard mechanism controls with <code>driver::mechanisms_allowed()</code>.</p>
-        <h3>Where to Change Manual Drive Mode (top of <code>src/main.cpp</code>)</h3>
-        <p>Change these two constants at the top of <code>src/main.cpp</code>—<code>opcontrol()</code> passes them to <code>driver::set_control_mode</code> and <code>driver::set_steer_scale</code> automatically:</p>
+        <h3>How to Switch Manual Drive Mode (top of <code>src/main.cpp</code>)</h3>
+        <p>No need to edit <code>driver.cpp</code>—just change these two constants at the top of <code>src/main.cpp</code> and <code>opcontrol()</code> passes them to <code>driver::set_control_mode</code> and <code>driver::set_steer_scale</code> automatically:</p>
+        <div class="code-card">
+            <div class="code-card-head"><span>src/main.cpp · Lines 10–18 (Switch Drive Mode)</span></div>
+            <pre><code><span class="co">// 1 = Arcade       (Left Y throttle, Left X turn; Right stick free for lift)</span>
+<span class="co">// 2 = SplitArcade  (Left Y throttle, Right X turn)</span>
+<span class="co">// 3 = Tank         (Left Y left wheels, Right Y right wheels)</span>
+<span class="co">// 4 = Curvature    (Left Y throttle, Right X curvature)</span>
+<span class="kw">constexpr int</span> k_control_mode = <span class="num">1</span>;
+<span class="kw">constexpr double</span> k_steer_scale = <span class="num">0.80</span>; <span class="co">// Steering scale (1.0 = full; ignored by Tank)</span></code></pre>
+        </div>
         <div class="table-wrap">
             <table>
-                <tr><th>Constant / Value</th><th>Mode</th><th>Stick Mapping &amp; Notes</th></tr>
-                <tr><td><code>k_control_mode = 1</code></td><td><code>Arcade</code> (default)</td><td>Left Y throttle, Left X turn.</td></tr>
-                <tr><td><code>k_control_mode = 2</code></td><td><code>SplitArcade</code></td><td>Left Y throttle, Right X turn (auto-disables right-stick-X practice menu switch).</td></tr>
-                <tr><td><code>k_control_mode = 3</code></td><td><code>Tank</code></td><td>Left Y left wheels, Right Y right wheels (<code>k_steer_scale</code> ignored).</td></tr>
-                <tr><td><code>k_control_mode = 4</code></td><td><code>Curvature</code></td><td>Left Y throttle, Right X turn curvature (auto-disables right-stick-X practice menu switch).</td></tr>
+                <tr><th>Constant / Value</th><th>Mode</th><th>Stick Mapping &amp; Lift Pairing</th></tr>
+                <tr><td><code>k_control_mode = 1</code></td><td><code>Arcade</code> (default)</td><td>Left Y throttle, Left X turn (right stick is free, so <code>armLift.teleopAnalog</code> works cleanly).</td></tr>
+                <tr><td><code>k_control_mode = 2</code></td><td><code>SplitArcade</code></td><td>Left Y throttle, Right X turn (auto-disables right-stick-X practice menu switch; use button <code>armLift.teleop</code> for lift).</td></tr>
+                <tr><td><code>k_control_mode = 3</code></td><td><code>Tank</code></td><td>Left Y left wheels, Right Y right wheels (<code>k_steer_scale</code> ignored; use button <code>armLift.teleop</code> for lift).</td></tr>
+                <tr><td><code>k_control_mode = 4</code></td><td><code>Curvature</code></td><td>Left Y throttle, Right X turn curvature (auto-disables right-stick-X practice menu switch; use button <code>armLift.teleop</code> for lift).</td></tr>
                 <tr><td><code>k_steer_scale = 0.80</code></td><td>Steering scale</td><td>Steering sensitivity for Arcade / Split / Curvature (<code>1.0</code> = full, <code>0.80</code> = 80%).</td></tr>
             </table>
         </div>
         <div class="code-card">
-            <div class="code-card-head"><span>src/main.cpp · opcontrol()</span></div>
+            <div class="code-card-head"><span>src/main.cpp · opcontrol() (Choose Buttons OR Stick for Lift)</span></div>
             <pre><code><span class="kw">void</span> <span class="fn">opcontrol</span>() {
     stuPID.<span class="fn">force_idle</span>(); <span class="co">// Clears any leftover auton motion for full-speed teleop</span>
     driver::<span class="fn">begin</span>();      <span class="co">// Starts single-task LVGL Brain UI (ui_pages::begin)</span>
@@ -514,6 +524,15 @@ chassis.<span class="fn">setPose</span>(<span class="fn">getRealPose</span>(<spa
         <span class="kw">if</span> (driver::<span class="fn">mechanisms_allowed</span>()) {
             <span class="fn">pneumaticsBtn</span>(); <span class="co">// customs/controls.cpp</span>
             <span class="kw">if</span> (controller.<span class="fn">get_digital_new_press</span>(DIGITAL_Y)) armLift.<span class="fn">moveTo</span>(<span class="st">"max"</span>, <span class="kw">true</span>);
+
+            <span class="co">// Lift manual control [PICK ONE — comment out the other; never call both!]</span>
+            <span class="co">// Option A: Buttons (R1 up 100V, R2 down 50V — best with SplitArcade / Tank / Curvature)</span>
+            <span class="co">// armLift.teleop(</span>
+            <span class="co">//     controller.get_digital(DIGITAL_R1),</span>
+            <span class="co">//     controller.get_digital(DIGITAL_R2),</span>
+            <span class="co">//     100.f, 50.f);</span>
+
+            <span class="co">// Option B: Right Stick (best with single-stick Arcade, k_control_mode = 1)</span>
             armLift.<span class="fn">teleopAnalog</span>(
                 controller.<span class="fn">get_analog</span>(pros::E_CONTROLLER_ANALOG_RIGHT_Y),
                 <span class="num">20.f</span>,         <span class="co">// deadzone: ignore ±20 stick noise</span>
@@ -615,15 +634,49 @@ armLift.<span class="fn">waitUntilDone</span>();</code></pre>
             </table>
         </div>
 
+        <h3 id="ch8-lift-control">Switching Lift Control: Buttons (<code>teleop</code>) vs Stick (<code>teleopAnalog</code>)</h3>
+        <p>Inside <code>opcontrol()</code> (guarded by <code>driver::mechanisms_allowed()</code>), switch between <strong>button control</strong> and <strong>analog stick control</strong> by commenting out (<code>//</code>) the one you don't use and uncommenting the one you want:</p>
+        <div class="code-card">
+            <div class="code-card-head"><span>src/main.cpp · opcontrol() — Switching Between Button &amp; Stick Lift Control (Pick One)</span></div>
+            <pre><code><span class="co">// Preset height hotkeys (work alongside either button or stick teleop)</span>
+<span class="kw">if</span> (controller.<span class="fn">get_digital_new_press</span>(DIGITAL_Y)) armLift.<span class="fn">moveTo</span>(<span class="st">"max"</span>, <span class="kw">true</span>);
+<span class="kw">if</span> (controller.<span class="fn">get_digital_new_press</span>(DIGITAL_A)) armLift.<span class="fn">moveTo</span>(<span class="st">"mid"</span>, <span class="kw">true</span>);
+
+<span class="co">// [Option A: Button Control] R1 raises (100V), R2 lowers (50V)</span>
+<span class="co">// Recommended for SplitArcade / Tank / Curvature (right stick is used by drivetrain)</span>
+armLift.<span class="fn">teleop</span>(
+    controller.<span class="fn">get_digital</span>(DIGITAL_R1),
+    controller.<span class="fn">get_digital</span>(DIGITAL_R2),
+    <span class="num">100.f</span>, <span class="num">50.f</span>);
+
+<span class="co">// [Option B: Stick Control] To switch to stick, comment out armLift.teleop(...) above</span>
+<span class="co">// and uncomment below (recommended with k_control_mode = 1 single-stick Arcade):</span>
+<span class="co">// armLift.teleopAnalog(</span>
+<span class="co">//     controller.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_Y),</span>
+<span class="co">//     20.f, 100.f / 127.f, 50.f / 127.f, false);</span></code></pre>
+        </div>
+
+        <div class="callout warn">
+            <div class="callout-icon">⚠️</div>
+            <div class="callout-body">
+                <h4>3 Key Rules When Switching Control Methods</h4>
+                <ul>
+                    <li><strong>Pick ONE—never call <code>teleop</code> and <code>teleopAnalog</code> together:</strong> calling both in the same loop lets the idle input trigger a release command and fight the active one.</li>
+                    <li><strong>Match your drive mode:</strong> if you change <code>k_control_mode</code> from <code>1</code> (Arcade) to <code>2</code> (SplitArcade), <code>3</code> (Tank), or <code>4</code> (Curvature), the right stick drives the chassis—switch the lift from <code>teleopAnalog(RIGHT_Y)</code> to button <code>armLift.teleop(...)</code>.</li>
+                    <li><strong>Release behavior (<code>alwaysCoast</code> vs <code>setCoastBelow</code>):</strong> <code>alwaysCoast(false)</code> (default) holds the arm with brake + <code>kg</code> on release; <code>alwaysCoast(true)</code> releases manual motion to 0V + <code>COAST</code> (while <code>moveTo</code> / <code>hold</code> / auton still HOLD); <code>setCoastBelow(10.f)</code> adds extra low-angle coast against stall heat.</li>
+                </ul>
+            </div>
+        </div>
+
         <h4><code>LiftMotor</code>, <code>moveTo</code> &amp; Teleop Parameters</h4>
         <div class="table-wrap">
             <table>
-                <tr><th>Item</th><th>Parameters (left to right)</th><th>Meaning</th></tr>
+                <tr><th>Item</th><th>Parameters (left to right)</th><th>Plain-English Meaning &amp; Defaults</th></tr>
                 <tr><td><code>LiftMotor</code></td><td><code>{port, reversed=false, gear_ratio=1.f, gearset=green, brake=HOLD}</code></td><td><code>port</code> <code>1..21</code> (no negative ports); <code>gear_ratio</code> = output deg / motor deg (e.g. <code>12.f/60.f</code>); default green 200 RPM cartridge.</td></tr>
                 <tr><td>Soft limits</td><td><code>min_pos, max_pos</code> (last 2 ctor args)</td><td>e.g. <code>0.f, 85.f</code>: blocks both manual and closed-loop motion outside 0°–85°.</td></tr>
                 <tr><td><code>moveTo(...)</code></td><td><code>(target, [speed], async=true, timeout_ms=0)</code></td><td><code>target</code> = deg or named string; optional <code>speed</code> (<code>0–127</code>) caps voltage for this move only (≤ <code>max_voltage</code>); <code>async</code> defaults <code>true</code>; <code>timeout_ms</code> defaults <code>0</code> (no timeout).</td></tr>
-                <tr><td><code>teleop(...)</code></td><td><code>(raise, lower, power_up=100.f, power_down=-1.f)</code></td><td>Button teleop: <code>power_down &lt; 0</code> uses <code>power_up</code>; both or neither pressed releases.</td></tr>
-                <tr><td><code>teleopAnalog(...)</code></td><td><code>(stick_raw, deadzone=20.f, scale_up=100/127, scale_down=-1.f, invert=false)</code></td><td>Stick teleop: deadzone, up/down scale (<code>&lt;0</code> uses <code>scale_up</code>), optional invert. Ignored during <code>moveTo</code>; requires clear deflection to leave Hold.</td></tr>
+                <tr><td><code>teleop(...)</code></td><td><code>(raise, lower, power_up=100.f, power_down=-1.f)</code></td><td><strong>Button teleop:</strong> ① <code>raise</code> button (e.g. <code>DIGITAL_R1</code>), ② <code>lower</code> button (e.g. <code>DIGITAL_R2</code>), ③ <code>power_up</code> raise voltage (default <code>100.f</code>), ④ <code>power_down</code> lower voltage (default <code>-1.f</code> = same as <code>power_up</code>; e.g. <code>50.f</code> gentler). Both or neither pressed releases without interrupting an active <code>moveTo</code>.</td></tr>
+                <tr><td><code>teleopAnalog(...)</code></td><td><code>(stick_raw, deadzone=20.f, scale_up=100/127, scale_down=-1.f, invert=false)</code></td><td><strong>Stick teleop:</strong> ① <code>stick_raw</code> (<code>-127..127</code>), ② <code>deadzone</code> (default <code>20.f</code>), ③ <code>scale_up</code> (default <code>100.f/127.f</code>), ④ <code>scale_down</code> (default <code>-1.f</code> = same as <code>scale_up</code>), ⑤ <code>invert</code> (default <code>false</code>). Ignored during <code>moveTo</code>; requires clear deflection (default ≥40) to take over from Hold.</td></tr>
             </table>
         </div>
 

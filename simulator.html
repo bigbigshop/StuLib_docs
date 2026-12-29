@@ -1017,13 +1017,13 @@ button, select { font-family: inherit; cursor: pointer; }
   ];
 
   const ROBOT_INIT_DEFAULT = [
-    { id: 'R1', name: '紅 1', alliance: 'red',  x: 9,   y: 123, angle: 0   },
-    { id: 'R2', name: '紅 2', alliance: 'red',  x: 28,  y: 135, angle: 270 },
-    { id: 'B1', name: '藍 1', alliance: 'blue', x: 116, y: 9,   angle: 90  },
-    { id: 'B2', name: '藍 2', alliance: 'blue', x: 135, y: 21,  angle: 180 }
+    { id: 'R1', name: '紅 1', alliance: 'red',  x: 9,   y: 72,  angle: 0   },
+    { id: 'R2', name: '紅 2', alliance: 'red',  x: 72,  y: 135, angle: 270 },
+    { id: 'B1', name: '藍 1', alliance: 'blue', x: 72,  y: 9,   angle: 90  },
+    { id: 'B2', name: '藍 2', alliance: 'blue', x: 135, y: 72,  angle: 180 }
   ];
 
-  const START_STORAGE_KEY = 'override-sim-robot-starts-v1';
+  const START_STORAGE_KEY = 'override-sim-robot-starts-v2';
 
   function normAngle(deg) {
     const n = Math.round(Number(deg) || 0) % 360;
@@ -2770,7 +2770,7 @@ button, select { font-family: inherit; cursor: pointer; }
     state.supply.redRY--;
     state.goals.g_r1_neutral.push(makePin('yellow', 'red', { x: 24, y: 48, source: 'match-load' }));
     state.robots.R1.x = 60; state.robots.R1.y = 72; state.robots.R1.angle = 0;
-    state.robots.R1.trail = [{ x: 9, y: 123 }, { x: 36, y: 94 }, { x: 60, y: 72 }];
+    state.robots.R1.trail = [{ x: 9, y: 72 }, { x: 36, y: 72 }, { x: 60, y: 72 }];
     renderAll();
   }
 

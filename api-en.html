@@ -188,14 +188,26 @@
                 <tr><td><code>LiftSys(motors[], raiseGains, lowerGains, min_pos, max_pos)</code></td><td>Each motor is <code>LiftMotor{port(1..21), reversed=false, gear_ratio=1.f, gearset=green, brake=HOLD}</code>; <code>min_pos, max_pos</code> are soft limits in degrees.</td></tr>
                 <tr><td><code>stulib::gains(kp, ki, kd, settle, max_voltage, kg, slew)</code></td><td>7 params: <code>kp</code> proportional, <code>ki</code> integral (def 0), <code>kd</code> derivative damping (def 0), <code>settle</code> settle band in deg (def <code>2.f</code>), <code>max_voltage</code> cap 0–127 (def <code>127.f</code>; e.g. raise <code>100.f</code> / lower <code>60.f</code>), <code>kg</code> constant gravity FF (def 0, raise = +), <code>slew</code> launch ramp V/tick (def 0 = instant). Also supports named <code>stulib::LiftGains{.kp=..., .max_voltage=...}</code>.</td></tr>
                 <tr><td><code>begin()</code></td><td>Starts lift background control task.</td></tr>
-                <tr><td><code>teleop(raise, lower, power_up=100.f, power_down=-1.f)</code></td><td>Button teleop + soft limits; <code>power_down &lt; 0</code> uses <code>power_up</code>; both or neither releases.</td></tr>
-                <tr><td><code>teleopAnalog(stick_raw, deadzone=20.f, scale_up=100/127, scale_down=-1.f, invert=false)</code></td><td>Stick teleop + soft limits; <code>scale_down &lt; 0</code> uses <code>scale_up</code>; ignored during <code>moveTo</code>, requires clear deflection to leave Hold.</td></tr>
+                <tr><td><code>teleop(raise, lower, power_up=100.f, power_down=-1.f)</code></td><td>Button teleop + soft limits (e.g. <code>armLift.teleop(controller.get_digital(DIGITAL_R1), controller.get_digital(DIGITAL_R2), 100.f, 50.f)</code>); <code>power_down &lt; 0</code> uses <code>power_up</code>; both or neither releases (does not interrupt <code>moveTo</code>). <strong>Pick either this or <code>teleopAnalog</code></strong>.</td></tr>
+                <tr><td><code>teleopAnalog(stick_raw, deadzone=20.f, scale_up=100/127, scale_down=-1.f, invert=false)</code></td><td>Stick teleop + soft limits; <code>scale_down &lt; 0</code> uses <code>scale_up</code>; ignored during <code>moveTo</code>, requires clear deflection (default ≥40) to leave Hold. <strong>Pick either this or <code>teleop</code></strong>.</td></tr>
                 <tr><td><code>moveTo(target, async=true, timeout_ms=0)</code></td><td>PID to degrees or named position (defaults <code>async=true</code>, <code>timeout_ms=0</code> unlimited) → HOLD + FF (unaffected by <code>alwaysCoast</code>).</td></tr>
                 <tr><td><code>moveTo(target, speed, async=true, timeout_ms=0)</code></td><td>Speed-limited move: <code>speed</code> (0–127) caps voltage for this move (≤ gains <code>max_voltage</code>); Hold restores normal cap.</td></tr>
                 <tr><td><code>alwaysCoast(bool)</code> / <code>setCoastBelow(deg)</code></td><td>Manual always COAST / extra low-angle coast against stall heat.</td></tr>
                 <tr><td><code>addPosition(name, deg)</code> / <code>setPositionSource(rot[, gear])</code> / <code>setCosineFf(kg, horizontal_deg=0)</code></td><td>Named poses / external Rotation sensor (pass <code>gear_ratio</code> if on motor shaft) / cosine gravity FF.</td></tr>
                 <tr><td><code>waitUntilDone(timeout_ms=0)</code> / <code>isSettled()</code> / <code>getPosition()</code> / <code>resetPosition()</code> / <code>getTemperature(i)</code></td><td>Sync wait, settle check, position read/reset, motor temperature.</td></tr>
             </table>
+        </div>
+        <div class="code-card">
+            <div class="code-card-head"><span>opcontrol() · Switch Lift Control (Buttons vs Stick — Pick One)</span></div>
+            <pre><code><span class="co">// Option A: Buttons (best with SplitArcade / Tank / Curvature)</span>
+armLift.<span class="fn">teleop</span>(
+    controller.<span class="fn">get_digital</span>(DIGITAL_R1),
+    controller.<span class="fn">get_digital</span>(DIGITAL_R2),
+    <span class="num">100.f</span>, <span class="num">50.f</span>);
+
+<span class="co">// Option B: Stick (comment out teleop above; best with k_control_mode = 1 Arcade)</span>
+<span class="co">// armLift.teleopAnalog(controller.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_Y),</span>
+<span class="co">//                      20.f, 100.f / 127.f, 50.f / 127.f, false);</span></code></pre>
         </div>
 
         <h2 id="api-console">Brain CONSOLE (<code>stulib/console.hpp</code>)</h2>

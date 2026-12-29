@@ -179,6 +179,14 @@ constexpr int k_control_mode = 2;
 constexpr double k_steer_scale = 0.80;</code></pre>
         </div>
 
+        <div class="callout info">
+            <div class="callout-icon">🎮</div>
+            <div class="callout-body">
+                <h4>Pairing Drive Mode with Lift Control</h4>
+                <p>With <strong><code>2</code> Split Arcade / <code>3</code> Tank / <code>4</code> Curvature</strong>, the right stick is used for driving—so use <strong>button lift control (<code>armLift.teleop</code>)</strong> in Step 3.3. If you switch to <strong><code>1</code> Arcade</strong> (left stick only), the right stick is free for <strong>stick lift control (<code>armLift.teleopAnalog</code>)</strong>.</p>
+            </div>
+        </div>
+
         <!-- STEP 3 -->
         <h2 id="step-3"><span class="step-badge">STEP 3</span> Add Mechanism Controls &amp; Lift</h2>
 
@@ -259,17 +267,36 @@ stulib::LiftSys armLift(
             </table>
         </div>
 
+        <p>In <code>opcontrol()</code>, pick <strong>either buttons or stick</strong> for the lift—to switch methods, comment out (<code>//</code>) the one you don't use and uncomment the other (<strong>never call both at once</strong>):</p>
         <div class="code-card">
-            <div class="code-card-head"><span>src/main.cpp · Controlling Lift in opcontrol()</span></div>
-            <pre><code>if (controller.get_digital_new_press(DIGITAL_Y)) armLift.moveTo("max", true);
+            <div class="code-card-head"><span>src/main.cpp · Controlling Lift in opcontrol() (Buttons vs Stick — Pick One)</span></div>
+            <pre><code>// One-press preset height (works with either buttons or stick)
+if (controller.get_digital_new_press(DIGITAL_Y)) armLift.moveTo("max", true);
 
-armLift.teleopAnalog(
-    controller.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_Y), // stick (-127..127)
-    20.f,          // deadband: ignore tiny stick drift under 20
-    100.f / 127.f, // upward speed scale
-    50.f / 127.f,  // downward speed scale
-    false          // invert direction
-);</code></pre>
+// [Option A: Buttons] R1 raises (100V), R2 lowers (50V)
+// Recommended for Split Arcade / Tank / Curvature (no right-stick conflict)
+armLift.teleop(
+    controller.get_digital(DIGITAL_R1),
+    controller.get_digital(DIGITAL_R2),
+    100.f, 50.f);
+
+// [Option B: Right Stick] To switch, comment out armLift.teleop(...) above
+// and uncomment below (best with k_control_mode = 1 single-stick Arcade):
+// armLift.teleopAnalog(
+//     controller.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_Y), // stick (-127..127)
+//     20.f,          // deadband: ignore tiny stick drift under 20
+//     100.f / 127.f, // upward speed scale
+//     50.f / 127.f,  // downward speed scale
+//     false          // invert direction
+// );</code></pre>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <tr><th>Function</th><th>Parameters</th><th>Plain Meaning</th></tr>
+                <tr><td><code>armLift.teleop(...)</code></td><td><code>(raise, lower, power_up=100.f, power_down=-1.f)</code></td><td><strong>Buttons:</strong> ① raise key, ② lower key, ③ raise voltage (default <code>100.f</code>), ④ lower voltage (<code>&lt;0</code> = same as raise; e.g. <code>50.f</code> gentler).</td></tr>
+                <tr><td><code>armLift.teleopAnalog(...)</code></td><td><code>(stick_raw, deadzone=20.f, scale_up=100/127, scale_down=-1.f, invert=false)</code></td><td><strong>Stick:</strong> ① stick axis, ② deadzone (default 20), ③ up scale, ④ down scale, ⑤ <code>invert</code> flip direction.</td></tr>
+            </table>
         </div>
 
         <!-- STEP 4 -->

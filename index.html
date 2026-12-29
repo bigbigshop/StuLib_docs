@@ -72,7 +72,7 @@
             <div class="nav-section-title">校正、機構與實戰</div>
             <a href="#ch4-reset" class="nav-link">📏 第四章 · 座標校正</a>
             <a href="#ch4-getrealpose" class="nav-link">✨ getRealPose 自動 side</a>
-            <a href="#ch5-fsm" class="nav-link">🎮 第五章 · opcontrol 與 FSM</a>
+            <a href="#ch5-fsm" class="nav-link">🎮 第五章 · opcontrol 與切換控制</a>
             <a href="#ch6-auton" class="nav-link">📖 第六章 · 實戰 Auton</a>
         </div>
 
@@ -81,6 +81,7 @@
             <a href="#ch7-tools" class="nav-link">🛠️ 第七章 · Dash 與調校器</a>
             <a href="#ch7-sd" class="nav-link">💾 SD 卡 CSV 與除錯</a>
             <a href="#ch8-liftsys" class="nav-link">🦾 第八章 · 升降臂 LiftSys</a>
+            <a href="#ch8-lift-control" class="nav-link">🎛️ 升降臂：按鍵 vs 搖桿切換</a>
             <a href="#ch9-quiz" class="nav-link">🎤 第九章 · 裁判訪問自測</a>
             <a href="#archived-space" class="nav-link">📦 Archived &amp; Changelog</a>
         </div>
@@ -488,20 +489,29 @@ chassis.<span class="fn">setPose</span>(<span class="fn">getRealPose</span>(<spa
 
         <h2 id="ch5-fsm">第五章：乾淨嘅 <code>opcontrol()</code>、手動模式與機構狀態機</h2>
         <p>底盤搖桿、PID tuner 同練習快捷鍵已經收晒入 <code>src/stulib/driver.cpp</code>。<code>opcontrol()</code> 只需啟動單一 LVGL UI（<code>driver::begin()</code>）、每圈叫 <code>driver::tick()</code>，所有結構按鍵一律放喺 <code>driver::mechanisms_allowed()</code> 入面，避免開住 tuner 時撞掣。</p>
-        <h3>手動駕駛模式喺邊改？（<code>src/main.cpp</code> 最頂部）</h3>
-        <p>唔使入 <code>driver.cpp</code> 改程式，直接改 <code>src/main.cpp</code> 頂部兩個常數即可（<code>opcontrol()</code> 開頭會自動套用）：</p>
+        <h3>手動駕駛模式喺邊轉？（<code>src/main.cpp</code> 最頂部）</h3>
+        <p>唔使入 <code>driver.cpp</code> 改程式，直接改 <code>src/main.cpp</code> 頂部兩個常數即可（<code>opcontrol()</code> 開頭會自動傳入 <code>driver::set_control_mode</code> 同 <code>driver::set_steer_scale</code>）：</p>
+        <div class="code-card">
+            <div class="code-card-head"><span>src/main.cpp · 第 10–18 行（改數字即轉底盤控制）</span></div>
+            <pre><code><span class="co">// 1 = Arcade（左 Y 前後，左 X 轉向；右搖桿空出可控臂）</span>
+<span class="co">// 2 = SplitArcade（左 Y 前後，右 X 轉向）</span>
+<span class="co">// 3 = Tank（左 Y 左輪，右 Y 右輪）</span>
+<span class="co">// 4 = Curvature（左 Y 油門，右 X 弧度轉彎）</span>
+<span class="kw">constexpr int</span> k_control_mode = <span class="num">1</span>;
+<span class="kw">constexpr double</span> k_steer_scale = <span class="num">0.80</span>; <span class="co">// 轉向比例（1.0 = 滿舵；Tank 無視）</span></code></pre>
+        </div>
         <div class="table-wrap">
             <table>
-                <tr><th>常數／值</th><th>模式</th><th>搖桿分配與備註</th></tr>
-                <tr><td><code>k_control_mode = 1</code></td><td><code>Arcade</code>（預設）</td><td>左搖桿 Y 前進後退、左搖桿 X 左右轉。</td></tr>
-                <tr><td><code>k_control_mode = 2</code></td><td><code>SplitArcade</code></td><td>左搖桿 Y 前進後退、右搖桿 X 左右轉（自動停用練習場右搖桿 X 切選單防誤觸）。</td></tr>
-                <tr><td><code>k_control_mode = 3</code></td><td><code>Tank</code></td><td>左搖桿 Y 控左輪、右搖桿 Y 控右輪（不受 <code>k_steer_scale</code> 影響）。</td></tr>
-                <tr><td><code>k_control_mode = 4</code></td><td><code>Curvature</code></td><td>左搖桿 Y 油門、右搖桿 X 彎曲半徑（自動停用練習場右搖桿 X 切選單）。</td></tr>
+                <tr><th>常數／值</th><th>模式</th><th>搖桿分配與搭配建議</th></tr>
+                <tr><td><code>k_control_mode = 1</code></td><td><code>Arcade</code>（預設）</td><td>左搖桿 Y 前進後退、左搖桿 X 左右轉（右搖桿空出，可直接用 <code>armLift.teleopAnalog</code> 控臂）。</td></tr>
+                <tr><td><code>k_control_mode = 2</code></td><td><code>SplitArcade</code></td><td>左搖桿 Y 前進後退、右搖桿 X 左右轉（自動停用練習場右搖桿 X 切選單；有臂建議轉用按鍵 <code>armLift.teleop</code>）。</td></tr>
+                <tr><td><code>k_control_mode = 3</code></td><td><code>Tank</code></td><td>左搖桿 Y 控左輪、右搖桿 Y 控右輪（不受 <code>k_steer_scale</code> 影響；有臂建議用按鍵 <code>armLift.teleop</code>）。</td></tr>
+                <tr><td><code>k_control_mode = 4</code></td><td><code>Curvature</code></td><td>左搖桿 Y 油門、右搖桿 X 彎曲半徑（自動停用練習場右搖桿 X 切選單；有臂建議用按鍵 <code>armLift.teleop</code>）。</td></tr>
                 <tr><td><code>k_steer_scale = 0.80</code></td><td>轉向比例</td><td>Arcade／Split／Curvature 轉向靈敏度（<code>1.0</code>＝滿舵；<code>0.80</code>＝80% 轉向）。</td></tr>
             </table>
         </div>
         <div class="code-card">
-            <div class="code-card-head"><span>src/main.cpp · opcontrol()</span></div>
+            <div class="code-card-head"><span>src/main.cpp · opcontrol()（升降臂按鍵／搖桿二選一）</span></div>
             <pre><code><span class="kw">void</span> <span class="fn">opcontrol</span>() {
     stuPID.<span class="fn">force_idle</span>(); <span class="co">// 清走 auton 殘留運動，確保接手即滿速</span>
     driver::<span class="fn">begin</span>();      <span class="co">// 啟動單一 LVGL Brain UI（ui_pages::begin）</span>
@@ -512,8 +522,17 @@ chassis.<span class="fn">setPose</span>(<span class="fn">getRealPose</span>(<spa
         driver::<span class="fn">tick</span>();
 
         <span class="kw">if</span> (driver::<span class="fn">mechanisms_allowed</span>()) {
-            <span class="fn">pneumaticsBtn</span>(); <span class="co">// customs/controls.cpp：R1/R2 roll, A hook, X toggle</span>
+            <span class="fn">pneumaticsBtn</span>(); <span class="co">// customs/controls.cpp：結構按鍵</span>
             <span class="kw">if</span> (controller.<span class="fn">get_digital_new_press</span>(DIGITAL_Y)) armLift.<span class="fn">moveTo</span>(<span class="st">"max"</span>, <span class="kw">true</span>);
+
+            <span class="co">// 升降臂手動控制【二選一：註解唔用嗰段，切勿同時開兩個】</span>
+            <span class="co">// 方式 A：按鍵版（R1 升 100V，R2 降 50V；最啱 SplitArcade / Tank / Curvature）</span>
+            <span class="co">// armLift.teleop(</span>
+            <span class="co">//     controller.get_digital(DIGITAL_R1),</span>
+            <span class="co">//     controller.get_digital(DIGITAL_R2),</span>
+            <span class="co">//     100.f, 50.f);</span>
+
+            <span class="co">// 方式 B：右搖桿版（最啱單左菇 Arcade，k_control_mode = 1）</span>
             armLift.<span class="fn">teleopAnalog</span>(
                 controller.<span class="fn">get_analog</span>(pros::E_CONTROLLER_ANALOG_RIGHT_Y),
                 <span class="num">20.f</span>,         <span class="co">// deadzone：搖桿 ±20 內當 0</span>
@@ -618,15 +637,49 @@ armLift.<span class="fn">waitUntilDone</span>();</code></pre>
             </table>
         </div>
 
+        <h3 id="ch8-lift-control">切換升降臂控制方式：按鍵（<code>teleop</code>）vs 搖桿（<code>teleopAnalog</code>）</h3>
+        <p>喺 <code>src/main.cpp</code> 嘅 <code>opcontrol()</code>（<code>driver::mechanisms_allowed()</code> 入面），可以隨時喺<strong>按鍵版</strong>同<strong>搖桿版</strong>之間切換：<strong>註解（<code>//</code>）唔用嗰段，取消註解要用嗰段</strong>，並確保底盤模式同搖桿唔會撞軸。</p>
+        <div class="code-card">
+            <div class="code-card-head"><span>src/main.cpp · opcontrol() — 升降臂按鍵／搖桿切換範例（二選一）</span></div>
+            <pre><code><span class="co">// 預設高度快捷鍵（無論按鍵定搖桿控臂都可以一齊用）</span>
+<span class="kw">if</span> (controller.<span class="fn">get_digital_new_press</span>(DIGITAL_Y)) armLift.<span class="fn">moveTo</span>(<span class="st">"max"</span>, <span class="kw">true</span>);
+<span class="kw">if</span> (controller.<span class="fn">get_digital_new_press</span>(DIGITAL_A)) armLift.<span class="fn">moveTo</span>(<span class="st">"mid"</span>, <span class="kw">true</span>);
+
+<span class="co">// 【方式 A：按鍵控制】R1 上升（100V）、R2 下降（50V）</span>
+<span class="co">// 適合 SplitArcade / Tank / Curvature（右搖桿已畀底盤用），或習慣按掣控臂</span>
+armLift.<span class="fn">teleop</span>(
+    controller.<span class="fn">get_digital</span>(DIGITAL_R1),
+    controller.<span class="fn">get_digital</span>(DIGITAL_R2),
+    <span class="num">100.f</span>, <span class="num">50.f</span>);
+
+<span class="co">// 【方式 B：搖桿控制】改用搖桿時，把上面 armLift.teleop(...) 註解走，再取消註解下面：</span>
+<span class="co">// 適合 k_control_mode = 1（單左菇 Arcade，右搖桿空出）</span>
+<span class="co">// armLift.teleopAnalog(</span>
+<span class="co">//     controller.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_Y),</span>
+<span class="co">//     20.f, 100.f / 127.f, 50.f / 127.f, false);</span></code></pre>
+        </div>
+
+        <div class="callout warn">
+            <div class="callout-icon">⚠️</div>
+            <div class="callout-body">
+                <h4>切換控制方式必睇 3 件事</h4>
+                <ul>
+                    <li><strong>二選一，切勿同時叫 <code>teleop</code> 同 <code>teleopAnalog</code>：</strong>兩個一齊開時，冇按掣或冇推桿嗰邊會喺同一圈發送鬆掣指令，同另一邊互相打架。</li>
+                    <li><strong>換底盤模式記得睇右搖桿：</strong>如果將 <code>k_control_mode</code> 由 <code>1</code>（Arcade）改去 <code>2</code>（SplitArcade）、<code>3</code>（Tank）或 <code>4</code>（Curvature），右搖桿已被底盤佔用，應將升降臂由 <code>teleopAnalog(RIGHT_Y)</code> 轉用按鍵版 <code>armLift.teleop(...)</code>。</li>
+                    <li><strong>鬆手鎖實定放軟（<code>alwaysCoast</code> vs <code>setCoastBelow</code>）：</strong><code>alwaysCoast(false)</code>（預設）＝手動鬆手會用 HOLD＋<code>kg</code> 托住臂；改做 <code>alwaysCoast(true)</code>＝手動鬆手即時 0V＋<code>COAST</code>（但 <code>moveTo</code>／<code>hold</code>／auton 閉環仍然 HOLD）；<code>setCoastBelow(10.f)</code> 則喺低於 10° 時額外 coast 防過熱。</li>
+                </ul>
+            </div>
+        </div>
+
         <h4><code>LiftMotor</code>、<code>moveTo</code> 與手動控制參數對照</h4>
         <div class="table-wrap">
             <table>
-                <tr><th>項目</th><th>參數（由左至右）</th><th>意思</th></tr>
+                <tr><th>項目</th><th>參數（由左至右）</th><th>白話意思與預設值</th></tr>
                 <tr><td><code>LiftMotor</code></td><td><code>{port, reversed=false, gear_ratio=1.f, gearset=green, brake=HOLD}</code></td><td><code>port</code> 寫 <code>1..21</code>（唔好用負數）；<code>gear_ratio</code>＝輸出角度 ÷ 馬達角度（如 <code>12.f/60.f</code>）；<code>gearset</code> 預設綠盒 200 RPM。</td></tr>
                 <tr><td>軟限位</td><td><code>min_pos, max_pos</code>（構造最後兩數）</td><td>例 <code>0.f, 85.f</code>：無論手動定 <code>moveTo</code> 都唔會超出 0°–85°。</td></tr>
                 <tr><td><code>moveTo(...)</code></td><td><code>(target, [speed], async=true, timeout_ms=0)</code></td><td><code>target</code>＝度數或 <code>"mid"</code> 名稱；<code>speed</code>（選填 <code>0–127</code>）＝只限今次移動最高電壓（≤ <code>max_voltage</code>）；<code>async</code> 預設 <code>true</code>（背景行）；<code>timeout_ms</code> 預設 <code>0</code>（不限時）。</td></tr>
-                <tr><td><code>teleop(...)</code></td><td><code>(raise, lower, power_up=100.f, power_down=-1.f)</code></td><td>按鍵版手動：<code>power_down &lt; 0</code> 表示同 <code>power_up</code> 一樣；同時按或都唔按即鬆掣。</td></tr>
-                <tr><td><code>teleopAnalog(...)</code></td><td><code>(stick_raw, deadzone=20.f, scale_up=100/127, scale_down=-1.f, invert=false)</code></td><td>搖桿版手動：<code>deadzone</code> 死區；<code>scale_up/down</code> 滿桿比例（<code>&lt;0</code> 同 <code>scale_up</code>）；<code>invert</code> 上下反轉。<code>moveTo</code> 途中會忽略搖桿，Hold 需明顯推桿先手動接管。</td></tr>
+                <tr><td><code>teleop(...)</code></td><td><code>(raise, lower, power_up=100.f, power_down=-1.f)</code></td><td><strong>按鍵版手動：</strong>① <code>raise</code> 上升鍵（如 <code>DIGITAL_R1</code>）、② <code>lower</code> 下降鍵（如 <code>DIGITAL_R2</code>）、③ <code>power_up</code> 上升電壓（預設 <code>100.f</code>）、④ <code>power_down</code> 下降電壓（預設 <code>-1.f</code>＝同 <code>power_up</code> 一樣；例 <code>50.f</code> 慢啲放）。同按或都唔按即鬆掣，唔按時唔會打斷進行中嘅 <code>moveTo</code>。</td></tr>
+                <tr><td><code>teleopAnalog(...)</code></td><td><code>(stick_raw, deadzone=20.f, scale_up=100/127, scale_down=-1.f, invert=false)</code></td><td><strong>搖桿版手動：</strong>① <code>stick_raw</code> 搖桿值（<code>-127..127</code>）、② <code>deadzone</code> 死區（預設 <code>20.f</code>）、③ <code>scale_up</code> 上推比例（預設 <code>100.f/127.f</code>）、④ <code>scale_down</code> 下拉比例（預設 <code>-1.f</code>＝同 <code>scale_up</code>）、⑤ <code>invert</code> 上下反轉（預設 <code>false</code>）。<code>moveTo</code> 途中會忽略搖桿，Hold 狀態需推過接管門檻（預設 ≥40）先手動接管。</td></tr>
             </table>
         </div>
 

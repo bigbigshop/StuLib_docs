@@ -179,6 +179,14 @@ constexpr int k_control_mode = 2;
 constexpr double k_steer_scale = 0.80;</code></pre>
         </div>
 
+        <div class="callout info">
+            <div class="callout-icon">🎮</div>
+            <div class="callout-body">
+                <h4>底盤模式同「升降臂控制方式」點配搭？</h4>
+                <p>用 <strong><code>2</code> Split Arcade／<code>3</code> Tank／<code>4</code> Curvature</strong> 時，右搖桿已經畀底盤用咗，所以有升降臂嘅話請用下面 Step 3.3 嘅<strong>按鍵控臂（<code>armLift.teleop</code>）</strong>；如果你改用 <strong><code>1</code> Arcade（單左菇）</strong>，右搖桿空咗出嚟，先適合用<strong>搖桿控臂（<code>armLift.teleopAnalog</code>）</strong>。</p>
+            </div>
+        </div>
+
         <!-- STEP 3 -->
         <h2 id="step-3"><span class="step-badge">STEP 3</span> 寫結構按鍵（吸球、氣動、升降臂）</h2>
         <p>加一個新結構只需要做兩步：<strong>第一步喺 <code>objDeclare.hpp</code> 報到，第二步喺 <code>controls.cpp</code>（或 <code>main.cpp</code>）綁定手掣結構按鍵</strong>。</p>
@@ -267,20 +275,36 @@ stulib::LiftSys armLift(
             </table>
         </div>
 
-        <p>喺 <code>opcontrol()</code> 用右搖桿控臂（<code>teleopAnalog</code>）：</p>
+        <p>喺 <code>opcontrol()</code> 控制升降臂有<strong>兩種方式（按鍵 vs 搖桿，二選一）</strong>——想轉控制方式只要註解（<code>//</code>）唔用嗰段、取消註解要用嗰段即可，<strong>千祈唔好兩個一齊開</strong>：</p>
         <div class="code-card">
-            <div class="code-card-head"><span>src/main.cpp · opcontrol() 內控制升降臂</span></div>
-            <pre><code>// 一鍵升到預設位 "max"（true = 背景執行唔卡住底盤）
+            <div class="code-card-head"><span>src/main.cpp · opcontrol() 內控制升降臂（按鍵／搖桿二選一）</span></div>
+            <pre><code>// 一鍵升到預設位 "max"（true = 背景執行唔卡住底盤；按鍵同搖桿都通用）
 if (controller.get_digital_new_press(DIGITAL_Y)) armLift.moveTo("max", true);
 
-// 右搖桿上下推控臂
-armLift.teleopAnalog(
-    controller.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_Y), // 搖桿讀數 (-127..127)
-    20.f,         // 死區：細過 20 當冇推（防搖桿飄移）
-    100.f / 127.f,// 上升速度比例
-    50.f / 127.f, // 下降速度比例（慢啲防拍底）
-    false         // 上下反轉（推上變落先改 true）
-);</code></pre>
+// 【方式 A：按鍵控臂】R1 上升（100V）、R2 下降（50V）
+// 推薦配 Split Arcade / Tank / Curvature（唔會撞右搖桿）
+armLift.teleop(
+    controller.get_digital(DIGITAL_R1),
+    controller.get_digital(DIGITAL_R2),
+    100.f, 50.f);
+
+// 【方式 B：右搖桿控臂】想轉用搖桿？註解走上面 armLift.teleop(...)，取消註解下面：
+// 適合 k_control_mode = 1（單左菇 Arcade，右搖桿空出）
+// armLift.teleopAnalog(
+//     controller.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_Y), // 搖桿讀數 (-127..127)
+//     20.f,         // 死區：細過 20 當冇推（防搖桿飄移）
+//     100.f / 127.f,// 上升速度比例
+//     50.f / 127.f, // 下降速度比例（慢啲防拍底）
+//     false         // 上下反轉（推上變落先改 true）
+// );</code></pre>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <tr><th>函式</th><th>參數順序</th><th>白話意思</th></tr>
+                <tr><td><code>armLift.teleop(...)</code></td><td><code>(raise, lower, power_up=100.f, power_down=-1.f)</code></td><td><strong>按鍵版：</strong>① 上升鍵、② 下降鍵、③ 上升電壓（預設 <code>100.f</code>）、④ 下降電壓（不填或負數＝同上升一樣；例 <code>50.f</code> 慢放）。</td></tr>
+                <tr><td><code>armLift.teleopAnalog(...)</code></td><td><code>(stick_raw, deadzone=20.f, scale_up=100/127, scale_down=-1.f, invert=false)</code></td><td><strong>搖桿版：</strong>① 搖桿軸讀數、② 死區（預設 20）、③ 上推比例、④ 下拉比例、⑤ <code>invert</code> 上下反轉。</td></tr>
+            </table>
         </div>
 
         <!-- STEP 4 -->
