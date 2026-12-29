@@ -221,6 +221,29 @@ button, select { font-family: inherit; cursor: pointer; }
   background: var(--accent);
   color: #fff;
 }
+.cam-btn.isolate-on {
+  background: #4f46e5;
+  color: #fff;
+}
+.isolate-pill {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  display: none;
+  align-items: center;
+  gap: 6px;
+  background: rgba(49, 46, 129, 0.92);
+  color: #eef2ff;
+  border: 1px solid rgba(165, 180, 252, 0.55);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  z-index: 13;
+  box-shadow: 0 3px 10px rgba(30, 27, 75, 0.28);
+  cursor: pointer;
+}
+.isolate-pill.show { display: inline-flex; }
 .cam-btn:active { transform: scale(0.95); }
 .cam-btn:disabled { opacity: 0.38; cursor: not-allowed; }
 
@@ -820,7 +843,13 @@ button, select { font-family: inherit; cursor: pointer; }
           <button type="button" class="cam-btn" id="btnCamLeft" title="左轉視角">⟲</button>
           <button type="button" class="cam-btn" id="btnCamRight" title="右轉視角">⟳</button>
           <button type="button" class="cam-btn" id="btnCamReset" title="重設視角與縮放">回正</button>
+          <button type="button" class="cam-btn" id="btnIsolate" title="一鍵 Isolate：只顯示目前機械人並淡化地面散件（快捷鍵 I）" aria-pressed="false">Isolate</button>
         </div>
+
+        <button type="button" class="isolate-pill" id="isolatePill" title="點擊退出 Isolate 模式">
+          <span id="isolatePillTxt">Isolate：紅 1</span>
+          <span>✕</span>
+        </button>
 
         <canvas id="fieldCanvas" class="field-canvas"></canvas>
 
@@ -886,6 +915,7 @@ button, select { font-family: inherit; cursor: pointer; }
           <div class="switch-row">
             <label class="switch-lbl"><input type="checkbox" id="chkTrails" checked> 顯示路線</label>
             <label class="switch-lbl"><input type="checkbox" id="chkGroupMove" checked> 整組移動</label>
+            <label class="switch-lbl"><input type="checkbox" id="chkIsolate"> Isolate 單機</label>
           </div>
 
           <details class="adv-details" id="startPosBox">
@@ -1355,6 +1385,7 @@ button, select { font-family: inherit; cursor: pointer; }
     selectedPieceId: null,
     showTrails: true,
     groupMove: true,
+    isolate: false,
     phase: 'driver',
     awpTier: 'regular',
     includeAutoBonus: false,
@@ -1740,7 +1771,7 @@ button, select { font-family: inherit; cursor: pointer; }
   function drawPoly(pts3, fill, stroke, lineW, alpha) {
     const p2 = pts3.map(p => project(p.x, p.y, p.z));
     ctx.save();
-    if (alpha !== undefined) ctx.globalAlpha = alpha;
+    if (alpha !== undefined) ctx.globalAlpha *= alpha;
     ctx.beginPath();
     ctx.moveTo(p2[0].x, p2[0].y);
     for (let i = 1; i < p2.length; i++) ctx.lineTo(p2[i].x, p2[i].y);
@@ -1794,7 +1825,7 @@ button, select { font-family: inherit; cursor: pointer; }
     faces.sort((a, b) => b.depth - a.depth);
 
     ctx.save();
-    if (alpha !== undefined) ctx.globalAlpha = alpha;
+    if (alpha !== undefined) ctx.globalAlpha *= alpha;
     for (const f of faces) {
       ctx.beginPath();
       ctx.moveTo(pBot[f.i].x, pBot[f.i].y);
@@ -2319,6 +2350,7 @@ button, select { font-family: inherit; cursor: pointer; }
     // 3. Robot Movement Trails on Floor
     if (ui.showTrails) {
       Object.values(state.robots).forEach(r => {
+        if (ui.isolate && r.id !== ui.selectedRobotId) return;
         if (r.trail.length < 2) return;
         const col = r.alliance === 'red' ? 'rgba(220,38,38,0.72)' : 'rgba(2,132,199,0.75)';
         for (let i = 1; i < r.trail.length; i++) {
@@ -2372,6 +2404,8 @@ button, select { font-family: inherit; cursor: pointer; }
         drawList.push({
           depth,
           draw: () => {
+            const dimPiece = ui.isolate && !isSel;
+            if (dimPiece) { ctx.save(); ctx.globalAlpha = 0.18; }
             if (isSel) {
               const rp = [];
               for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; rp.push({ x: gx + 4.4 * Math.cos(a), y: gy + 4.4 * Math.sin(a), z: 0.2 }); }
@@ -2396,6 +2430,7 @@ button, select { font-family: inherit; cursor: pointer; }
               const pr = project(gx, gy, PIECE_HALF_H);
               hitTargets.push({ kind: 'piece', id: pin.id, sx: pr.x, sy: pr.y, r: Math.max(13, 3.4 * pr.scale), depth: pr.z });
             }
+            if (dimPiece) ctx.restore();
           }
         });
         return;
@@ -2406,6 +2441,8 @@ button, select { font-family: inherit; cursor: pointer; }
       drawList.push({
         depth,
         draw: () => {
+          const dimPiece = ui.isolate && !isSel;
+          if (dimPiece) { ctx.save(); ctx.globalAlpha = 0.18; }
           if (isSel) {
             const rp = [];
             for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; rp.push({ x: p.x + 4.4 * Math.cos(a), y: p.y + 4.4 * Math.sin(a), z: 0.2 }); }
@@ -2432,12 +2469,14 @@ button, select { font-family: inherit; cursor: pointer; }
             }
             hitTargets.push({ kind: 'piece', id: p.id, sx: pr.x, sy: pr.y, r: Math.max(13, 3.4 * pr.scale), depth: pr.z });
           }
+          if (dimPiece) ctx.restore();
         }
       });
     });
 
     // Robots
     Object.values(state.robots).forEach(r => {
+      if (ui.isolate && r.id !== ui.selectedRobotId) return;
       const depth = vDot({ x: r.x - camBasis.pos.x, y: r.y - camBasis.pos.y, z: ROBOT_H_IN * 0.45 - camBasis.pos.z }, camBasis.F);
       drawList.push({
         depth,
@@ -2576,6 +2615,17 @@ button, select { font-family: inherit; cursor: pointer; }
 
     const sr = state.robots[ui.selectedRobotId];
     document.getElementById('selRobotChip').textContent = `${sr.name} · ${((sr.angle % 360) + 360) % 360}°`;
+    const btnIso = document.getElementById('btnIsolate');
+    const chkIso = document.getElementById('chkIsolate');
+    const isoPill = document.getElementById('isolatePill');
+    const isoTxt = document.getElementById('isolatePillTxt');
+    if (btnIso) {
+      btnIso.classList.toggle('isolate-on', ui.isolate);
+      btnIso.setAttribute('aria-pressed', ui.isolate ? 'true' : 'false');
+    }
+    if (chkIso) chkIso.checked = ui.isolate;
+    if (isoPill) isoPill.classList.toggle('show', ui.isolate);
+    if (isoTxt) isoTxt.textContent = `Isolate：只顯示 ${sr.name}（散件已淡化）`;
     const stStart = robotStarts[ui.selectedRobotId] || sr;
     const spName = document.getElementById('startPosName');
     const spBadge = document.getElementById('startPosBadge');
@@ -3339,6 +3389,13 @@ button, select { font-family: inherit; cursor: pointer; }
     animateCameraTo(cam.targetYaw + 30, Math.min(cam.pitchDeg, 56));
   });
   document.getElementById('btnCamReset').addEventListener('click', () => setViewMode('3d', true));
+  function setIsolateMode(on) {
+    ui.isolate = !!on;
+    renderAll();
+  }
+  document.getElementById('btnIsolate').addEventListener('click', () => setIsolateMode(!ui.isolate));
+  document.getElementById('isolatePill').addEventListener('click', () => setIsolateMode(false));
+  document.getElementById('chkIsolate').addEventListener('change', e => setIsolateMode(e.target.checked));
 
   document.getElementById('tabBar').addEventListener('click', e => {
     const b = e.target.closest('[data-tab]');
@@ -5233,6 +5290,7 @@ void myFirstAuton() {
     else if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomCameraBy(1.18, true); }
     else if (e.key === '-' || e.key === '_') { e.preventDefault(); zoomCameraBy(1 / 1.18, true); }
     else if (e.key === '0') { e.preventDefault(); setViewMode('3d', true); }
+    else if (e.key === 'i' || e.key === 'I') { e.preventDefault(); setIsolateMode(!ui.isolate); }
   });
 
   // QA hook
