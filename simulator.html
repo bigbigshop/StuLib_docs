@@ -1412,8 +1412,8 @@ button, select { font-family: inherit; cursor: pointer; }
       r.x = clamp(r.x, pad.px, FIELD_IN - pad.px);
       r.y = clamp(r.y, pad.py, FIELD_IN - pad.py);
     }
-    if (typeof auton !== 'undefined' && auton.robotId === rid && typeof rebuildAutonPreview === 'function') {
-      rebuildAutonPreview();
+    if (typeof syncAutonPoseFromField === 'function') {
+      syncAutonPoseFromField(rid, null, true);
     }
   }
 
@@ -1431,7 +1431,7 @@ button, select { font-family: inherit; cursor: pointer; }
         }
       });
       try { localStorage.removeItem(SIZE_STORAGE_KEY); } catch (_) {}
-      if (typeof rebuildAutonPreview === 'function') rebuildAutonPreview();
+      if (typeof syncAutonPoseFromField === 'function') syncAutonPoseFromField(auton.robotId, null, true);
     }
   }
 
@@ -1491,6 +1491,7 @@ button, select { font-family: inherit; cursor: pointer; }
       const r = state.robots[rid];
       r.x = sx; r.y = sy; r.angle = sa; r.trail = [{ x: sx, y: sy }];
     }
+    if (typeof syncAutonPoseFromField === 'function') syncAutonPoseFromField(rid, `已更新 ${def.name} 起始位 · Odom 已歸零`, true);
   }
 
   function resetRobotStarts(rid) {
@@ -1506,6 +1507,7 @@ button, select { font-family: inherit; cursor: pointer; }
         }
       });
       try { localStorage.removeItem(START_STORAGE_KEY); } catch (_) {}
+      if (typeof syncAutonPoseFromField === 'function') syncAutonPoseFromField(auton.robotId, '已還原全部預設起始位 · Odom 已歸零', true);
     }
   }
 
@@ -3223,6 +3225,7 @@ button, select { font-family: inherit; cursor: pointer; }
     const pad = getRobotPadXY(rid, r.angle);
     const nx = clamp(r.x + dx, pad.px, FIELD_IN - pad.px), ny = clamp(r.y + dy, pad.py, FIELD_IN - pad.py);
     if (Math.abs(nx - r.x) < 1e-4 && Math.abs(ny - r.y) < 1e-4) return;
+    if (typeof stopAutonPlayback === 'function' && auton.playing) stopAutonPlayback(false);
     r.x = nx; r.y = ny;
     const last = r.trail[r.trail.length - 1];
     if (!last || Math.hypot(nx - last.x, ny - last.y) >= 2.5) {
@@ -3230,12 +3233,14 @@ button, select { font-family: inherit; cursor: pointer; }
       if (r.trail.length > 260) r.trail.shift();
     }
     ui.warnDismissed = false;
+    if (typeof syncAutonPoseFromField === 'function') syncAutonPoseFromField(rid, null, false);
     renderAll();
   }
 
   function setRobotPos(rid, x, y) {
     const r = state.robots[rid];
     if (!r) return;
+    if (typeof stopAutonPlayback === 'function' && auton.playing) stopAutonPlayback(false);
     const pad = getRobotPadXY(rid, r.angle);
     r.x = clamp(x, pad.px, FIELD_IN - pad.px); r.y = clamp(y, pad.py, FIELD_IN - pad.py);
     const last = r.trail[r.trail.length - 1];
@@ -3243,13 +3248,16 @@ button, select { font-family: inherit; cursor: pointer; }
       r.trail.push({ x: r.x, y: r.y });
       if (r.trail.length > 260) r.trail.shift();
     }
+    if (typeof syncAutonPoseFromField === 'function') syncAutonPoseFromField(rid, null, false);
     renderAll();
   }
 
   function rotateRobot(rid, delta) {
     const r = state.robots[rid];
     if (!r) return;
+    if (typeof stopAutonPlayback === 'function' && auton.playing) stopAutonPlayback(false);
     r.angle = (r.angle + delta) % 360;
+    if (typeof syncAutonPoseFromField === 'function') syncAutonPoseFromField(rid, null, false);
     renderAll();
   }
 
@@ -3261,6 +3269,7 @@ button, select { font-family: inherit; cursor: pointer; }
     document.getElementById('chkIncludeAutoBonus').checked = false;
     ui.selectedGoalId = 'g_r1_neutral';
     ui.selectedRobotId = 'R1';
+    auton.robotId = 'R1';
     ui.selectedPieceId = null;
     ui.tempToast = null;
     ui.warnDismissed = false;
@@ -3272,6 +3281,7 @@ button, select { font-family: inherit; cursor: pointer; }
     state.goals.g_r1_neutral.push(makePin('yellow', 'red', { x: 24, y: 48, source: 'match-load' }));
     state.robots.R1.x = 60; state.robots.R1.y = 72; state.robots.R1.angle = 0;
     state.robots.R1.trail = [{ x: 9, y: 72 }, { x: 36, y: 72 }, { x: 60, y: 72 }];
+    syncAutonPoseFromField('R1', '已載入示範局面（Odom 相對官方起點）', true, ROBOT_INIT_DEFAULT.find(d => d.id === 'R1'));
     renderAll();
   }
 
@@ -3279,6 +3289,7 @@ button, select { font-family: inherit; cursor: pointer; }
     stopAutonPlayback(false);
     state = buildInitialState();
     ui.selectedRobotId = 'R1';
+    auton.robotId = 'R1';
     ui.selectedGoalId = 'g_r1_neutral';
     ui.selectedPieceId = null;
     ui.phase = 'driver';
@@ -3286,6 +3297,7 @@ button, select { font-family: inherit; cursor: pointer; }
     document.getElementById('chkIncludeAutoBonus').checked = false;
     ui.tempToast = null;
     ui.warnDismissed = false;
+    syncAutonPoseFromField('R1', '已重設場地 · 按「▶ 播放」從起始位模擬', true);
     renderAll();
   }
 
@@ -3701,10 +3713,13 @@ button, select { font-family: inherit; cursor: pointer; }
   document.getElementById('chkTrails').addEventListener('change', e => { ui.showTrails = e.target.checked; renderAll(); });
   document.getElementById('chkGroupMove').addEventListener('change', e => { ui.groupMove = e.target.checked; renderAll(); });
   document.getElementById('btnResetRobot').addEventListener('click', () => {
-    const st = robotStarts[ui.selectedRobotId] || ROBOT_INIT_DEFAULT.find(r => r.id === ui.selectedRobotId);
+    const rid = ui.selectedRobotId;
+    const st = robotStarts[rid] || ROBOT_INIT_DEFAULT.find(r => r.id === rid);
     if (!st) return;
-    const r = state.robots[ui.selectedRobotId];
+    if (auton.playing) stopAutonPlayback(false);
+    const r = state.robots[rid];
     r.x = st.x; r.y = st.y; r.angle = st.angle; r.trail = [{ x: st.x, y: st.y }];
+    syncAutonPoseFromField(rid, `已將 ${r.name} 放回起始位`, true);
     renderAll();
   });
   document.getElementById('btnSetCurAsStart').addEventListener('click', () => {
@@ -4654,6 +4669,41 @@ void myFirstAuton() {
     }
   }
 
+  function fmtOdom(v) {
+    const n = Number(v) || 0;
+    return (Math.abs(n) < 0.05 ? 0 : n).toFixed(1);
+  }
+
+  function syncAutonPoseFromField(rid, statusMsg, rebuildPreview, originOverride) {
+    if (typeof auton === 'undefined' || !state || !state.robots) return;
+    if (rid !== auton.robotId) return;
+    if (auton.playing) return;
+    const r = state.robots[rid];
+    if (!r) return;
+    const st = originOverride || robotStarts[rid] || ROBOT_INIT_DEFAULT.find(d => d.id === rid) || { x: r.x, y: r.y, angle: r.angle };
+    auton.origin = { x: st.x, y: st.y, angle: st.angle };
+    auton.truePose = { x: r.x, y: r.y, angle: normAngle(r.angle) };
+    auton.odom = fieldToOdom(r.x, r.y, r.angle, auton.origin);
+    auton.targetHeading = null;
+    const hadStep = auton.stepIdx >= 0;
+    auton.stepIdx = -1;
+    auton.carryIn = false;
+    auton.elapsedSec = 0;
+    auton.beams = [];
+    auton.wallFlash = null;
+    auton.lastDistSummary = null;
+    if (statusMsg) {
+      auton.statusText = statusMsg;
+    } else {
+      const atStart = Math.abs(auton.odom.x) < 0.1 && Math.abs(auton.odom.y) < 0.1 && Math.abs(auton.odom.theta) < 0.5;
+      auton.statusText = atStart
+        ? `已將 ${r.name} 放回起始位`
+        : `已手動移動 ${r.name}（相對起點已同步 Odom）`;
+    }
+    if (rebuildPreview) rebuildAutonPreview();
+    else if (hadStep) renderAutonStepsList();
+  }
+
   function updateAutonTelemetryUI() {
     const r = state && state.robots && state.robots[auton.robotId];
     if (!r) return;
@@ -4666,7 +4716,7 @@ void myFirstAuton() {
     const statusEl = document.getElementById('autonStatusTxt');
     if (statusEl) statusEl.textContent = auton.statusText;
     const poseEl = document.getElementById('autonPoseTxt');
-    if (poseEl) poseEl.textContent = `Odom: (${auton.odom.x.toFixed(1)}, ${auton.odom.y.toFixed(1)}, ${auton.odom.theta.toFixed(1)}°)`;
+    if (poseEl) poseEl.textContent = `Odom: (${fmtOdom(auton.odom.x)}, ${fmtOdom(auton.odom.y)}, ${fmtOdom(auton.odom.theta)}°)`;
     const trueEl = document.getElementById('autonTrueTxt');
     if (trueEl) trueEl.textContent = `場地: (${r.x.toFixed(1)}", ${r.y.toFixed(1)}", ${normAngle(r.angle)}°)`;
 
@@ -5421,6 +5471,7 @@ void myFirstAuton() {
       if (snap.ui.selectedRobotId && state.robots[snap.ui.selectedRobotId]) ui.selectedRobotId = snap.ui.selectedRobotId;
       if (snap.ui.selectedGoalId && state.goals[snap.ui.selectedGoalId]) ui.selectedGoalId = snap.ui.selectedGoalId;
     }
+    auton.robotId = ui.selectedRobotId;
     if (snap.robotSizes) {
       ROBOT_INIT_DEFAULT.forEach(def => {
         const rs = snap.robotSizes[def.id];
@@ -5447,6 +5498,7 @@ void myFirstAuton() {
     ui.warnDismissed = false;
     document.getElementById('chkIncludeAutoBonus').checked = ui.includeAutoBonus;
     document.querySelectorAll('#awpTierSeg .seg-btn').forEach(x => x.classList.toggle('active', x.dataset.tier === ui.awpTier));
+    syncAutonPoseFromField(auton.robotId, `已讀取局面「${record.name || '未命名'}」`, true);
     renderAll();
     showTempToast(`已讀取局面「${record.name || '未命名'}」`, false);
     return true;
@@ -5573,15 +5625,7 @@ void myFirstAuton() {
     ui.selectedRobotId = rid;
     if (changed) {
       const r = state.robots[rid];
-      auton.origin = { x: r.x, y: r.y, angle: r.angle };
-      auton.odom = { x: 0, y: 0, theta: 0 };
-      auton.truePose = { x: r.x, y: r.y, angle: r.angle };
-      auton.stepIdx = -1;
-      auton.beams = [];
-      auton.wallFlash = null;
-      auton.lastDistSummary = null;
-      auton.statusText = `已切換至 ${r.name} · 按「▶ 播放」開始模擬`;
-      rebuildAutonPreview();
+      syncAutonPoseFromField(rid, `已切換至 ${r.name} · 按「▶ 播放」開始模擬`, true);
     }
     if (shouldRender !== false) renderAll();
   }
