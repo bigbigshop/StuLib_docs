@@ -225,6 +225,11 @@ button, select { font-family: inherit; cursor: pointer; }
   background: #4f46e5;
   color: #fff;
 }
+.cam-btn.hide-on {
+  background: #334155;
+  color: #fff;
+}
+.cam-lbl-short { display: none; }
 .isolate-pill {
   position: absolute;
   bottom: 8px;
@@ -242,6 +247,11 @@ button, select { font-family: inherit; cursor: pointer; }
   z-index: 13;
   box-shadow: 0 3px 10px rgba(30, 27, 75, 0.28);
   cursor: pointer;
+}
+.isolate-pill.hide-pill {
+  background: rgba(30, 41, 59, 0.94);
+  border-color: rgba(148, 163, 184, 0.6);
+  color: #f8fafc;
 }
 .isolate-pill.show { display: inline-flex; }
 .cam-btn:active { transform: scale(0.95); }
@@ -384,7 +394,12 @@ button, select { font-family: inherit; cursor: pointer; }
 .robot-btn.blue { color: var(--blue-dark); border-color: #bae6fd; background: #f0f9ff; }
 .robot-btn.red.active { background: var(--red); border-color: var(--red-dark); color: #fff; box-shadow: 0 0 0 2px rgba(220,38,38,0.22); }
 .robot-btn.blue.active { background: var(--blue); border-color: var(--blue-dark); color: #fff; box-shadow: 0 0 0 2px rgba(2,132,199,0.22); }
+.robot-btn.is-hidden { opacity: 0.48; border-style: dashed; }
 .robot-btn small { font-size: 10px; font-weight: 600; opacity: 0.9; }
+.size-presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.size-presets .btn { padding: 3px 4px; font-size: 11px; min-height: 28px; }
+.size-presets .btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.robot-side-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 
 .drive-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; }
 .dpad {
@@ -737,7 +752,9 @@ button, select { font-family: inherit; cursor: pointer; }
   .field-pane { flex: 0 0 44dvh; padding: 4px 6px 2px; }
   .field-caption { font-size: 10px; margin-bottom: 2px; }
   .cam-bar { top: 5px; right: 5px; padding: 2px; gap: 2px; }
-  .cam-btn { min-height: 26px; min-width: 24px; padding: 1px 4px; font-size: 10.5px; }
+  .cam-btn { min-height: 26px; min-width: 22px; padding: 1px 4px; font-size: 10px; }
+  .cam-lbl-full { display: none; }
+  .cam-lbl-short { display: inline; }
 
   .control-pane { flex: 1 1 auto; width: 100%; border-left: none; border-top: 1px solid var(--border); }
   .tab-bar { padding: 4px 5px; gap: 3px; }
@@ -844,9 +861,10 @@ button, select { font-family: inherit; cursor: pointer; }
           <button type="button" class="cam-btn" id="btnCamRight" title="右轉視角">⟳</button>
           <button type="button" class="cam-btn" id="btnCamReset" title="重設視角與縮放">回正</button>
           <button type="button" class="cam-btn" id="btnIsolate" title="一鍵 Isolate：只顯示目前機械人並淡化地面散件（快捷鍵 I）" aria-pressed="false">Isolate</button>
+          <button type="button" class="cam-btn" id="btnHideRobot" title="一鍵隱藏／顯示場上全部機械人（快捷鍵 H）" aria-pressed="false"><span class="cam-lbl-full">Hide Robot</span><span class="cam-lbl-short">隱機</span></button>
         </div>
 
-        <button type="button" class="isolate-pill" id="isolatePill" title="點擊退出 Isolate 模式">
+        <button type="button" class="isolate-pill" id="isolatePill" title="點擊退出 Isolate 或重新顯示機械人">
           <span id="isolatePillTxt">Isolate：紅 1</span>
           <span>✕</span>
         </button>
@@ -879,7 +897,7 @@ button, select { font-family: inherit; cursor: pointer; }
         <!-- TAB 1: ROBOT -->
         <div class="tab-section active" data-section="robot">
           <div class="section-row">
-            <span class="section-label">選擇機械人（18"×18"）</span>
+            <span class="section-label" id="robotTabTitle">選擇機械人（18"×18"）</span>
             <span class="chip" id="selRobotChip">紅 1 · 0°</span>
           </div>
 
@@ -908,7 +926,10 @@ button, select { font-family: inherit; cursor: pointer; }
                 <button type="button" class="btn btn-lg" id="btnRotLeft">↺ 左轉 15°</button>
                 <button type="button" class="btn btn-lg" id="btnRotRight">↻ 右轉 15°</button>
               </div>
-              <button type="button" class="btn btn-sm" id="btnResetRobot">重設此機械人位置</button>
+              <div class="robot-side-actions">
+                <button type="button" class="btn btn-sm" id="btnResetRobot">重設位置</button>
+                <button type="button" class="btn btn-sm" id="btnHideOneRobot">隱藏此機</button>
+              </div>
             </div>
           </div>
 
@@ -916,7 +937,40 @@ button, select { font-family: inherit; cursor: pointer; }
             <label class="switch-lbl"><input type="checkbox" id="chkTrails" checked> 顯示路線</label>
             <label class="switch-lbl"><input type="checkbox" id="chkGroupMove" checked> 整組移動</label>
             <label class="switch-lbl"><input type="checkbox" id="chkIsolate"> Isolate 單機</label>
+            <label class="switch-lbl"><input type="checkbox" id="chkHideRobots"> Hide Robot</label>
           </div>
+
+          <details class="adv-details" id="robotSizeBox">
+            <summary>
+              <span>機械人大小設定（<span id="sizeRobotName">紅 1</span>）</span>
+              <span class="chip" id="robotSizeBadge">18×18"</span>
+            </summary>
+            <div class="adv-inner">
+              <div class="size-presets" id="sizePresets">
+                <button type="button" class="btn btn-sm" data-size-preset="15,15,10.5">15×15"</button>
+                <button type="button" class="btn btn-sm" data-size-preset="16,16,10.5">16×16"</button>
+                <button type="button" class="btn btn-sm" data-size-preset="18,18,10.5">18×18"</button>
+                <button type="button" class="btn btn-sm" data-size-preset="14,18,10.5">14×18"</button>
+              </div>
+              <div class="start-pos-grid">
+                <label class="start-field">長度 L（6–36"）
+                  <input type="number" id="inpSizeL" min="6" max="36" step="0.5" value="18">
+                </label>
+                <label class="start-field">闊度 W（6–36"）
+                  <input type="number" id="inpSizeW" min="6" max="36" step="0.5" value="18">
+                </label>
+                <label class="start-field">高度 H（4–24"）
+                  <input type="number" id="inpSizeH" min="4" max="24" step="0.5" value="10.5">
+                </label>
+              </div>
+              <div class="start-actions">
+                <button type="button" class="btn btn-sm btn-primary" id="btnApplySize">套用大小</button>
+                <button type="button" class="btn btn-sm" id="btnDefaultOneSize">此機 18×18"</button>
+                <button type="button" class="btn btn-sm btn-danger" id="btnResetAllSizes">全部還原預設</button>
+              </div>
+              <div class="start-note">L＝前後長度、W＝左右闊度、H＝機身高度；會即時更新 3D 外觀、Midfield 判定、碰牆邊界同距離感應器讀數，並自動保存在此瀏覽器。</div>
+            </div>
+          </details>
 
           <details class="adv-details" id="startPosBox">
             <summary>
@@ -1284,6 +1338,102 @@ button, select { font-family: inherit; cursor: pointer; }
   ];
 
   const START_STORAGE_KEY = 'override-sim-robot-starts-v2';
+  const SIZE_STORAGE_KEY = 'override-sim-robot-sizes-v1';
+
+  function normSizeVal(v, lo, hi, fallback) {
+    const n = Number(v);
+    if (!Number.isFinite(n)) return fallback;
+    return Math.round(clamp(n, lo, hi) * 10) / 10;
+  }
+
+  function loadRobotSizes() {
+    const map = {};
+    ROBOT_INIT_DEFAULT.forEach(r => { map[r.id] = { length: ROBOT_SIZE_IN, width: ROBOT_SIZE_IN, height: ROBOT_H_IN }; });
+    try {
+      const raw = localStorage.getItem(SIZE_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        ROBOT_INIT_DEFAULT.forEach(r => {
+          const item = parsed && parsed[r.id];
+          if (item && typeof item === 'object') {
+            map[r.id] = {
+              length: normSizeVal(item.length, 6, 36, ROBOT_SIZE_IN),
+              width: normSizeVal(item.width, 6, 36, ROBOT_SIZE_IN),
+              height: normSizeVal(item.height, 4, 24, ROBOT_H_IN)
+            };
+          }
+        });
+      }
+    } catch (_) {}
+    return map;
+  }
+
+  let robotSizes = loadRobotSizes();
+
+  function saveRobotSizes() {
+    try { localStorage.setItem(SIZE_STORAGE_KEY, JSON.stringify(robotSizes)); } catch (_) {}
+  }
+
+  function getRobotSize(rid) {
+    const s = rid && robotSizes[rid];
+    if (s) return s;
+    return { length: ROBOT_SIZE_IN, width: ROBOT_SIZE_IN, height: ROBOT_H_IN };
+  }
+
+  function getRobotPadXY(rid, angleDeg) {
+    const s = getRobotSize(rid);
+    const hl = s.length / 2, hw = s.width / 2;
+    const rad = ((Number(angleDeg) || 0) * Math.PI) / 180;
+    const c = Math.abs(Math.cos(rad)), sn = Math.abs(Math.sin(rad));
+    return { px: c * hl + sn * hw, py: sn * hl + c * hw, hl, hw, hh: s.height };
+  }
+
+  function isCustomSize(rid) {
+    const s = getRobotSize(rid);
+    return Math.abs(s.length - ROBOT_SIZE_IN) > 0.05 || Math.abs(s.width - ROBOT_SIZE_IN) > 0.05 || Math.abs(s.height - ROBOT_H_IN) > 0.05;
+  }
+
+  function formatSizeLabel(s) {
+    const fmt = v => (Math.abs(v - Math.round(v)) < 0.05 ? String(Math.round(v)) : v.toFixed(1));
+    return `${fmt(s.length)}×${fmt(s.width)}"`;
+  }
+
+  function setRobotSize(rid, length, width, height) {
+    if (!ROBOT_INIT_DEFAULT.some(r => r.id === rid)) return;
+    robotSizes[rid] = {
+      length: normSizeVal(length, 6, 36, ROBOT_SIZE_IN),
+      width: normSizeVal(width, 6, 36, ROBOT_SIZE_IN),
+      height: normSizeVal(height, 4, 24, ROBOT_H_IN)
+    };
+    saveRobotSizes();
+    if (state && state.robots && state.robots[rid]) {
+      const r = state.robots[rid];
+      const pad = getRobotPadXY(rid, r.angle);
+      r.x = clamp(r.x, pad.px, FIELD_IN - pad.px);
+      r.y = clamp(r.y, pad.py, FIELD_IN - pad.py);
+    }
+    if (typeof auton !== 'undefined' && auton.robotId === rid && typeof rebuildAutonPreview === 'function') {
+      rebuildAutonPreview();
+    }
+  }
+
+  function resetRobotSizes(rid) {
+    if (rid) {
+      setRobotSize(rid, ROBOT_SIZE_IN, ROBOT_SIZE_IN, ROBOT_H_IN);
+    } else {
+      ROBOT_INIT_DEFAULT.forEach(def => {
+        robotSizes[def.id] = { length: ROBOT_SIZE_IN, width: ROBOT_SIZE_IN, height: ROBOT_H_IN };
+        if (state && state.robots && state.robots[def.id]) {
+          const r = state.robots[def.id];
+          const pad = getRobotPadXY(def.id, r.angle);
+          r.x = clamp(r.x, pad.px, FIELD_IN - pad.px);
+          r.y = clamp(r.y, pad.py, FIELD_IN - pad.py);
+        }
+      });
+      try { localStorage.removeItem(SIZE_STORAGE_KEY); } catch (_) {}
+      if (typeof rebuildAutonPreview === 'function') rebuildAutonPreview();
+    }
+  }
 
   function normAngle(deg) {
     const n = Math.round(Number(deg) || 0) % 360;
@@ -1301,10 +1451,12 @@ button, select { font-family: inherit; cursor: pointer; }
         ROBOT_INIT_DEFAULT.forEach(r => {
           const item = parsed && parsed[r.id];
           if (item && Number.isFinite(Number(item.x)) && Number.isFinite(Number(item.y))) {
+            const ang = normAngle(item.angle);
+            const pad = getRobotPadXY(r.id, ang);
             map[r.id] = {
-              x: Math.max(m, Math.min(FIELD_IN - m, Number(item.x))),
-              y: Math.max(m, Math.min(FIELD_IN - m, Number(item.y))),
-              angle: normAngle(item.angle)
+              x: Math.max(pad.px, Math.min(FIELD_IN - pad.px, Number(item.x))),
+              y: Math.max(pad.py, Math.min(FIELD_IN - pad.py, Number(item.y))),
+              angle: ang
             };
           }
         });
@@ -1329,10 +1481,10 @@ button, select { font-family: inherit; cursor: pointer; }
   function setRobotStart(rid, x, y, angle, moveNow) {
     const def = ROBOT_INIT_DEFAULT.find(r => r.id === rid);
     if (!def) return;
-    const m = ROBOT_SIZE_IN / 2;
-    const sx = Math.round(clamp(Number(x), m, FIELD_IN - m) * 10) / 10;
-    const sy = Math.round(clamp(Number(y), m, FIELD_IN - m) * 10) / 10;
     const sa = normAngle(angle);
+    const pad = getRobotPadXY(rid, sa);
+    const sx = Math.round(clamp(Number(x), pad.px, FIELD_IN - pad.px) * 10) / 10;
+    const sy = Math.round(clamp(Number(y), pad.py, FIELD_IN - pad.py) * 10) / 10;
     robotStarts[rid] = { x: sx, y: sy, angle: sa };
     saveRobotStarts();
     if (moveNow !== false && state && state.robots && state.robots[rid]) {
@@ -1387,6 +1539,8 @@ button, select { font-family: inherit; cursor: pointer; }
     showTrails: true,
     groupMove: true,
     isolate: false,
+    hideRobots: false,
+    hiddenRobots: {},
     phase: 'driver',
     awpTier: 'regular',
     includeAutoBonus: false,
@@ -1547,9 +1701,10 @@ button, select { font-family: inherit; cursor: pointer; }
 
   // ===== Geometry Helpers (Exact SAT for Robot vs Midfield & Perimeter) =====
   function getRobotCorners(r) {
-    const h = ROBOT_SIZE_IN / 2, rad = (r.angle * Math.PI) / 180;
+    const sz = getRobotSize(r.id);
+    const hl = sz.length / 2, hw = sz.width / 2, rad = (r.angle * Math.PI) / 180;
     const c = Math.cos(rad), s = Math.sin(rad);
-    return [{ x: -h, y: -h }, { x: h, y: -h }, { x: h, y: h }, { x: -h, y: h }]
+    return [{ x: -hl, y: -hw }, { x: hl, y: -hw }, { x: hl, y: hw }, { x: -hl, y: hw }]
       .map(p => ({ x: r.x + p.x * c - p.y * s, y: r.y + p.x * s + p.y * c }));
   }
   const MIDFIELD_POLY = [{ x: 72, y: 48 }, { x: 96, y: 72 }, { x: 72, y: 96 }, { x: 48, y: 72 }];
@@ -1571,9 +1726,10 @@ button, select { font-family: inherit; cursor: pointer; }
     return getRobotCorners(r).some(c => c.x <= 0.4 || c.x >= FIELD_IN - 0.4 || c.y <= 0.4 || c.y >= FIELD_IN - 0.4);
   }
   function pointInRobot(px, py, r) {
+    const sz = getRobotSize(r.id);
     const dx = px - r.x, dy = py - r.y, rad = (-r.angle * Math.PI) / 180;
     const lx = dx * Math.cos(rad) - dy * Math.sin(rad), ly = dx * Math.sin(rad) + dy * Math.cos(rad);
-    return Math.abs(lx) <= ROBOT_SIZE_IN / 2 + 1.5 && Math.abs(ly) <= ROBOT_SIZE_IN / 2 + 1.5;
+    return Math.abs(lx) <= sz.length / 2 + 1.5 && Math.abs(ly) <= sz.width / 2 + 1.5;
   }
 
   // ===== Scoring Engine (Strict Override 2.2) =====
@@ -2083,14 +2239,16 @@ button, select { font-family: inherit; cursor: pointer; }
     });
   }
 
-  // Draw a 3D Robot (18" x 18" x 10.5")
+  // Draw a 3D Robot (customizable L x W x H, default 18" x 18" x 10.5")
   function drawRobot3D(r, isSelected, inMidfield) {
+    const sz = getRobotSize(r.id);
+    const hl = sz.length / 2, hw = sz.width / 2, rh = sz.height;
     const corners = getRobotCorners(r);
     // Selection glow on floor
     if (isSelected) {
-      const h = ROBOT_SIZE_IN / 2 + 1.6, rad = (r.angle * Math.PI) / 180;
+      const pl = hl + 1.6, pw = hw + 1.6, rad = (r.angle * Math.PI) / 180;
       const c = Math.cos(rad), s = Math.sin(rad);
-      const pad = [{ x: -h, y: -h }, { x: h, y: -h }, { x: h, y: h }, { x: -h, y: h }]
+      const pad = [{ x: -pl, y: -pw }, { x: pl, y: -pw }, { x: pl, y: pw }, { x: -pl, y: pw }]
         .map(p => ({ x: r.x + p.x * c - p.y * s, y: r.y + p.x * s + p.y * c, z: 0.25 }));
       drawPoly(pad, 'rgba(250,204,21,0.28)', '#facc15', 3);
     }
@@ -2102,19 +2260,24 @@ button, select { font-family: inherit; cursor: pointer; }
     const topC = r.alliance === 'red' ? '#dc2626' : '#0284c7';
     const sideC = r.alliance === 'red' ? '#991b1b' : '#075985';
     const strokeC = isSelected ? '#fef08a' : '#0f172a';
-    const topScreen = drawBox3D(corners, 0.4, ROBOT_H_IN, topC, sideC, strokeC, 0.94);
+    const topScreen = drawBox3D(corners, 0.4, rh, topC, sideC, strokeC, 0.94);
 
-    // Heading chevron on top face
+    // Heading chevron on top face (scaled to L x W)
     const rad = (r.angle * Math.PI) / 180, c = Math.cos(rad), s = Math.sin(rad);
-    const toWorld = (lx, ly) => ({ x: r.x + lx * c - ly * s, y: r.y + lx * s + ly * c, z: ROBOT_H_IN + 0.15 });
-    drawPoly([toWorld(7.2, 0), toWorld(2.2, -3.6), toWorld(2.2, 3.6)], '#fef08a', '#0f172a', 1.2);
+    const toWorld = (lx, ly) => ({ x: r.x + lx * c - ly * s, y: r.y + lx * s + ly * c, z: rh + 0.15 });
+    const chevHalfW = Math.min(3.8, hw * 0.44);
+    drawPoly([toWorld(hl * 0.80, 0), toWorld(hl * 0.24, -chevHalfW), toWorld(hl * 0.24, chevHalfW)], '#fef08a', '#0f172a', 1.2);
 
-    // Wheel strips on top edges
-    drawPoly([toWorld(-6.8, -8.2), toWorld(6.8, -8.2), toWorld(6.8, -6.2), toWorld(-6.8, -6.2)], 'rgba(15,23,42,0.75)', null);
-    drawPoly([toWorld(-6.8, 6.2), toWorld(6.8, 6.2), toWorld(6.8, 8.2), toWorld(-6.8, 8.2)], 'rgba(15,23,42,0.75)', null);
+    // Wheel strips on top edges (scaled to L x W)
+    const wLen = hl * 0.76;
+    const wThick = Math.min(2.0, hw * 0.25);
+    const wInner = Math.max(0.4, hw - wThick - 0.15);
+    const wOuter = Math.max(wInner + 0.4, hw - 0.15);
+    drawPoly([toWorld(-wLen, -wOuter), toWorld(wLen, -wOuter), toWorld(wLen, -wInner), toWorld(-wLen, -wInner)], 'rgba(15,23,42,0.75)', null);
+    drawPoly([toWorld(-wLen, wInner), toWorld(wLen, wInner), toWorld(wLen, wOuter), toWorld(-wLen, wOuter)], 'rgba(15,23,42,0.75)', null);
 
     // Label pill centered on top of robot
-    const pCenter = project(r.x, r.y, ROBOT_H_IN + 0.5);
+    const pCenter = project(r.x, r.y, rh + 0.5);
     ctx.save();
     ctx.beginPath();
     ctx.arc(pCenter.x, pCenter.y, 13, 0, Math.PI * 2);
@@ -2143,7 +2306,7 @@ button, select { font-family: inherit; cursor: pointer; }
     // Hit target (screen bounding circle + polygon)
     hitTargets.push({
       kind: 'robot', id: r.id,
-      sx: pCenter.x, sy: pCenter.y, r: Math.max(22, (ROBOT_SIZE_IN * 0.62) * pCenter.scale),
+      sx: pCenter.x, sy: pCenter.y, r: Math.max(20, (Math.max(sz.length, sz.width) * 0.62) * pCenter.scale),
       poly: topScreen, depth: pCenter.z
     });
   }
@@ -2349,8 +2512,9 @@ button, select { font-family: inherit; cursor: pointer; }
     drawPerimeterWalls('back');
 
     // 3. Robot Movement Trails on Floor
-    if (ui.showTrails) {
+    if (ui.showTrails && !ui.hideRobots) {
       Object.values(state.robots).forEach(r => {
+        if (ui.hiddenRobots && ui.hiddenRobots[r.id]) return;
         if (ui.isolate && r.id !== ui.selectedRobotId) return;
         if (r.trail.length < 2) return;
         const col = r.alliance === 'red' ? 'rgba(220,38,38,0.72)' : 'rgba(2,132,199,0.75)';
@@ -2476,14 +2640,18 @@ button, select { font-family: inherit; cursor: pointer; }
     });
 
     // Robots
-    Object.values(state.robots).forEach(r => {
-      if (ui.isolate && r.id !== ui.selectedRobotId) return;
-      const depth = vDot({ x: r.x - camBasis.pos.x, y: r.y - camBasis.pos.y, z: ROBOT_H_IN * 0.45 - camBasis.pos.z }, camBasis.F);
-      drawList.push({
-        depth,
-        draw: () => drawRobot3D(r, ui.selectedRobotId === r.id, scoring.robotMidStatus[r.id])
+    if (!ui.hideRobots) {
+      Object.values(state.robots).forEach(r => {
+        if (ui.hiddenRobots && ui.hiddenRobots[r.id]) return;
+        if (ui.isolate && r.id !== ui.selectedRobotId) return;
+        const rh = getRobotSize(r.id).height;
+        const depth = vDot({ x: r.x - camBasis.pos.x, y: r.y - camBasis.pos.y, z: rh * 0.45 - camBasis.pos.z }, camBasis.F);
+        drawList.push({
+          depth,
+          draw: () => drawRobot3D(r, ui.selectedRobotId === r.id, scoring.robotMidStatus[r.id])
+        });
       });
-    });
+    }
 
     // Sort far-to-near (larger depth first)
     drawList.sort((a, b) => b.depth - a.depth);
@@ -2615,18 +2783,63 @@ button, select { font-family: inherit; cursor: pointer; }
     document.getElementById('phaseSelect').value = ui.phase;
 
     const sr = state.robots[ui.selectedRobotId];
+    const srSize = getRobotSize(sr.id);
+    const srSizeTxt = formatSizeLabel(srSize);
     document.getElementById('selRobotChip').textContent = `${sr.name} · ${((sr.angle % 360) + 360) % 360}°`;
+    const rTabTitle = document.getElementById('robotTabTitle');
+    if (rTabTitle) rTabTitle.textContent = `選擇機械人（${srSizeTxt}）`;
     const btnIso = document.getElementById('btnIsolate');
     const chkIso = document.getElementById('chkIsolate');
+    const btnHideR = document.getElementById('btnHideRobot');
+    const chkHideR = document.getElementById('chkHideRobots');
+    const btnHideOne = document.getElementById('btnHideOneRobot');
     const isoPill = document.getElementById('isolatePill');
     const isoTxt = document.getElementById('isolatePillTxt');
+    const oneHidden = !!(ui.hiddenRobots && ui.hiddenRobots[sr.id]);
     if (btnIso) {
-      btnIso.classList.toggle('isolate-on', ui.isolate);
-      btnIso.setAttribute('aria-pressed', ui.isolate ? 'true' : 'false');
+      btnIso.classList.toggle('isolate-on', ui.isolate && !ui.hideRobots);
+      btnIso.setAttribute('aria-pressed', (ui.isolate && !ui.hideRobots) ? 'true' : 'false');
     }
-    if (chkIso) chkIso.checked = ui.isolate;
-    if (isoPill) isoPill.classList.toggle('show', ui.isolate);
-    if (isoTxt) isoTxt.textContent = `Isolate：只顯示 ${sr.name}（散件已淡化）`;
+    if (chkIso) chkIso.checked = ui.isolate && !ui.hideRobots;
+    if (btnHideR) {
+      btnHideR.classList.toggle('hide-on', ui.hideRobots);
+      btnHideR.setAttribute('aria-pressed', ui.hideRobots ? 'true' : 'false');
+      const fullSpan = btnHideR.querySelector('.cam-lbl-full');
+      const shortSpan = btnHideR.querySelector('.cam-lbl-short');
+      if (fullSpan) fullSpan.textContent = ui.hideRobots ? 'Show Robot' : 'Hide Robot';
+      if (shortSpan) shortSpan.textContent = ui.hideRobots ? '顯機' : '隱機';
+    }
+    if (chkHideR) chkHideR.checked = ui.hideRobots;
+    if (btnHideOne) {
+      btnHideOne.textContent = oneHidden ? '顯示此機' : '隱藏此機';
+      btnHideOne.classList.toggle('btn-primary', oneHidden);
+    }
+    if (isoPill) {
+      isoPill.classList.toggle('show', ui.hideRobots || ui.isolate);
+      isoPill.classList.toggle('hide-pill', ui.hideRobots);
+    }
+    if (isoTxt) {
+      if (ui.hideRobots) isoTxt.textContent = '已隱藏全部機械人 · 點擊顯示';
+      else if (ui.isolate) isoTxt.textContent = `Isolate：只顯示 ${sr.name}（散件已淡化）`;
+    }
+    const szName = document.getElementById('sizeRobotName');
+    const szBadge = document.getElementById('robotSizeBadge');
+    if (szName) szName.textContent = sr.name;
+    if (szBadge) {
+      szBadge.textContent = srSizeTxt + (isCustomSize(sr.id) ? ' 自訂' : '');
+      szBadge.classList.toggle('chip-warn', isCustomSize(sr.id));
+    }
+    const inpSL = document.getElementById('inpSizeL');
+    const inpSW = document.getElementById('inpSizeW');
+    const inpSH = document.getElementById('inpSizeH');
+    if (inpSL && document.activeElement !== inpSL) inpSL.value = srSize.length;
+    if (inpSW && document.activeElement !== inpSW) inpSW.value = srSize.width;
+    if (inpSH && document.activeElement !== inpSH) inpSH.value = srSize.height;
+    document.querySelectorAll('#sizePresets [data-size-preset]').forEach(b => {
+      const [pl, pw, ph] = b.dataset.sizePreset.split(',').map(Number);
+      const match = Math.abs(srSize.length - pl) < 0.05 && Math.abs(srSize.width - pw) < 0.05 && Math.abs(srSize.height - ph) < 0.05;
+      b.classList.toggle('active', match);
+    });
     const stStart = robotStarts[ui.selectedRobotId] || sr;
     const spName = document.getElementById('startPosName');
     const spBadge = document.getElementById('startPosBadge');
@@ -2640,9 +2853,11 @@ button, select { font-family: inherit; cursor: pointer; }
     if (inpA && document.activeElement !== inpA) inpA.value = normAngle(stStart.angle);
     document.querySelectorAll('#robotGrid .robot-btn').forEach(b => {
       const id = b.dataset.robot;
+      const isHid = ui.hideRobots || !!(ui.hiddenRobots && ui.hiddenRobots[id]);
       b.classList.toggle('active', id === ui.selectedRobotId);
+      b.classList.toggle('is-hidden', isHid);
       const r = state.robots[id];
-      document.getElementById('rAng' + id).textContent = `${((r.angle % 360) + 360) % 360}°${scoring.robotMidStatus[id] ? '·中場' : ''}`;
+      document.getElementById('rAng' + id).textContent = `${((r.angle % 360) + 360) % 360}°${scoring.robotMidStatus[id] ? '·中場' : ''}${isHid ? '·隱' : ''}`;
     });
 
     const goalGrid = document.getElementById('goalGrid');
@@ -3005,8 +3220,8 @@ button, select { font-family: inherit; cursor: pointer; }
   function moveRobot(rid, dx, dy) {
     const r = state.robots[rid];
     if (!r) return;
-    const m = ROBOT_SIZE_IN / 2;
-    const nx = clamp(r.x + dx, m, FIELD_IN - m), ny = clamp(r.y + dy, m, FIELD_IN - m);
+    const pad = getRobotPadXY(rid, r.angle);
+    const nx = clamp(r.x + dx, pad.px, FIELD_IN - pad.px), ny = clamp(r.y + dy, pad.py, FIELD_IN - pad.py);
     if (Math.abs(nx - r.x) < 1e-4 && Math.abs(ny - r.y) < 1e-4) return;
     r.x = nx; r.y = ny;
     const last = r.trail[r.trail.length - 1];
@@ -3021,8 +3236,8 @@ button, select { font-family: inherit; cursor: pointer; }
   function setRobotPos(rid, x, y) {
     const r = state.robots[rid];
     if (!r) return;
-    const m = ROBOT_SIZE_IN / 2;
-    r.x = clamp(x, m, FIELD_IN - m); r.y = clamp(y, m, FIELD_IN - m);
+    const pad = getRobotPadXY(rid, r.angle);
+    r.x = clamp(x, pad.px, FIELD_IN - pad.px); r.y = clamp(y, pad.py, FIELD_IN - pad.py);
     const last = r.trail[r.trail.length - 1];
     if (!last || Math.hypot(r.x - last.x, r.y - last.y) >= 2.5) {
       r.trail.push({ x: r.x, y: r.y });
@@ -3391,11 +3606,77 @@ button, select { font-family: inherit; cursor: pointer; }
   document.getElementById('btnCamReset').addEventListener('click', () => setViewMode('3d', true));
   function setIsolateMode(on) {
     ui.isolate = !!on;
+    if (ui.isolate) ui.hideRobots = false;
+    renderAll();
+  }
+  function setHideRobotsMode(on) {
+    ui.hideRobots = !!on;
+    if (ui.hideRobots) ui.isolate = false;
+    renderAll();
+  }
+  function toggleHideOneRobot(rid) {
+    if (!ui.hiddenRobots) ui.hiddenRobots = {};
+    if (ui.hideRobots) {
+      // Un-hide-all and keep all except rid visible? Simpler: clear hideRobots and hide only rid
+      ui.hideRobots = false;
+      ui.hiddenRobots[rid] = true;
+    } else {
+      ui.hiddenRobots[rid] = !ui.hiddenRobots[rid];
+      if (!ui.hiddenRobots[rid]) delete ui.hiddenRobots[rid];
+    }
     renderAll();
   }
   document.getElementById('btnIsolate').addEventListener('click', () => setIsolateMode(!ui.isolate));
-  document.getElementById('isolatePill').addEventListener('click', () => setIsolateMode(false));
+  document.getElementById('btnHideRobot').addEventListener('click', () => setHideRobotsMode(!ui.hideRobots));
+  document.getElementById('isolatePill').addEventListener('click', () => {
+    if (ui.hideRobots) setHideRobotsMode(false);
+    else setIsolateMode(false);
+  });
   document.getElementById('chkIsolate').addEventListener('change', e => setIsolateMode(e.target.checked));
+  document.getElementById('chkHideRobots').addEventListener('change', e => setHideRobotsMode(e.target.checked));
+  document.getElementById('btnHideOneRobot').addEventListener('click', () => toggleHideOneRobot(ui.selectedRobotId));
+
+  // Robot Size controls (live preview + persisted in localStorage)
+  function applySizeInputsFromDOM(showMsg) {
+    const l = parseFloat(document.getElementById('inpSizeL').value);
+    const w = parseFloat(document.getElementById('inpSizeW').value);
+    const h = parseFloat(document.getElementById('inpSizeH').value);
+    if (!Number.isFinite(l) || !Number.isFinite(w) || !Number.isFinite(h)) {
+      if (showMsg) showTempToast('請輸入有效 L / W / H 尺寸數值', true);
+      return;
+    }
+    setRobotSize(ui.selectedRobotId, l, w, h);
+    if (showMsg) {
+      const r = state.robots[ui.selectedRobotId];
+      const sz = getRobotSize(ui.selectedRobotId);
+      showTempToast(`已更新 ${r.name} 尺寸為 ${formatSizeLabel(sz)}（H=${sz.height}"）`, false);
+    }
+    renderAll();
+  }
+  ['inpSizeL', 'inpSizeW', 'inpSizeH'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => applySizeInputsFromDOM(false));
+  });
+  document.getElementById('btnApplySize').addEventListener('click', () => applySizeInputsFromDOM(true));
+  document.getElementById('sizePresets').addEventListener('click', e => {
+    const b = e.target.closest('[data-size-preset]');
+    if (!b) return;
+    const [l, w, h] = b.dataset.sizePreset.split(',').map(Number);
+    setRobotSize(ui.selectedRobotId, l, w, h);
+    const r = state.robots[ui.selectedRobotId];
+    showTempToast(`已套用 ${r.name} 尺寸 ${formatSizeLabel(getRobotSize(ui.selectedRobotId))}`, false);
+    renderAll();
+  });
+  document.getElementById('btnDefaultOneSize').addEventListener('click', () => {
+    const r = state.robots[ui.selectedRobotId];
+    resetRobotSizes(ui.selectedRobotId);
+    if (r) showTempToast(`已還原 ${r.name} 尺寸為 18×18"（H=10.5"）`, false);
+    renderAll();
+  });
+  document.getElementById('btnResetAllSizes').addEventListener('click', () => {
+    resetRobotSizes(null);
+    showTempToast('已還原全部 4 部機械人尺寸為 18×18"', false);
+    renderAll();
+  });
 
   document.getElementById('tabBar').addEventListener('click', e => {
     const b = e.target.closest('[data-tab]');
@@ -3648,13 +3929,15 @@ void myFirstAuton() {
     };
   }
 
-  // Raycast from robot perimeter (9" from center) along mountDeg to 144"x144" field wall
-  function raycastWallFromRobot(rx, ry, rangle, mountDeg) {
+  // Raycast from robot perimeter (hl for front/back, hw for left/right) along mountDeg to 144"x144" field wall
+  function raycastWallFromRobot(rx, ry, rangle, mountDeg, rid) {
+    const sz = getRobotSize(rid);
+    const normMount = ((Math.round(mountDeg) % 360) + 360) % 360;
+    const edgeOff = (normMount === 90 || normMount === 270) ? (sz.width / 2) : (sz.length / 2);
     const rad = ((rangle + mountDeg) * Math.PI) / 180;
     const dx = Math.cos(rad), dy = Math.sin(rad);
-    const half = ROBOT_SIZE_IN / 2;
-    const sx = clamp(rx + dx * half, 0, FIELD_IN);
-    const sy = clamp(ry + dy * half, 0, FIELD_IN);
+    const sx = clamp(rx + dx * edgeOff, 0, FIELD_IN);
+    const sy = clamp(ry + dy * edgeOff, 0, FIELD_IN);
     let bestT = Infinity;
     let wallName = '';
     if (dx > 1e-6) {
@@ -4084,7 +4367,7 @@ void myFirstAuton() {
         if (mountDeg == null) {
           return { result: 'N/A', value: expected, correction: 0, side: 0, sensorName, actual: 0, golden };
         }
-        const ray = raycastWallFromRobot(simObj.truePose.x, simObj.truePose.y, simObj.truePose.angle, mountDeg);
+        const ray = raycastWallFromRobot(simObj.truePose.x, simObj.truePose.y, simObj.truePose.angle, mountDeg, auton.robotId);
         const beamDeg = simObj.odom.theta + mountDeg;
         const fix = simDistFix(expected, golden, ray.actual, beamDeg, side, simObj.maxModDistance);
         fix.sensorName = sensorName;
@@ -4150,11 +4433,11 @@ void myFirstAuton() {
     };
     const path = [{ x: st.x, y: st.y }];
     const eePts = [];
-    const half = ROBOT_SIZE_IN / 2;
 
     const syncTrue = (markEarlyExit) => {
       const fp = odomToField(sim.odom.x, sim.odom.y, sim.odom.theta, sim.origin);
-      sim.truePose = { x: clamp(fp.x, half, FIELD_IN - half), y: clamp(fp.y, half, FIELD_IN - half), angle: fp.angle };
+      const pad = getRobotPadXY(auton.robotId, fp.angle);
+      sim.truePose = { x: clamp(fp.x, pad.px, FIELD_IN - pad.px), y: clamp(fp.y, pad.py, FIELD_IN - pad.py), angle: fp.angle };
       path.push({ x: sim.truePose.x, y: sim.truePose.y });
       if (markEarlyExit) eePts.push({ x: sim.truePose.x, y: sim.truePose.y });
     };
@@ -4230,7 +4513,8 @@ void myFirstAuton() {
           const ox = pivX - sign * rPivot * Math.cos(rk);
           const oy = pivY + sign * rPivot * Math.sin(rk);
           const fp = odomToField(ox, oy, th, sim.origin);
-          path.push({ x: clamp(fp.x, half, FIELD_IN - half), y: clamp(fp.y, half, FIELD_IN - half) });
+          const pad = getRobotPadXY(auton.robotId, fp.angle);
+          path.push({ x: clamp(fp.x, pad.px, FIELD_IN - pad.px), y: clamp(fp.y, pad.py, FIELD_IN - pad.py) });
         }
         const rEnd = ((sim.odom.theta + dAng) * Math.PI) / 180;
         sim.odom.x = pivX - sign * rPivot * Math.cos(rEnd);
@@ -4265,7 +4549,8 @@ void myFirstAuton() {
           if (u < 0.96 && Math.hypot(dbx, dby) > 0.2) endTang = (Math.atan2(sgn * dbx, sgn * dby) * 180) / Math.PI;
           else endTang = tt;
           const fp = odomToField(bx, by, endTang, sim.origin);
-          path.push({ x: clamp(fp.x, half, FIELD_IN - half), y: clamp(fp.y, half, FIELD_IN - half) });
+          const pad = getRobotPadXY(auton.robotId, fp.angle);
+          path.push({ x: clamp(fp.x, pad.px, FIELD_IN - pad.px), y: clamp(fp.y, pad.py, FIELD_IN - pad.py) });
         }
         sim.odom.x = endBx; sim.odom.y = endBy; sim.odom.theta = endTang;
         syncTrue(ee.active);
@@ -4302,11 +4587,12 @@ void myFirstAuton() {
         const vel = evalStuExpr(step.velExpr, ctx).val;
         const th = evalStuExpr(step.thetaExpr, ctx).val;
         const dirDeg = vel >= 0 ? sim.truePose.angle : normAngle(sim.truePose.angle + 180);
-        const ray = raycastWallFromRobot(sim.truePose.x, sim.truePose.y, dirDeg, 0);
+        const ray = raycastWallFromRobot(sim.truePose.x, sim.truePose.y, dirDeg, 0, auton.robotId);
         const moveD = Math.min(ray.actual, 36);
         const rad = (dirDeg * Math.PI) / 180;
-        sim.truePose.x = clamp(sim.truePose.x + Math.cos(rad) * moveD, half, FIELD_IN - half);
-        sim.truePose.y = clamp(sim.truePose.y + Math.sin(rad) * moveD, half, FIELD_IN - half);
+        const padW = getRobotPadXY(auton.robotId, Math.round(sim.truePose.angle / 90) * 90);
+        sim.truePose.x = clamp(sim.truePose.x + Math.cos(rad) * moveD, padW.px, FIELD_IN - padW.px);
+        sim.truePose.y = clamp(sim.truePose.y + Math.sin(rad) * moveD, padW.py, FIELD_IN - padW.py);
         sim.truePose.angle = normAngle(Math.round(sim.truePose.angle / 90) * 90);
         path.push({ x: sim.truePose.x, y: sim.truePose.y });
         const axis = String(step.axisRaw || '').toLowerCase();
@@ -4384,10 +4670,10 @@ void myFirstAuton() {
     const trueEl = document.getElementById('autonTrueTxt');
     if (trueEl) trueEl.textContent = `場地: (${r.x.toFixed(1)}", ${r.y.toFixed(1)}", ${normAngle(r.angle)}°)`;
 
-    const fRay = raycastWallFromRobot(r.x, r.y, r.angle, 0);
-    const rRay = raycastWallFromRobot(r.x, r.y, r.angle, 90);
-    const bRay = raycastWallFromRobot(r.x, r.y, r.angle, 180);
-    const lRay = raycastWallFromRobot(r.x, r.y, r.angle, 270);
+    const fRay = raycastWallFromRobot(r.x, r.y, r.angle, 0, r.id);
+    const rRay = raycastWallFromRobot(r.x, r.y, r.angle, 90, r.id);
+    const bRay = raycastWallFromRobot(r.x, r.y, r.angle, 180, r.id);
+    const lRay = raycastWallFromRobot(r.x, r.y, r.angle, 270, r.id);
     const sensEl = document.getElementById('autonSensorTxt');
     if (sensEl) sensEl.textContent = `DIST F:${fRay.actual.toFixed(1)}" R:${rRay.actual.toFixed(1)}" B:${bRay.actual.toFixed(1)}" L:${lRay.actual.toFixed(1)}"`;
 
@@ -4452,10 +4738,10 @@ void myFirstAuton() {
   function applyAutonRobotPoseToState(addTrailPoint) {
     const r = state.robots[auton.robotId];
     if (!r) return;
-    const half = ROBOT_SIZE_IN / 2;
-    auton.truePose.x = clamp(auton.truePose.x, half, FIELD_IN - half);
-    auton.truePose.y = clamp(auton.truePose.y, half, FIELD_IN - half);
     auton.truePose.angle = normAngle(auton.truePose.angle);
+    const pad = getRobotPadXY(auton.robotId, auton.truePose.angle);
+    auton.truePose.x = clamp(auton.truePose.x, pad.px, FIELD_IN - pad.px);
+    auton.truePose.y = clamp(auton.truePose.y, pad.py, FIELD_IN - pad.py);
     r.x = auton.truePose.x;
     r.y = auton.truePose.y;
     r.angle = auton.truePose.angle;
@@ -4490,7 +4776,7 @@ void myFirstAuton() {
       auton.statusText = `第 ${auton.stepIdx + 1}/${auton.steps.length} 步 · ${step.raw}`;
       renderAutonStepsList();
       const ctx = createRuntimeContext(auton, true);
-      const half = ROBOT_SIZE_IN / 2;
+      const padCur = getRobotPadXY(auton.robotId, Math.round(auton.truePose.angle / 90) * 90);
 
       // Instant steps
       if (step.type === 'noop_chassis') continue;
@@ -4549,7 +4835,7 @@ void myFirstAuton() {
         const th = evalStuExpr(step.thetaExpr, ctx).val;
         const sensors = ['dist_front', 'dist_right', 'dist_back', 'dist_left'];
         sensors.forEach(sn => {
-          const ray = raycastWallFromRobot(auton.truePose.x, auton.truePose.y, auton.truePose.angle, SENSOR_MOUNT_DEG[sn]);
+          const ray = raycastWallFromRobot(auton.truePose.x, auton.truePose.y, auton.truePose.angle, SENSOR_MOUNT_DEG[sn], auton.robotId);
           auton.beams.push({
             sx: ray.sx, sy: ray.sy, hx: ray.hx, hy: ray.hy,
             ok: true,
@@ -4764,12 +5050,12 @@ void myFirstAuton() {
         const targetTheta = evalStuExpr(step.thetaExpr, ctx).val;
         const timeoutS = clamp((evalStuExpr(step.timeoutExpr, ctx).val || 1500) / 1000, 0.25, 3.0);
         const dirDeg = vel >= 0 ? auton.truePose.angle : normAngle(auton.truePose.angle + 180);
-        const ray = raycastWallFromRobot(auton.truePose.x, auton.truePose.y, dirDeg, 0);
+        const ray = raycastWallFromRobot(auton.truePose.x, auton.truePose.y, dirDeg, 0, auton.robotId);
         const travel = Math.min(ray.actual, Math.max(12, Math.abs(vel) * 0.55));
         const dur = clamp(Math.min(timeoutS, travel / 24 + 0.28), 0.28, 2.2);
         const rad = (dirDeg * Math.PI) / 180;
-        const endX = clamp(auton.truePose.x + Math.cos(rad) * travel, half, FIELD_IN - half);
-        const endY = clamp(auton.truePose.y + Math.sin(rad) * travel, half, FIELD_IN - half);
+        const endX = clamp(auton.truePose.x + Math.cos(rad) * travel, padCur.px, FIELD_IN - padCur.px);
+        const endY = clamp(auton.truePose.y + Math.sin(rad) * travel, padCur.py, FIELD_IN - padCur.py);
         const squaredAngle = normAngle(Math.round(auton.truePose.angle / 90) * 90);
         auton.activeMotion = {
           kind: 'wall_reset',
@@ -4933,6 +5219,8 @@ void myFirstAuton() {
     }
     resetAutonRobotToStart();
     ui.selectedRobotId = auton.robotId;
+    ui.hideRobots = false;
+    if (ui.hiddenRobots && ui.hiddenRobots[auton.robotId]) delete ui.hiddenRobots[auton.robotId];
     auton.playing = true;
     auton.paused = false;
     auton.stepIdx = -1;
@@ -4979,11 +5267,11 @@ void myFirstAuton() {
     }
 
     // Odom Ghost Box (shown when Odom belief differs noticeably from true robot pose)
-    if (auton.driftEnabled && (auton.playing || auton.stepIdx >= 0)) {
+    if (!ui.hideRobots && auton.driftEnabled && (auton.playing || auton.stepIdx >= 0)) {
       const ghostField = odomToField(auton.odom.x, auton.odom.y, auton.odom.theta, auton.origin);
       const r = state.robots[auton.robotId];
-      if (r && (Math.hypot(ghostField.x - r.x, ghostField.y - r.y) > 0.35 || Math.abs(wrapAngle180(ghostField.angle - r.angle)) > 1.5)) {
-        const gc = getRobotCorners({ x: ghostField.x, y: ghostField.y, angle: ghostField.angle })
+      if (r && !(ui.hiddenRobots && ui.hiddenRobots[r.id]) && (Math.hypot(ghostField.x - r.x, ghostField.y - r.y) > 0.35 || Math.abs(wrapAngle180(ghostField.angle - r.angle)) > 1.5)) {
+        const gc = getRobotCorners({ id: auton.robotId, x: ghostField.x, y: ghostField.y, angle: ghostField.angle })
           .map(p => ({ x: p.x, y: p.y, z: 0.35 }));
         drawPoly(gc, 'rgba(6, 182, 212, 0.16)', '#0891b2', 2.2);
         const pg = project(ghostField.x, ghostField.y, 1.5);
@@ -5097,7 +5385,8 @@ void myFirstAuton() {
           selectedRobotId: ui.selectedRobotId,
           selectedGoalId: ui.selectedGoalId
         },
-        robotStarts: JSON.parse(JSON.stringify(robotStarts))
+        robotStarts: JSON.parse(JSON.stringify(robotStarts)),
+        robotSizes: JSON.parse(JSON.stringify(robotSizes))
       }
     };
   }
@@ -5131,6 +5420,19 @@ void myFirstAuton() {
       ui.includeAutoBonus = !!snap.ui.includeAutoBonus;
       if (snap.ui.selectedRobotId && state.robots[snap.ui.selectedRobotId]) ui.selectedRobotId = snap.ui.selectedRobotId;
       if (snap.ui.selectedGoalId && state.goals[snap.ui.selectedGoalId]) ui.selectedGoalId = snap.ui.selectedGoalId;
+    }
+    if (snap.robotSizes) {
+      ROBOT_INIT_DEFAULT.forEach(def => {
+        const rs = snap.robotSizes[def.id];
+        if (rs && typeof rs === 'object') {
+          robotSizes[def.id] = {
+            length: normSizeVal(rs.length, 6, 36, ROBOT_SIZE_IN),
+            width: normSizeVal(rs.width, 6, 36, ROBOT_SIZE_IN),
+            height: normSizeVal(rs.height, 4, 24, ROBOT_H_IN)
+          };
+        }
+      });
+      saveRobotSizes();
     }
     if (snap.robotStarts) {
       ROBOT_INIT_DEFAULT.forEach(def => {
@@ -5432,6 +5734,7 @@ void myFirstAuton() {
     else if (e.key === '-' || e.key === '_') { e.preventDefault(); zoomCameraBy(1 / 1.18, true); }
     else if (e.key === '0') { e.preventDefault(); setViewMode('3d', true); }
     else if (e.key === 'i' || e.key === 'I') { e.preventDefault(); setIsolateMode(!ui.isolate); }
+    else if (e.key === 'h' || e.key === 'H') { e.preventDefault(); setHideRobotsMode(!ui.hideRobots); }
   });
 
   // QA hook
@@ -5454,6 +5757,11 @@ void myFirstAuton() {
     getRobotStarts: () => JSON.parse(JSON.stringify(robotStarts)),
     setRobotStart: (rid, x, y, angle) => { setRobotStart(rid, x, y, angle, true); renderAll(); },
     resetRobotStarts: (rid) => { resetRobotStarts(rid || null); renderAll(); },
+    getRobotSizes: () => JSON.parse(JSON.stringify(robotSizes)),
+    setRobotSize: (rid, l, w, h) => { setRobotSize(rid, l, w, h); renderAll(); },
+    resetRobotSizes: (rid) => { resetRobotSizes(rid || null); renderAll(); },
+    setHideRobots: (on) => setHideRobotsMode(on),
+    toggleHideOneRobot: (rid) => toggleHideOneRobot(rid),
     parseStuLibProgram,
     startAutonPlayback,
     stopAutonPlayback,
