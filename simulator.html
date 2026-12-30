@@ -660,6 +660,9 @@ button, select { font-family: inherit; cursor: pointer; }
 }
 .auton-step.active { background: #dbeafe; border-color: var(--accent); color: #1e3a8a; font-weight: 700; }
 .auton-step.done { opacity: 0.62; }
+.auton-step.unreachable { opacity: 0.48; }
+.auton-step.unreachable .auton-step-txt { text-decoration: line-through; }
+.auton-step.return-stop { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
 .auton-step-idx { font-weight: 800; color: var(--muted); min-width: 18px; }
 .auton-step-txt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .auton-ignored {
@@ -1257,7 +1260,7 @@ button, select { font-family: inherit; cursor: pointer; }
 
     <h3>StuLib Auton 模擬與距離校正</h3>
     <ul>
-      <li>切換至 <strong>Auton</strong> 分頁貼上 StuLib／LemLib C++ 自動程式（支援 <code>stuPID.drive</code>／<code>turn</code>／<code>swing</code>／<code>set_target_heading</code>／<code>set_pose</code>、<code>chassis.moveToPose</code>／<code>moveToPoint</code>／<code>turnToHeading</code>／<code>turnToPoint</code>／<code>swingToHeading</code>／<code>swingToPoint</code>／<code>setPose</code>／<code>tank</code>、<code>wallReset</code>、<code>getRealPose</code>、<code>setMaxModDistance</code>、<code>auto_init_universal</code>、<code>if (distResetOk(...))</code> 與 <code>pros::delay</code>）。</li>
+      <li>切換至 <strong>Auton</strong> 分頁貼上 StuLib／LemLib C++ 自動程式（支援 <code>stuPID.drive</code>／<code>turn</code>／<code>swing</code>／<code>set_target_heading</code>／<code>set_pose</code>、<code>chassis.moveToPose</code>／<code>moveToPoint</code>／<code>turnToHeading</code>／<code>turnToPoint</code>／<code>swingToHeading</code>／<code>swingToPoint</code>／<code>setPose</code>／<code>tank</code>、<code>wallReset</code>、<code>getRealPose</code>、<code>setMaxModDistance</code>、<code>auto_init_universal</code>、<code>if (distResetOk(...))</code>、<code>pros::delay</code> 與 <code>return;</code> 提前結束）。</li>
       <li>系統會<strong>自動無視</strong>底盤以外的程式（例如 <code>roll.move</code>、<code>hook.toggle</code>、<code>armLift.moveTo</code>、<code>setIntakeState</code> 等），並在下方列出略過行數。</li>
       <li>勾選「模擬漂移」會顯示青色虛線 <strong>Odom 幽靈框</strong>；執行 <code>getRealPose</code> 或 <code>wallReset</code> 時會在 3D 場地射出雷射光量度牆壁距離並即時把 Odom 糾偏回真車位。</li>
     </ul>
@@ -4315,7 +4318,13 @@ void myFirstAuton() {
         continue;
       }
 
-      // Everything else (mechanisms, lifts, pneumatics, logging, return, etc.) -> safely ignore!
+      // 6. Early return statement: `return;` / `return <expr>;` (halts remaining steps)
+      if (/^return(?:\s+[\s\S]*)?$/.test(s)) {
+        steps.push({ type: 'return', raw: s, guard });
+        continue;
+      }
+
+      // Everything else (mechanisms, lifts, pneumatics, logging, etc.) -> safely ignore!
       ignored.push(s);
     }
 
@@ -4457,10 +4466,23 @@ void myFirstAuton() {
       if (markEarlyExit) eePts.push({ x: sim.truePose.x, y: sim.truePose.y });
     };
 
+    let haltedByReturn = false;
     for (const step of parsed.steps) {
+      step._eeBadge = '';
+      step._retBadge = '';
+      step._afterReturn = false;
+      if (haltedByReturn) {
+        step._afterReturn = true;
+        continue;
+      }
       if (step.guard) {
         const ok = sim.lastDistRes[step.guard.sensor]?.result === 'OK';
         if (step.guard.negate ? ok : !ok) continue;
+      }
+      if (step.type === 'return') {
+        step._retBadge = 'stop';
+        haltedByReturn = true;
+        continue;
       }
       const ctx = createRuntimeContext(sim, false);
       const ee = resolveEarlyExit(step, ctx);
@@ -4652,10 +4674,24 @@ void myFirstAuton() {
     } else {
       auton.steps.forEach((st, idx) => {
         const row = document.createElement('div');
-        row.className = 'auton-step' + (idx === auton.stepIdx && auton.playing ? ' active' : (idx < auton.stepIdx ? ' done' : ''));
-        const badge = st._eeBadge === 'early_exit'
-          ? '<span class="chip chip-warn" style="font-size:9.5px;padding:1px 5px;flex-shrink:0;">⚡EE</span>'
-          : (st._eeBadge === 'need_min' ? '<span class="chip chip-err" style="font-size:9.5px;padding:1px 5px;flex-shrink:0;" title="LemLib 的 earlyExitRange 必須配合 minSpeed > 0 先會生效">需minSpeed</span>' : '');
+        const cls = ['auton-step'];
+        if (idx === auton.stepIdx && auton.playing) cls.push('active');
+        else if (st._afterReturn) cls.push('unreachable');
+        else if (idx < auton.stepIdx) cls.push('done');
+        if (st.type === 'return' && st._retBadge === 'stop') cls.push('return-stop');
+        row.className = cls.join(' ');
+        let badge = '';
+        if (st._retBadge === 'stop') {
+          badge = '<span class="chip chip-err" style="font-size:9.5px;padding:1px 5px;flex-shrink:0;" title="執行到此處後停止，不再執行後續指令">⏹ 返回結束</span>';
+        } else if (st.type === 'return') {
+          badge = '<span class="chip" style="font-size:9.5px;padding:1px 5px;flex-shrink:0;" title="條件成立時會提前結束 Auton">⏹ return</span>';
+        } else if (st._afterReturn) {
+          badge = '<span class="chip" style="font-size:9.5px;padding:1px 5px;flex-shrink:0;">未執行</span>';
+        } else if (st._eeBadge === 'early_exit') {
+          badge = '<span class="chip chip-warn" style="font-size:9.5px;padding:1px 5px;flex-shrink:0;">⚡EE</span>';
+        } else if (st._eeBadge === 'need_min') {
+          badge = '<span class="chip chip-err" style="font-size:9.5px;padding:1px 5px;flex-shrink:0;" title="LemLib 的 earlyExitRange 必須配合 minSpeed > 0 先會生效">需minSpeed</span>';
+        }
         row.innerHTML = `<span class="auton-step-idx">${idx + 1}</span><span class="auton-step-txt" title="${st.raw.replace(/"/g, '&quot;')}">${st.raw.replace(/</g, '&lt;')}</span>${badge}`;
         listEl.appendChild(row);
       });
@@ -4829,6 +4865,16 @@ void myFirstAuton() {
       const padCur = getRobotPadXY(auton.robotId, Math.round(auton.truePose.angle / 90) * 90);
 
       // Instant steps
+      if (step.type === 'return') {
+        auton.playing = false;
+        auton.paused = false;
+        auton.activeMotion = null;
+        auton.carryIn = false;
+        auton.statusText = `遇到 ${step.raw}; 提前結束 · 第 ${auton.stepIdx + 1}/${auton.steps.length} 步 · ⏱ ${auton.elapsedSec.toFixed(2)}s`;
+        renderAutonStepsList();
+        renderAll();
+        return false;
+      }
       if (step.type === 'noop_chassis') continue;
       if (step.type === 'cancel_tank') { auton.tankCmd = null; continue; }
       if (step.type === 'tank') {
